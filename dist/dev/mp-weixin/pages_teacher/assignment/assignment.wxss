@@ -1,0 +1,55 @@
+
+.assignment-page.data-v-6fa41241 { padding: 40rpx; background: #f8f9fa; min-height: 100vh;
+}
+.header.data-v-6fa41241 { display: flex; align-items: center; margin-bottom: 40rpx;
+}
+.back-btn.data-v-6fa41241 { font-size: 60rpx; color: #666; margin-right: 20rpx;
+}
+.title.data-v-6fa41241 { font-size: 40rpx; font-weight: bold;
+}
+.selected-section.data-v-6fa41241 { margin-bottom: 40rpx;
+}
+.section-title.data-v-6fa41241 { font-size: 28rpx; color: #999; margin-bottom: 20rpx;
+}
+.char-scroll.data-v-6fa41241 { white-space: nowrap; width: 100%; height: 120rpx;
+}
+.char-chip.data-v-6fa41241 { 
+  display: inline-flex; align-items: center; background: #fff; padding: 20rpx 30rpx; 
+  border-radius: 20rpx; margin-right: 20rpx; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.05);
+}
+.char-chip.empty.data-v-6fa41241 { color: #ccc; border: 2rpx dashed #ddd; background: transparent;
+}
+.c-text.data-v-6fa41241 { font-size: 40rpx; font-weight: bold; margin-right: 15rpx;
+}
+.c-del.data-v-6fa41241 { color: #dd524d; font-size: 32rpx;
+}
+.params-card.data-v-6fa41241 { padding: 40rpx; background: #fff; margin-bottom: 40rpx;
+}
+.param-item.data-v-6fa41241 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30rpx;
+}
+.label.data-v-6fa41241 { font-size: 30rpx; color: #333;
+}
+.stepper.data-v-6fa41241 { display: flex; align-items: center; background: #f0f0f0; border-radius: 40rpx; overflow: hidden;
+}
+.step-btn.data-v-6fa41241 { width: 80rpx; height: 70rpx; display: flex; align-items: center; justify-content: center; font-size: 40rpx; background: #e0e0e0;
+}
+.step-val.data-v-6fa41241 { width: 80rpx; text-align: center; font-weight: bold;
+}
+.value.data-v-6fa41241 { color: #c04848; font-weight: bold;
+}
+.search-box.data-v-6fa41241 { background: #fff; padding: 25rpx; border-radius: 20rpx; margin-bottom: 20rpx;
+}
+.search-input.data-v-6fa41241 { font-size: 28rpx;
+}
+.search-results-mini.data-v-6fa41241 { background: #fff; border-radius: 20rpx; max-height: 300rpx; padding: 10rpx;
+}
+.res-item.data-v-6fa41241 { display: flex; justify-content: space-between; padding: 25rpx; border-bottom: 1rpx solid #f0f0f0;
+}
+.res-char.data-v-6fa41241 { font-size: 36rpx; font-weight: bold;
+}
+.res-add.data-v-6fa41241 { color: #3498db; font-size: 40rpx;
+}
+.footer.data-v-6fa41241 { position: fixed; bottom: 60rpx; left: 40rpx; right: 40rpx;
+}
+.confirm-btn.data-v-6fa41241 { border-radius: 50rpx; height: 100rpx; background: #c04848; box-shadow: 0 10rpx 30rpx rgba(192,72,72,0.3);
+}

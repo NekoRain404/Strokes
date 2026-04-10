@@ -1,0 +1,19 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages_student/index/index",
+    "pages_teacher/index/index",
+    "pages_parent/index/index",
+    "pages_student/charDetail/charDetail",
+    "pages_student/writePractice/writePractice",
+    "pages_teacher/assignment/assignment",
+    "pages_teacher/courseware/courseware"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "丝路书韵",
+    "navigationBarBackgroundColor": "#F8F8F8",
+    "backgroundColor": "#F8F8F8"
+  },
+  "usingComponents": {}
+}

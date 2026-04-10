@@ -1,0 +1,60 @@
+
+/* 继承之前的样式并增加 AI 相关样式 */
+.student-home.data-v-680fdc1c { padding: 60rpx 40rpx; background-color: #fcf8f2; min-height: 100vh; position: relative;
+}
+.header.data-v-680fdc1c { display: flex; justify-content: space-between; margin-bottom: 60rpx;
+}
+.greeting.data-v-680fdc1c { font-size: 52rpx; font-weight: 800;
+}
+.avatar.data-v-680fdc1c { width: 90rpx; height: 90rpx; border-radius: 50%; background: #c04848; color: #fff; display: flex; align-items: center; justify-content: center;
+}
+.search-box.data-v-680fdc1c { background: #fff; border-radius: 30rpx; padding: 25rpx 40rpx; display: flex; align-items: center; box-shadow: 0 10rpx 40rpx rgba(0,0,0,0.04); margin-bottom: 60rpx;
+}
+.search-input.data-v-680fdc1c { flex: 1; font-size: 30rpx;
+}
+.ai-icons.data-v-680fdc1c { display: flex; gap: 30rpx;
+}
+.ai-btn.data-v-680fdc1c { font-size: 40rpx;
+}
+.ai-loading-overlay.data-v-680fdc1c {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8); z-index: 1000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.scan-line.data-v-680fdc1c {
+  width: 80%; height: 4rpx; background: #c04848;
+  box-shadow: 0 0 20rpx #c04848;
+  animation: scan-680fdc1c 2s infinite ease-in-out;
+}
+@keyframes scan-680fdc1c {
+0% { transform: translateY(-200rpx);
+}
+50% { transform: translateY(200rpx);
+}
+100% { transform: translateY(-200rpx);
+}
+}
+.ai-status.data-v-680fdc1c { margin-top: 60rpx; text-align: center;
+}
+.ai-status-text.data-v-680fdc1c { color: #fff; font-size: 32rpx; display: block;
+}
+.ai-status-sub.data-v-680fdc1c { color: #666; font-size: 24rpx; margin-top: 10rpx;
+}
+
+/* 其他样式保持一致... */
+.result-item.data-v-680fdc1c { display: flex; align-items: center; padding: 30rpx; border-bottom: 1rpx solid #f5f5f5;
+}
+.char-icon.data-v-680fdc1c { font-size: 50rpx; color: #c04848; margin-right: 40rpx;
+}
+.history-scroll.data-v-680fdc1c { white-space: nowrap; width: 100%;
+}
+.history-card.data-v-680fdc1c { display: inline-flex; flex-direction: column; align-items: center; width: 140rpx; height: 180rpx; background: #fff; border-radius: 25rpx; margin-right: 30rpx; justify-content: center;
+}
+.h-char.data-v-680fdc1c { font-size: 56rpx;
+}
+.daily-hero-card.data-v-680fdc1c { background: linear-gradient(135deg, #c04848, #9a2b2b); border-radius: 40rpx; padding: 50rpx; color: #fff; position: relative; overflow: hidden;
+}
+.daily-bg-text.data-v-680fdc1c { position: absolute; right: -40rpx; bottom: -60rpx; font-size: 300rpx; color: rgba(255,255,255,0.1);
+}
+.daily-btn.data-v-680fdc1c { background: #fff; color: #c04848; padding: 15rpx 40rpx; border-radius: 30rpx; font-size: 26rpx; display: inline-block; margin-top: 20rpx;
+}

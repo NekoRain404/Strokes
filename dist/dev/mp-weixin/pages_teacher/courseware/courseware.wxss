@@ -1,0 +1,60 @@
+
+.courseware-page.data-v-1b9e3d24 { 
+  width: 100vw; height: 100vh; background: #333; 
+  display: flex; align-items: center; justify-content: center;
+}
+.landscape-container.data-v-1b9e3d24 {
+  width: 90vw; height: 50.6vw; /* 16:9 */
+  background: #fff; position: relative; overflow: hidden;
+  padding: 40rpx;
+}
+.slide-content.data-v-1b9e3d24 { height: 100%; display: flex; flex-direction: column;
+}
+.slide-title.data-v-1b9e3d24 { 
+  font-size: 40rpx; font-weight: bold; color: #c04848; 
+  border-bottom: 4rpx solid #f0f0f0; padding-bottom: 20rpx;
+}
+.slide-body.data-v-1b9e3d24 { flex: 1; display: flex; padding-top: 40rpx;
+}
+.slide-body.center.data-v-1b9e3d24 { flex-direction: column; align-items: center; justify-content: center;
+}
+.slide-body.grid.data-v-1b9e3d24 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30rpx;
+}
+.slide-body.split.data-v-1b9e3d24 { display: flex; gap: 60rpx;
+}
+.slide-body.final.data-v-1b9e3d24 { align-items: center; justify-content: center;
+}
+.class-name.data-v-1b9e3d24 { font-size: 60rpx; font-weight: 800; color: #333;
+}
+.date-text.data-v-1b9e3d24 { color: #999; margin: 20rpx 0;
+}
+.quick-stats.data-v-1b9e3d24 { display: flex; gap: 40rpx; color: #666; font-size: 32rpx;
+}
+.error-rank-box.data-v-1b9e3d24 { background: #fdf2f2; border-radius: 20rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20rpx;
+}
+.rank-char-big.data-v-1b9e3d24 { font-size: 100rpx; color: #c04848; font-weight: bold;
+}
+.rank-label.data-v-1b9e3d24 { font-size: 24rpx; color: #666; margin-top: 10rpx;
+}
+.left-demo.data-v-1b9e3d24 { flex: 1; background: #fff; border: 2rpx solid #eee; display: flex; align-items: center; justify-content: center;
+}
+.right-tips.data-v-1b9e3d24 { flex: 1; display: flex; flex-direction: column; gap: 20rpx;
+}
+.tip-h.data-v-1b9e3d24 { font-size: 34rpx; font-weight: bold; color: #333; margin-bottom: 10rpx;
+}
+.tip-p.data-v-1b9e3d24 { font-size: 28rpx; color: #666; line-height: 1.6;
+}
+.final-card.data-v-1b9e3d24 { background: #fcf8f2; padding: 60rpx; border-radius: 30rpx; border-left: 10rpx solid #c04848;
+}
+.final-text.data-v-1b9e3d24 { font-size: 36rpx; display: block; margin-bottom: 20rpx; color: #444;
+}
+.slide-footer.data-v-1b9e3d24 { 
+  position: absolute; bottom: 30rpx; left: 40rpx; right: 40rpx;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.page-num.data-v-1b9e3d24 { font-size: 24rpx; color: #ccc;
+}
+.controls.data-v-1b9e3d24 { display: flex; gap: 20rpx;
+}
+.exit-btn.data-v-1b9e3d24 { background: #f5f5f5;
+}

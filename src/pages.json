@@ -1,0 +1,58 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "身份选择"
+      }
+    },
+    {
+      "path": "pages_student/index/index",
+      "style": {
+        "navigationBarTitleText": "学生首页"
+      }
+    },
+    {
+      "path": "pages_teacher/index/index",
+      "style": {
+        "navigationBarTitleText": "教师首页"
+      }
+    },
+    {
+      "path": "pages_parent/index/index",
+      "style": {
+        "navigationBarTitleText": "家长首页"
+      }
+    },
+    {
+      "path": "pages_student/charDetail/charDetail",
+      "style": {
+        "navigationBarTitleText": "学字详情"
+      }
+    },
+    {
+      "path": "pages_student/writePractice/writePractice",
+      "style": {
+        "navigationBarTitleText": "书写练习"
+      }
+    },
+    {
+      "path": "pages_teacher/assignment/assignment",
+      "style": {
+        "navigationBarTitleText": "布置作业"
+      }
+    },
+    {
+      "path": "pages_teacher/courseware/courseware",
+      "style": {
+        "navigationBarTitleText": "AI PPT 课件"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "丝路书韵",
+    "navigationBarBackgroundColor": "#F8F8F8",
+    "backgroundColor": "#F8F8F8"
+  }
+}

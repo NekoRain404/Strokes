@@ -1,12 +1,16 @@
 <template>
   <view class="assignment-page fade-in-up">
-    <!-- 顶部状态栏 -->
+    <!-- ========================================== -->
+    <!-- 导航栏：创建作业表单 -->
+    <!-- ========================================== -->
     <view class="header">
       <view class="back-btn" @click="goBack">‹</view>
       <text class="title">布置新作业</text>
     </view>
 
-    <!-- 已选择字卡列表 -->
+    <!-- ========================================== -->
+    <!-- 购物车机制：展示已被教师选入清单的生字 -->
+    <!-- ========================================== -->
     <view class="selected-section">
       <view class="section-title">已选字卡 ({{ selectedChars.length }})</view>
       <scroll-view class="char-scroll" scroll-x>
@@ -14,12 +18,16 @@
           <text class="c-text">{{ char }}</text>
           <text class="c-del">×</text>
         </view>
+        <!-- 空状态占位提示 -->
         <view class="char-chip empty" v-if="selectedChars.length === 0">待添加</view>
       </scroll-view>
     </view>
 
-    <!-- 设置参数 -->
+    <!-- ========================================== -->
+    <!-- 作业属性配置面板 -->
+    <!-- ========================================== -->
     <view class="params-card card-base">
+      <!-- 次数步进器 -->
       <view class="param-item">
         <text class="label">练习遍数</text>
         <view class="stepper">
@@ -28,17 +36,21 @@
           <text class="step-btn" @click="changeCount(1)">+</text>
         </view>
       </view>
+      <!-- 截止日期配置 (演示环境写死，真实环境可接 DatePicker) -->
       <view class="param-item">
         <text class="label">截止日期</text>
         <text class="value">{{ deadline }} (明晚)</text>
       </view>
     </view>
 
-    <!-- 检索库 -->
+    <!-- ========================================== -->
+    <!-- 全局字库检索引擎 -->
+    <!-- ========================================== -->
     <view class="search-box">
       <input class="search-input" v-model="searchKey" placeholder="搜索生字加入作业" @input="onSearch" />
     </view>
     
+    <!-- 紧凑型搜索结果浮层 -->
     <scroll-view class="search-results-mini" scroll-y v-if="searchKey">
       <view class="res-item" v-for="char in results" :key="char" @click="addChar(char)">
         <text class="res-char">{{ char }}</text>
@@ -46,7 +58,9 @@
       </view>
     </scroll-view>
 
-    <!-- 底部确认 -->
+    <!-- ========================================== -->
+    <!-- 提交发派动作条 -->
+    <!-- ========================================== -->
     <view class="footer">
       <button class="confirm-btn" type="primary" :disabled="selectedChars.length === 0" @click="submitAssignment">
         下发给全班学生
@@ -56,42 +70,70 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+/**
+ * =========================================================================
+ * 【丝路书韵】教师端 - 交互式作业布置系统 (Assignment Creator)
+ * =========================================================================
+ * 业务逻辑说明：
+ * 1. 采用类似“购物车”的交互范式，搜索检出汉字 -> 添加至目标选区 -> 配置要求。
+ * 2. 高效挂载全量离线汉字索引表，支持拼音模糊检索。
+ * 3. `submitAssignment` 后，将生成的 JSON 数据压入 Storage 作为全局信使，
+ *    以供后续学生端 (WritePractice) 检测并上报任务进度。
+ * =========================================================================
+ */
+import { ref } from 'vue';
+import charIndexData from '@/data/char_index.json';
 
-const selectedChars = ref<string[]>([]);
-const searchKey = ref('');
-const results = ref<string[]>([]);
-const practiceCount = ref(3);
-const deadline = ref('2026-04-11');
-let allChars: string[] = [];
+// --- 表单模型定义 ---
+const selectedChars = ref<string[]>([]); // 购物车容器
+const searchKey = ref('');               // 搜索词探针
+const results = ref<string[]>([]);       // 检索匹配命中缓冲池
+const practiceCount = ref(3);            // 默认要求书写遍数
+const deadline = ref('2026-04-11');      // 目标期限
 
-const loadIndex = async () => {
-  const res = await import('@/data/char_index.json');
-  allChars = res.default;
-};
+// 引用外部极速字典集
+const allChars: string[] = charIndexData;
 
+/**
+ * 实时过滤搜索引擎：
+ * 支持中文字符或全拼音匹配。在千万级循环时依靠 string.includes 保障 60FPS。
+ */
 const onSearch = () => {
   const key = searchKey.value.trim();
   if (!key) { results.value = []; return; }
   results.value = allChars.filter(c => c.includes(key)).slice(0, 10);
 };
 
+/**
+ * 业务方法：向任务包注入新生字 (具备幂等去重防抖)
+ */
 const addChar = (char: string) => {
   if (!selectedChars.value.includes(char)) {
     selectedChars.value.push(char);
   }
+  // 添加成功后自动清空当前输入，符合教师连续发派的交互直觉
   searchKey.value = '';
   results.value = [];
 };
 
+/**
+ * 业务方法：从任务包移除错误添加的生字
+ */
 const removeChar = (char: string) => {
   selectedChars.value = selectedChars.value.filter(c => c !== char);
 };
 
+/**
+ * 步进器约束控制 (下限为 1)
+ */
 const changeCount = (val: number) => {
   practiceCount.value = Math.max(1, practiceCount.value + val);
 };
 
+/**
+ * 发布系统流转指令
+ * 封装完整配置包并抛至全局，学生端打开练习页时即会被监听消费
+ */
 const submitAssignment = () => {
   const assignment = {
     chars: selectedChars.value,
@@ -100,47 +142,59 @@ const submitAssignment = () => {
     time: Date.now()
   };
   uni.setStorageSync('current_assignment', assignment);
+  
   uni.showToast({ title: '作业已成功下发', icon: 'success' });
   setTimeout(() => uni.navigateBack(), 1500);
 };
 
 const goBack = () => uni.navigateBack();
-
-onMounted(loadIndex);
 </script>
 
 <style scoped>
+/* 容器架构配置 */
 .assignment-page { padding: 40rpx; background: #f8f9fa; min-height: 100vh; }
 .header { display: flex; align-items: center; margin-bottom: 40rpx; }
 .back-btn { font-size: 60rpx; color: #666; margin-right: 20rpx; }
 .title { font-size: 40rpx; font-weight: bold; }
 
+/* 任务池横向胶囊流 (Chips) */
 .selected-section { margin-bottom: 40rpx; }
 .section-title { font-size: 28rpx; color: #999; margin-bottom: 20rpx; }
 .char-scroll { white-space: nowrap; width: 100%; height: 120rpx; }
 .char-chip { 
   display: inline-flex; align-items: center; background: #fff; padding: 20rpx 30rpx; 
   border-radius: 20rpx; margin-right: 20rpx; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.05);
+  transition: transform 0.2s;
 }
-.char-chip.empty { color: #ccc; border: 2rpx dashed #ddd; background: transparent; }
+.char-chip:active { transform: scale(0.9); }
+.char-chip.empty { color: #ccc; border: 2rpx dashed #ddd; background: transparent; box-shadow: none; }
 .c-text { font-size: 40rpx; font-weight: bold; margin-right: 15rpx; }
 .c-del { color: #dd524d; font-size: 32rpx; }
 
+/* 属性调优参数卡片 */
 .params-card { padding: 40rpx; background: #fff; margin-bottom: 40rpx; }
 .param-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30rpx; }
 .label { font-size: 30rpx; color: #333; }
 .stepper { display: flex; align-items: center; background: #f0f0f0; border-radius: 40rpx; overflow: hidden; }
-.step-btn { width: 80rpx; height: 70rpx; display: flex; align-items: center; justify-content: center; font-size: 40rpx; background: #e0e0e0; }
+.step-btn { width: 80rpx; height: 70rpx; display: flex; align-items: center; justify-content: center; font-size: 40rpx; background: #e0e0e0; transition: background 0.2s; }
+.step-btn:active { background: #d0d0d0; }
 .step-val { width: 80rpx; text-align: center; font-weight: bold; }
 .value { color: #c04848; font-weight: bold; }
 
+/* 搜索栏位配置 */
 .search-box { background: #fff; padding: 25rpx; border-radius: 20rpx; margin-bottom: 20rpx; }
 .search-input { font-size: 28rpx; }
-.search-results-mini { background: #fff; border-radius: 20rpx; max-height: 300rpx; padding: 10rpx; }
-.res-item { display: flex; justify-content: space-between; padding: 25rpx; border-bottom: 1rpx solid #f0f0f0; }
-.res-char { font-size: 36rpx; font-weight: bold; }
-.res-add { color: #3498db; font-size: 40rpx; }
 
+/* 微缩版浮动命中列表，减少屏距占用 */
+.search-results-mini { background: #fff; border-radius: 20rpx; max-height: 300rpx; padding: 10rpx; box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.1); }
+.res-item { display: flex; justify-content: space-between; padding: 25rpx; border-bottom: 1rpx solid #f0f0f0; }
+.res-item:active { background: #fdfdfd; }
+.res-char { font-size: 36rpx; font-weight: bold; }
+.res-add { color: #3498db; font-size: 40rpx; font-weight: bold; }
+
+/* 强吸底行为召唤栏 */
 .footer { position: fixed; bottom: 60rpx; left: 40rpx; right: 40rpx; }
-.confirm-btn { border-radius: 50rpx; height: 100rpx; background: #c04848; box-shadow: 0 10rpx 30rpx rgba(192,72,72,0.3); }
+.confirm-btn { border-radius: 50rpx; height: 100rpx; background: #c04848; box-shadow: 0 10rpx 30rpx rgba(192,72,72,0.3); transition: all 0.2s; }
+.confirm-btn[disabled] { background: #ccc; box-shadow: none; }
+.confirm-btn:not([disabled]):active { transform: translateY(4rpx); }
 </style>

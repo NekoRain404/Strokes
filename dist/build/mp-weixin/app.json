@@ -6,7 +6,10 @@
     "pages_parent/index/index",
     "pages_student/charDetail/charDetail",
     "pages_student/writePractice/writePractice",
+    "pages_student/ocrResult/ocrResult",
+    "pages_student/record/record",
     "pages_teacher/assignment/assignment",
+    "pages_teacher/classList/classList",
     "pages_teacher/courseware/courseware"
   ],
   "window": {

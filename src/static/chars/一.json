@@ -1,1 +1,250 @@
-{"strokes": ["M 518 382 Q 572 385 623 389 Q 758 399 900 383 Q 928 379 935 390 Q 944 405 930 419 Q 896 452 845 475 Q 829 482 798 473 Q 723 460 480 434 Q 180 409 137 408 Q 130 408 124 408 Q 108 408 106 395 Q 105 380 127 363 Q 146 348 183 334 Q 195 330 216 338 Q 232 344 306 354 Q 400 373 518 382 Z"], "medians": [[[121, 393], [193, 372], [417, 402], [827, 434], [920, 401]]]}
+{
+  "strokes": [
+    "M 518 382 Q 572 385 623 389 Q 758 399 900 383 Q 928 379 935 390 Q 944 405 930 419 Q 896 452 845 475 Q 829 482 798 473 Q 723 460 480 434 Q 180 409 137 408 Q 130 408 124 408 Q 108 408 106 395 Q 105 380 127 363 Q 146 348 183 334 Q 195 330 216 338 Q 232 344 306 354 Q 400 373 518 382 Z"
+  ],
+  "medians": [
+    [
+      [
+        121,
+        393
+      ],
+      [
+        193,
+        372
+      ],
+      [
+        417,
+        402
+      ],
+      [
+        827,
+        434
+      ],
+      [
+        920,
+        401
+      ]
+    ]
+  ],
+  "definition": "one; a, an; alone",
+  "dictionaryPinyin": [
+    "yī"
+  ],
+  "radical": "一",
+  "etymology": {
+    "type": "ideographic",
+    "hint": "Represents heaven (天), earth (旦), or the number 1"
+  },
+  "words": [
+    "一一",
+    "一下",
+    "一世",
+    "一二",
+    "一些",
+    "一代",
+    "一作",
+    "一并"
+  ],
+  "wordEntries": [
+    {
+      "word": "一一",
+      "pinyin": "yi1 yi1",
+      "meanings": [
+        "one by one; one after another"
+      ]
+    },
+    {
+      "word": "一下",
+      "pinyin": "yi1 xia4",
+      "meanings": [
+        "(after a verb) a bit; a little (indicating brief duration, or softening the tone, or suggesting giving sth a try)",
+        "all at once; suddenly"
+      ]
+    },
+    {
+      "word": "一世",
+      "pinyin": "yi1 shi4",
+      "meanings": [
+        "generation",
+        "period of 30 years"
+      ]
+    },
+    {
+      "word": "一二",
+      "pinyin": "yi1 er4",
+      "meanings": [
+        "one or two; a few",
+        "a little; just a bit"
+      ]
+    },
+    {
+      "word": "一些",
+      "pinyin": "yi1 xie1",
+      "meanings": [
+        "some; a few; a little; (following an adjective) slightly ...er"
+      ]
+    },
+    {
+      "word": "一代",
+      "pinyin": "yi1 dai4",
+      "meanings": [
+        "an era; an age; a generation"
+      ]
+    },
+    {
+      "word": "一作",
+      "pinyin": "yi1 zuo4",
+      "meanings": [
+        "first author (of an academic paper) (abbr. for 第一作者[di4 yi1 zuo4 zhe3])"
+      ]
+    },
+    {
+      "word": "一并",
+      "pinyin": "yi1 bing4",
+      "meanings": [
+        "to lump together; to treat along with all the others"
+      ]
+    }
+  ],
+  "unihanDefinition": "one; a, an; alone",
+  "unihanMandarin": [
+    "yī"
+  ],
+  "unihanRSUnicode": "1.0",
+  "unihanTotalStrokes": "1",
+  "chineseMeaning": "【yī】指事。“一”是汉字部首之一。本义:数词。大写作“壹”。最小的正整数。常用以表示人或事、物的最少数量。；同本义。；序数的第一位。",
+  "chineseWordEntries": [
+    {
+      "word": "一境",
+      "pinyin": "yī",
+      "meanings": [
+        "一个地方"
+      ]
+    },
+    {
+      "word": "一丝",
+      "pinyin": "yī",
+      "meanings": [
+        "一根蚕丝"
+      ]
+    },
+    {
+      "word": "一甲",
+      "pinyin": "yī",
+      "meanings": [
+        "科举殿试第一至第三名,赐进士及第"
+      ]
+    },
+    {
+      "word": "一更",
+      "pinyin": "yī",
+      "meanings": []
+    },
+    {
+      "word": "一品",
+      "pinyin": "yī",
+      "meanings": [
+        "犹言一等;第一等"
+      ]
+    },
+    {
+      "word": "一脚",
+      "pinyin": "yī",
+      "meanings": [
+        "动物身体的四分之一,一条腿的部分"
+      ]
+    },
+    {
+      "word": "一份",
+      "pinyin": "yī",
+      "meanings": [
+        "整体分为若干份的一部分"
+      ]
+    },
+    {
+      "word": "一得",
+      "pinyin": "yī",
+      "meanings": [
+        "得到一件或一个"
+      ]
+    }
+  ],
+  "chineseWords": [
+    "一境",
+    "一丝",
+    "一甲",
+    "一更",
+    "一品",
+    "一脚",
+    "一份",
+    "一得"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "一带",
+      "pinyin": "yī dài",
+      "meanings": [
+        "一条带子。常用以形容东西或景物象一条带子； 泛指某一地区或其附近； 表数量。用于象带子样的物件； 表数量。用于景物或景色； 表数量。用于成排的门或建筑物等。"
+      ]
+    },
+    {
+      "word": "一起",
+      "pinyin": "yì qǐ",
+      "meanings": [
+        "一旦发生;一旦兴起； 谓一旦崛起； 副词。一齐;一同； 表示同一个处所。常用于\"到\"﹑\"在\"之后； 表数量。一件;一次； 一群，一伙； 一共； 犹一阵。"
+      ]
+    },
+    {
+      "word": "一得",
+      "pinyin": "yī de",
+      "meanings": [
+        "一点可取之处;一点长处。《晏子春秋．杂下十八》\"圣人千虑﹐必有一失;愚人千虑﹐必有一得。\"《史记．淮阴侯列传》\"智者千虑﹐必有一失;愚者千虑﹐必有一得。\"后用以谦称自己的意见或心得； 尽得，全得； 得到一件或一个； 一旦得以，一旦能够。"
+      ]
+    },
+    {
+      "word": "一一",
+      "pinyin": "yī yī",
+      "meanings": [
+        "一个一个地：临行时妈妈嘱咐的话，他～记在心里。"
+      ]
+    },
+    {
+      "word": "一下",
+      "pinyin": "yī xià",
+      "meanings": [
+        "也说\"一下子\"； 犹言一次，一回； 突然，指时间短暂或动作迅速； 用于动词之后，表示略微之意。"
+      ]
+    },
+    {
+      "word": "一世",
+      "pinyin": "yī shì",
+      "meanings": [
+        "犹一代； 三十年； 一生;一辈子； 举世;全天下。"
+      ]
+    },
+    {
+      "word": "一丢",
+      "pinyin": "yī diū",
+      "meanings": [
+        "一队； 犹言一点。指矮小。"
+      ]
+    },
+    {
+      "word": "一个",
+      "pinyin": "yí gè",
+      "meanings": [
+        "表数量。单个。用于人和各种事物； 整个； 用在动词和补语之间，表示程度； 跟名词﹑动词结合，用在谓语动词前，表示快速或突然。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "一带",
+    "一起",
+    "一得",
+    "一一",
+    "一下",
+    "一世",
+    "一丢",
+    "一个"
+  ]
+}

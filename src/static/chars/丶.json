@@ -1,1 +1,37 @@
-{"strokes": ["M 387 680 Q 463 595 550 475 Q 566 450 582 443 Q 592 440 601 451 Q 617 464 609 515 Q 600 587 393 715 Q 383 722 379 708 Q 376 693 387 680 Z"], "medians": [[[391, 701], [542, 554], [571, 512], [586, 460]]]}
+{
+  "strokes": [
+    "M 387 680 Q 463 595 550 475 Q 566 450 582 443 Q 592 440 601 451 Q 617 464 609 515 Q 600 587 393 715 Q 383 722 379 708 Q 376 693 387 680 Z"
+  ],
+  "medians": [
+    [
+      [
+        391,
+        701
+      ],
+      [
+        542,
+        554
+      ],
+      [
+        571,
+        512
+      ],
+      [
+        586,
+        460
+      ]
+    ]
+  ],
+  "definition": "dot",
+  "dictionaryPinyin": [
+    "diǎn"
+  ],
+  "radical": "丶",
+  "unihanDefinition": "dot; Kangxi radical 3",
+  "unihanMandarin": [
+    "zhǔ"
+  ],
+  "unihanRSUnicode": "3.0",
+  "unihanTotalStrokes": "1",
+  "chineseMeaning": "【zhǔ】古人读书时断句的符号。"
+}

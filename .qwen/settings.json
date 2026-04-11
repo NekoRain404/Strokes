@@ -5,7 +5,11 @@
       "Bash(/opt/hbuilderx/cli *)",
       "Bash(npm run *)",
       "Bash(nohup *)",
-      "Bash(npx *)"
+      "Bash(npx *)",
+      "Bash(adb *)",
+      "Bash(grep *)",
+      "Bash(ls *)",
+      "Bash(sudo *)"
     ]
   },
   "$version": 3

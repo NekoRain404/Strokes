@@ -1,1 +1,261 @@
-{"strokes": ["M 364 648 Q 394 644 429 650 Q 586 675 751 701 Q 826 716 837 725 Q 849 734 843 745 Q 836 761 799 771 Q 763 781 666 751 Q 498 709 337 697 C 307 695 334 651 364 648 Z", "M 337 697 Q 292 727 262 718 Q 240 709 257 690 Q 288 657 288 623 Q 289 472 270 371 Q 237 178 109 54 Q 94 41 77 24 Q 64 15 61 11 Q 57 4 75 4 Q 111 4 204 90 Q 297 184 334 399 Q 343 466 349 566 Q 350 605 364 648 C 372 677 363 682 337 697 Z"], "medians": [[[345, 693], [383, 673], [418, 676], [765, 739], [830, 738]], [[264, 703], [299, 684], [324, 644], [308, 421], [280, 286], [252, 211], [198, 120], [136, 54], [69, 9]]]}
+{
+  "strokes": [
+    "M 364 648 Q 394 644 429 650 Q 586 675 751 701 Q 826 716 837 725 Q 849 734 843 745 Q 836 761 799 771 Q 763 781 666 751 Q 498 709 337 697 C 307 695 334 651 364 648 Z",
+    "M 337 697 Q 292 727 262 718 Q 240 709 257 690 Q 288 657 288 623 Q 289 472 270 371 Q 237 178 109 54 Q 94 41 77 24 Q 64 15 61 11 Q 57 4 75 4 Q 111 4 204 90 Q 297 184 334 399 Q 343 466 349 566 Q 350 605 364 648 C 372 677 363 682 337 697 Z"
+  ],
+  "medians": [
+    [
+      [
+        345,
+        693
+      ],
+      [
+        383,
+        673
+      ],
+      [
+        418,
+        676
+      ],
+      [
+        765,
+        739
+      ],
+      [
+        830,
+        738
+      ]
+    ],
+    [
+      [
+        264,
+        703
+      ],
+      [
+        299,
+        684
+      ],
+      [
+        324,
+        644
+      ],
+      [
+        308,
+        421
+      ],
+      [
+        280,
+        286
+      ],
+      [
+        252,
+        211
+      ],
+      [
+        198,
+        120
+      ],
+      [
+        136,
+        54
+      ],
+      [
+        69,
+        9
+      ]
+    ]
+  ],
+  "definition": "cliff; factory, workshop; building",
+  "dictionaryPinyin": [
+    "chǎng"
+  ],
+  "radical": "厂",
+  "words": [
+    "厂主",
+    "厂务",
+    "厂区",
+    "厂史",
+    "厂商",
+    "厂址",
+    "厂妹",
+    "厂子"
+  ],
+  "wordEntries": [
+    {
+      "word": "厂主",
+      "pinyin": "chang3 zhu3",
+      "meanings": [
+        "factory owner"
+      ]
+    },
+    {
+      "word": "厂务",
+      "pinyin": "chang3 wu4",
+      "meanings": [
+        "factory operations; factory administration"
+      ]
+    },
+    {
+      "word": "厂区",
+      "pinyin": "chang3 qu1",
+      "meanings": [
+        "factory premises; factory grounds"
+      ]
+    },
+    {
+      "word": "厂史",
+      "pinyin": "chang3 shi3",
+      "meanings": [
+        "factory history"
+      ]
+    },
+    {
+      "word": "厂商",
+      "pinyin": "chang3 shang1",
+      "meanings": [
+        "manufacturer",
+        "producer"
+      ]
+    },
+    {
+      "word": "厂址",
+      "pinyin": "chang3 zhi3",
+      "meanings": [
+        "factory site",
+        "location"
+      ]
+    },
+    {
+      "word": "厂妹",
+      "pinyin": "chang3 mei4",
+      "meanings": [
+        "(derog.) young woman who works in a factory"
+      ]
+    },
+    {
+      "word": "厂子",
+      "pinyin": "chang3 zi5",
+      "meanings": [
+        "(coll.) factory",
+        "mill"
+      ]
+    }
+  ],
+  "unihanDefinition": "factory, workshop; radical 27",
+  "unihanMandarin": [
+    "chǎng"
+  ],
+  "unihanRSUnicode": "27.0",
+  "unihanTotalStrokes": "2",
+  "chineseMeaning": "【chǎng】形声。从广yǎn,敞声。从“广”,表示与房屋有关。本义:棚舍。；没有墙壁的简易房屋。；马屋;牲口棚子。\n【ān】多用于人名。",
+  "chineseWordEntries": [
+    {
+      "word": "厂屋",
+      "pinyin": "chǎng",
+      "meanings": [
+        "棚舍;无隔墙的房屋。"
+      ]
+    },
+    {
+      "word": "纱厂",
+      "pinyin": "chǎng",
+      "meanings": []
+    },
+    {
+      "word": "钢厂",
+      "pinyin": "chǎng",
+      "meanings": []
+    },
+    {
+      "word": "面粉厂",
+      "pinyin": "chǎng",
+      "meanings": []
+    },
+    {
+      "word": "纺织厂",
+      "pinyin": "chǎng",
+      "meanings": []
+    },
+    {
+      "word": "造纸厂",
+      "pinyin": "chǎng",
+      "meanings": []
+    }
+  ],
+  "chineseWords": [
+    "厂屋",
+    "纱厂",
+    "钢厂",
+    "面粉厂",
+    "纺织厂",
+    "造纸厂"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "厂价",
+      "pinyin": "chǎng jià",
+      "meanings": [
+        "产品出厂时的价格：按～优惠销售。"
+      ]
+    },
+    {
+      "word": "厂休",
+      "pinyin": "chǎng xiū",
+      "meanings": [
+        "工厂规定的本厂职工的休息日；厂礼拜。"
+      ]
+    },
+    {
+      "word": "厂区",
+      "pinyin": "chǎng qū",
+      "meanings": [
+        "工厂大门、围墙或栅栏之内的区域：～禁止烟火。"
+      ]
+    },
+    {
+      "word": "厂商",
+      "pinyin": "chǎng shāng",
+      "meanings": [
+        "经营工厂的人；厂家：承包～｜多家～前来洽谈业务。"
+      ]
+    },
+    {
+      "word": "厂子",
+      "pinyin": "chǎng zǐ",
+      "meanings": [
+        "工厂：我们～里新建一个车间；指有宽敞地面可以存放货物并进行加工、出售的场所：煤～。"
+      ]
+    },
+    {
+      "word": "厂家",
+      "pinyin": "chǎng jiā",
+      "meanings": [
+        "指工厂：这次展销会有几百个～参加。"
+      ]
+    },
+    {
+      "word": "厂房",
+      "pinyin": "chǎng fáng",
+      "meanings": [
+        "工厂的房屋，通常专指车间。"
+      ]
+    },
+    {
+      "word": "厂标",
+      "pinyin": "chǎng biāo",
+      "meanings": [
+        "代表某个工厂的专用标志。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "厂价",
+    "厂休",
+    "厂区",
+    "厂商",
+    "厂子",
+    "厂家",
+    "厂房",
+    "厂标"
+  ]
+}

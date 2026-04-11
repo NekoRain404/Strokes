@@ -18,6 +18,61 @@ import explain from 'cnchar-explain';
 cnchar.use(words, idiom, explain);
 
 export const DictService = {
+  buildMeaningAnalysis(char: string, payload: any): string {
+    const lines: string[] = [];
+    const definition = typeof payload?.definition === 'string' ? payload.definition.trim() : '';
+    const unihanDefinition = typeof payload?.unihanDefinition === 'string' ? payload.unihanDefinition.trim() : '';
+    const radical = typeof payload?.radical === 'string' ? payload.radical.trim() : '';
+    const decomposition = typeof payload?.decomposition === 'string' ? payload.decomposition.trim() : '';
+    const strokeCount = payload?.unihanTotalStrokes ? String(payload.unihanTotalStrokes).trim() : '';
+    const radicalStroke = payload?.unihanRSUnicode ? String(payload.unihanRSUnicode).trim() : '';
+    const etymology = payload?.etymology;
+
+    if (definition) {
+      lines.push(`基本释义：${definition}`);
+    } else if (unihanDefinition) {
+      lines.push(`基本释义：${unihanDefinition}`);
+    }
+
+    if (radical) {
+      lines.push(`部首：${radical}`);
+    }
+
+    if (strokeCount) {
+      lines.push(`总笔画：${strokeCount}`);
+    }
+
+    if (radicalStroke) {
+      lines.push(`部首检字：${radicalStroke}`);
+    }
+
+    if (decomposition && !decomposition.startsWith('？')) {
+      lines.push(`字形拆解：${decomposition}`);
+    }
+
+    if (etymology?.type === 'pictophonetic') {
+      const semantic = etymology.semantic ? `义旁是“${etymology.semantic}”` : '';
+      const phonetic = etymology.phonetic ? `声旁是“${etymology.phonetic}”` : '';
+      const hint = etymology.hint ? `说明：${etymology.hint}` : '';
+      const parts = [semantic, phonetic, hint].filter(Boolean);
+      if (parts.length > 0) {
+        lines.push(`造字分析：形声字。${parts.join('；')}`);
+      } else {
+        lines.push('造字分析：形声字。');
+      }
+    } else if (etymology?.type === 'ideographic') {
+      lines.push(`造字分析：会意字。${etymology.hint || '通过部件组合表达意义。'}`);
+    } else if (etymology?.type === 'pictographic') {
+      lines.push(`造字分析：象形字。${etymology.hint || '字形和事物外形有关。'}`);
+    }
+
+    if (lines.length > 0) {
+      return lines.join('\n');
+    }
+
+    return '';
+  },
+
   /**
    * 智能生成高质量、更日常的组词与成语
    * 优先提取以该字【开头】的两字词，更符合小学生的构词逻辑

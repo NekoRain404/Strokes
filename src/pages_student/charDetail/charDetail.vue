@@ -45,13 +45,16 @@
           <StrokePlayer :char="currentChar" :size="260" />
         </block>
         <block v-else>
-          <!-- 演示占位：未来接入阿里云 VOD 或实际名师视频源 -->
-          <video 
-            class="teaching-video"
-            src="https://qiniu-web-assets.dcloud.net.cn/unidoc/zh/2min-demo.mp4"
-            poster="https://bpic.588ku.com/element_pic/20/07/01/f9e0eb9612c6a084ef7cd7a31b46320a.jpg"
-            controls
-          ></video>
+          <view class="video-box">
+            <video 
+              class="teaching-video"
+              :src="demoVideoUrl"
+              :poster="demoPosterUrl"
+              controls
+              show-center-play-btn
+            ></video>
+            <text class="video-note">当前为讲评视频 demo，占位用于验证页面与播放链路。</text>
+          </view>
         </block>
       </view>
     </view>
@@ -62,23 +65,32 @@
       <view class="info-section">
         <view class="section-tag">【 字义解析 】</view>
         <view class="meaning-box">
-          <text class="meaning-text">{{ displayMeaning }}</text>
+          <view v-if="analysisCards.length" class="analysis-grid">
+            <view class="analysis-card" v-for="card in analysisCards" :key="card.label">
+              <text class="analysis-label">{{ card.label }}</text>
+              <text class="analysis-value">{{ card.value }}</text>
+            </view>
+          </view>
+          <text v-else class="meaning-text">{{ displayMeaning }}</text>
         </view>
       </view>
 
       <!-- 模块 2：扩展词组 (交互强化：点击卡片可实现关联跳跃式学习) -->
       <view class="info-section">
         <view class="section-tag">【 词组拓展 】</view>
-        <view class="words-grid">
+        <view class="words-grid" v-if="displayWordEntries.length">
           <view 
-            class="word-card" 
-            v-for="word in displayWords" 
-            :key="word"
-            @click="onWordClick(word)"
+            class="word-card"
+            v-for="entry in displayWordEntries"
+            :key="entry.word"
+            @click="onWordClick(entry.word)"
           >
-            {{ word }}
+            <text class="word-title">{{ entry.word }}</text>
+            <text class="word-pinyin" v-if="entry.pinyin">{{ entry.pinyin }}</text>
+            <text class="word-meaning" v-if="entry.meaning">{{ entry.meaning }}</text>
           </view>
         </view>
+        <view v-else class="words-empty">当前字的中文词组数据补充中，后续会继续完善。</view>
       </view>
 
       <!-- 模块 3：AI 智能语音造句 (新增功能) -->
@@ -141,31 +153,35 @@ import { pinyin } from 'pinyin-pro';
 import { AIService } from '@/services/aiService';
 import { DictService } from '@/services/dictService';
 import { ResourceService } from '@/services/resourceService';
+import { StorageService } from '@/services/storageService';
 
 // --- 状态定义 ---
 const currentChar = ref('');
 const charData = shallowRef<any>(null);                          
 const viewMode = ref<'stroke' | 'video'>('stroke');       
 const isFavorite = ref(false);                            
+const studentId = 'stu_001';
+const demoVideoUrl = '/static/demo.mp4';
+const demoPosterUrl = '/static/logo.png';
 
 // 检查本地生字本状态
-const checkFavorite = (char: string) => {
-  const favs = uni.getStorageSync('favorite_chars') || [];
+const checkFavorite = async (char: string) => {
+  const favs = await StorageService.getJsonValue<string[]>('favorite_chars', studentId, []);
   isFavorite.value = favs.includes(char);
 };
 
 // 切换生字本收藏状态
-const toggleFavorite = () => {
+const toggleFavorite = async () => {
   const char = currentChar.value;
-  let favs = uni.getStorageSync('favorite_chars') || [];
+  let favs = await StorageService.getJsonValue<string[]>('favorite_chars', studentId, []);
   if (isFavorite.value) {
     favs = favs.filter((c: string) => c !== char);
     uni.showToast({ title: '已移出生字本', icon: 'none' });
   } else {
-    favs.unshift(char);
+    favs = [char, ...favs.filter((c: string) => c !== char)];
     uni.showToast({ title: '已加入生字本', icon: 'success' });
   }
-  uni.setStorageSync('favorite_chars', favs);
+  await StorageService.setJsonValue('favorite_chars', favs, studentId);
   isFavorite.value = !isFavorite.value;
 };
 
@@ -182,7 +198,118 @@ const displayWords = computed(() => {
   return DictService.generateWords(currentChar.value);
 });
 
-const displayMeaning = ref('正在查阅《新华字典》...');
+const displayMeaning = ref('正在载入字典释义与字形结构...');
+const blockedWordHints = ['粗口', '脏话', '感叹', '俚语', '俗', 'fuck', 'wtf', 'bosh'];
+
+const cleanMeaningText = (text: string) => {
+  return String(text || '')
+    .replace(/【[^】]+】/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/；+/g, '；')
+    .replace(/。；/g, '。')
+    .trim();
+};
+
+const buildChineseEtymology = (payload: any): string => {
+  const etymology = payload?.etymology;
+  if (!etymology?.type) return '';
+
+  if (etymology.type === 'pictophonetic') {
+    const parts = [
+      '形声字',
+      etymology.semantic ? `义旁：${etymology.semantic}` : '',
+      etymology.phonetic ? `声旁：${etymology.phonetic}` : '',
+    ].filter(Boolean);
+    return parts.join(' · ');
+  }
+
+  if (etymology.type === 'ideographic') {
+    const decomposition = payload?.decomposition && !String(payload.decomposition).startsWith('？')
+      ? `可理解为“${payload.decomposition}”的组合。`
+      : '通过部件组合表达意义。';
+    return `会意字 · ${decomposition}`;
+  }
+
+  if (etymology.type === 'pictographic') {
+    return '象形字 · 字形和事物外形有关。';
+  }
+
+  return '';
+};
+
+const analysisCards = computed(() => {
+  const payload = charData.value || {};
+  const cards: Array<{ label: string; value: string }> = [];
+
+  const definition = cleanMeaningText(payload.chineseMeaning || payload.definition || payload.unihanDefinition || '');
+  if (definition) {
+    cards.push({ label: '基本释义', value: definition });
+  }
+
+  const metaParts = [
+    payload.radical ? `部首：${payload.radical}` : '',
+    payload.unihanTotalStrokes ? `总笔画：${payload.unihanTotalStrokes}` : '',
+    payload.unihanRSUnicode ? `部首检字：${payload.unihanRSUnicode}` : '',
+  ].filter(Boolean);
+  if (metaParts.length > 0) {
+    cards.push({ label: '基础信息', value: metaParts.join(' · ') });
+  }
+
+  if (payload.decomposition && !String(payload.decomposition).startsWith('？')) {
+    cards.push({ label: '字形拆解', value: payload.decomposition });
+  }
+
+  if (payload.etymology?.type) {
+    const value = buildChineseEtymology(payload);
+    if (value) {
+      cards.push({ label: '造字分析', value });
+    }
+  }
+
+  return cards;
+});
+
+const displayWordEntries = computed(() => {
+  const sourceEntries = Array.isArray(charData.value?.chineseLexiconWordEntries)
+    ? charData.value.chineseLexiconWordEntries
+    : Array.isArray(charData.value?.chineseWordEntries)
+      ? charData.value.chineseWordEntries
+      : [];
+  const normalized = sourceEntries
+    .map((entry: any) => ({
+      word: String(entry?.word || '').trim(),
+      pinyin: String(entry?.pinyin || '').trim(),
+      meaning: Array.isArray(entry?.meanings)
+        ? cleanMeaningText(entry.meanings.join('；'))
+        : String(entry?.meaning || '').trim(),
+    }))
+    .filter((entry: { word: string; pinyin: string; meaning: string }) => {
+      if (!entry.word) return false;
+      const text = `${entry.word} ${entry.meaning}`.toLowerCase();
+      return !blockedWordHints.some((item) => text.includes(item));
+    });
+
+  const qualityFiltered = normalized.filter((entry: { word: string; pinyin: string; meaning: string }) => {
+    if (entry.word === '我们' || entry.word === '我家' || entry.word === '我国' || entry.word === '我方') {
+      return true;
+    }
+    const meaning = entry.meaning;
+    if (meaning.includes('代词。称包括自己在内')) return true;
+    if (meaning.includes('我们家')) return true;
+    if (meaning.includes('我这个人')) return false;
+    if (meaning.includes('犹')) return false;
+    if (meaning.includes('指母亲')) return false;
+    if (meaning.includes('私人')) return false;
+    if (meaning.includes('内群体')) return false;
+    return entry.word.length === 2 && meaning.length <= 24;
+  });
+
+  if (qualityFiltered.length > 0) {
+    return qualityFiltered.slice(0, 4);
+  }
+
+  return normalized.slice(0, 2);
+});
 
 /**
  * 路由生命周期：拦截启动参数
@@ -202,18 +329,23 @@ const loadCharInfo = async (char: string) => {
   try {
     charData.value = await ResourceService.fetchCharData(char);
 
-    const meaning = await DictService.generateMeaning(char);
-    if (!meaning || meaning.length < 5) {
-      displayMeaning.value = `“${char}”字在汉字演变中有独特的结构。在书写时，要注意其笔画的承接关系与整体重心的平稳，起笔需藏锋，收笔要回锋。`;
+    const structuredMeaning = DictService.buildMeaningAnalysis(char, charData.value);
+    if (structuredMeaning) {
+      displayMeaning.value = structuredMeaning;
     } else {
-      displayMeaning.value = meaning;
+      const meaning = await DictService.generateMeaning(char);
+      if (!meaning || meaning.length < 5) {
+        displayMeaning.value = `当前本地字库还没有“${char}”字的结构化解析数据，现仅展示基础释义。后续可接入更完整的字源或字形拆解数据源。`;
+      } else {
+        displayMeaning.value = `基础释义：${meaning}`;
+      }
     }
     
     setTimeout(() => playTTS(), 500);
   } catch (e) {
     console.error('[CharDetail] 字库信息提取阻断:', e);
     charData.value = null;
-    displayMeaning.value = `该字书写时请注意笔画之间的承接关系与整体重心的平稳。`;
+    displayMeaning.value = `当前未能载入该字的释义与结构数据。`;
   }
 };
 
@@ -281,8 +413,8 @@ const evaluateSentence = (text: string) => {
       comment: '太棒了！不仅发音标准，而且造的句子非常有想象力！🌟'
     };
     // 真闭环：落地积分激励，计入学生账户持久化存储
-    const currentPoints = uni.getStorageSync('student_points') || 0;
-    uni.setStorageSync('student_points', currentPoints + 100);
+    StorageService.getNumberValue('student_points', studentId, 0)
+      .then((currentPoints) => StorageService.setNumberValue('student_points', currentPoints + 100, studentId));
     setTimeout(() => uni.showToast({ title: '已入账 +100 积分！', icon: 'success' }), 500);
   }
 };
@@ -350,7 +482,9 @@ onUnmounted(() => {
 .fav-icon { font-size: 30rpx; }
 
 .display-box { width: 100%; display: flex; justify-content: center; min-height: 400rpx; align-items: center; }
-.teaching-video { width: 100%; height: 400rpx; border-radius: 20rpx; box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.1); }
+.video-box { width: 100%; display: flex; flex-direction: column; gap: 16rpx; }
+.teaching-video { width: 100%; height: 400rpx; border-radius: 20rpx; box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.1); background: #000; }
+.video-note { font-size: 22rpx; color: #8a7c74; text-align: center; }
 
 .char-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 40rpx; }
 .pinyin-badge { background: #fdf2f2; padding: 12rpx 40rpx; border-radius: 50rpx; margin-bottom: 25rpx; display: flex; align-items: center; gap: 20rpx; cursor: pointer; transition: transform 0.2s, background 0.2s;}
@@ -370,12 +504,17 @@ onUnmounted(() => {
 .section-tag::before { content: ''; width: 10rpx; height: 32rpx; background: linear-gradient(180deg, #c04848, #e57373); margin-right: 18rpx; border-radius: 5rpx; }
 
 .meaning-box { background: #fff; padding: 35rpx; border-radius: 28rpx; box-shadow: 0 6rpx 20rpx rgba(0,0,0,0.03); }
-.meaning-text { font-size: 28rpx; color: #555; line-height: 1.8; text-align: justify; }
+.meaning-text { font-size: 28rpx; color: #555; line-height: 1.8; text-align: justify; white-space: pre-line; }
+
+.analysis-grid { display: grid; grid-template-columns: 1fr; gap: 20rpx; }
+.analysis-card { padding: 24rpx 26rpx; border-radius: 22rpx; background: linear-gradient(180deg, #fffdfb, #fff7f4); border: 2rpx solid #f6e4df; }
+.analysis-label { display: block; font-size: 22rpx; color: #c04848; font-weight: 700; margin-bottom: 10rpx; letter-spacing: 2rpx; }
+.analysis-value { display: block; font-size: 28rpx; color: #4b423f; line-height: 1.8; white-space: pre-line; }
 
 .words-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24rpx; }
 .word-card { 
-  background: #fff; padding: 30rpx; border-radius: 25rpx; 
-  text-align: center; font-size: 32rpx; color: #333; font-weight: 500;
+  background: #fff; padding: 28rpx 30rpx; border-radius: 25rpx;
+  display: flex; flex-direction: column; gap: 10rpx;
   box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.03);
   transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
@@ -385,6 +524,10 @@ onUnmounted(() => {
   transform: scale(0.92);
   box-shadow: 0 2rpx 5rpx rgba(0,0,0,0.02);
 }
+.word-title { font-size: 34rpx; color: #333; font-weight: 700; text-align: center; }
+.word-pinyin { font-size: 22rpx; color: #c04848; text-align: center; }
+.word-meaning { font-size: 22rpx; color: #7a726e; line-height: 1.6; text-align: left; }
+.words-empty { background: #fff; padding: 28rpx 30rpx; border-radius: 25rpx; font-size: 24rpx; color: #8b817b; text-align: center; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.03); }
 
 /* AI 语音造句互动区 */
 .ai-badge { background: linear-gradient(135deg, #FF9800, #FF5722); color: #fff; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 20rpx; margin-left: 15rpx;}

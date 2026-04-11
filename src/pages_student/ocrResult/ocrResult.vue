@@ -58,7 +58,7 @@
  */
 import { ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
-import charIndexData from '@/data/char_index.json';
+import charIndexData from '@/data/search_index.json';
 
 // --- 响应式状态模型 ---
 const rawText = ref('');

@@ -1,1 +1,318 @@
-{"strokes": ["M 526 549 Q 569 571 661 633 Q 704 664 732 669 Q 778 679 784 698 Q 787 708 749 753 Q 716 793 703 793 Q 336 721 301 716 Q 265 715 244 719 Q 225 723 216 711 Q 212 702 222 690 Q 232 675 260 657 Q 284 638 295 639 Q 305 638 328 653 Q 391 698 626 741 Q 671 750 677 746 Q 681 745 680 739 Q 679 729 522 577 Q 512 570 506 563 C 484 543 500 535 526 549 Z", "M 506 563 Q 475 585 461 588 Q 448 591 448 567 Q 449 549 471 533 Q 513 497 525 417 Q 544 180 506 126 Q 505 126 505 124 Q 493 114 469 123 Q 430 130 383 141 Q 364 148 363 140 Q 363 137 456 50 Q 480 28 496 -3 Q 506 -13 518 -8 Q 534 -1 563 42 Q 614 127 585 436 Q 581 464 577 485 Q 568 528 526 549 L 506 563 Z"], "medians": [[[228, 705], [296, 678], [401, 712], [502, 736], [666, 768], [699, 764], [716, 739], [721, 715], [534, 568], [513, 563]], [[461, 574], [532, 506], [551, 451], [564, 290], [556, 153], [541, 101], [515, 68], [470, 84], [367, 141]]], "radStrokes": [1]}
+{
+  "strokes": [
+    "M 526 549 Q 569 571 661 633 Q 704 664 732 669 Q 778 679 784 698 Q 787 708 749 753 Q 716 793 703 793 Q 336 721 301 716 Q 265 715 244 719 Q 225 723 216 711 Q 212 702 222 690 Q 232 675 260 657 Q 284 638 295 639 Q 305 638 328 653 Q 391 698 626 741 Q 671 750 677 746 Q 681 745 680 739 Q 679 729 522 577 Q 512 570 506 563 C 484 543 500 535 526 549 Z",
+    "M 506 563 Q 475 585 461 588 Q 448 591 448 567 Q 449 549 471 533 Q 513 497 525 417 Q 544 180 506 126 Q 505 126 505 124 Q 493 114 469 123 Q 430 130 383 141 Q 364 148 363 140 Q 363 137 456 50 Q 480 28 496 -3 Q 506 -13 518 -8 Q 534 -1 563 42 Q 614 127 585 436 Q 581 464 577 485 Q 568 528 526 549 L 506 563 Z"
+  ],
+  "medians": [
+    [
+      [
+        228,
+        705
+      ],
+      [
+        296,
+        678
+      ],
+      [
+        401,
+        712
+      ],
+      [
+        502,
+        736
+      ],
+      [
+        666,
+        768
+      ],
+      [
+        699,
+        764
+      ],
+      [
+        716,
+        739
+      ],
+      [
+        721,
+        715
+      ],
+      [
+        534,
+        568
+      ],
+      [
+        513,
+        563
+      ]
+    ],
+    [
+      [
+        461,
+        574
+      ],
+      [
+        532,
+        506
+      ],
+      [
+        551,
+        451
+      ],
+      [
+        564,
+        290
+      ],
+      [
+        556,
+        153
+      ],
+      [
+        541,
+        101
+      ],
+      [
+        515,
+        68
+      ],
+      [
+        470,
+        84
+      ],
+      [
+        367,
+        141
+      ]
+    ]
+  ],
+  "radStrokes": [
+    1
+  ],
+  "definition": "clear; to finish; particle of completed action",
+  "dictionaryPinyin": [
+    "le",
+    "liǎo"
+  ],
+  "decomposition": "⿱乛亅",
+  "radical": "亅",
+  "etymology": {
+    "type": "pictographic",
+    "hint": "A child swaddled in blanklets; compare 子"
+  },
+  "words": [
+    "了了",
+    "了事",
+    "了债",
+    "了却",
+    "了局",
+    "了得",
+    "了断",
+    "了无"
+  ],
+  "wordEntries": [
+    {
+      "word": "了了",
+      "pinyin": "liao3 liao3",
+      "meanings": [
+        "to realize clearly",
+        "to settle a matter"
+      ]
+    },
+    {
+      "word": "了事",
+      "pinyin": "liao3 shi4",
+      "meanings": [
+        "to dispose of a matter",
+        "to be done with it"
+      ]
+    },
+    {
+      "word": "了债",
+      "pinyin": "liao3 zhai4",
+      "meanings": [
+        "to repay one's debt"
+      ]
+    },
+    {
+      "word": "了却",
+      "pinyin": "liao3 que4",
+      "meanings": [
+        "to resolve",
+        "to settle"
+      ]
+    },
+    {
+      "word": "了局",
+      "pinyin": "liao3 ju2",
+      "meanings": [
+        "end",
+        "conclusion"
+      ]
+    },
+    {
+      "word": "了得",
+      "pinyin": "liao3 de5",
+      "meanings": [
+        "exceptional",
+        "outstanding"
+      ]
+    },
+    {
+      "word": "了断",
+      "pinyin": "liao3 duan4",
+      "meanings": [
+        "to bring to a conclusion; to resolve (a dispute etc); to put an end to (once and for all); to break off (a relationship); to commit suicide; resolution (of a matter)"
+      ]
+    },
+    {
+      "word": "了无",
+      "pinyin": "liao3 wu2",
+      "meanings": [
+        "to completely lack; to have not even the slightest"
+      ]
+    }
+  ],
+  "unihanDefinition": "to finish; particle of completed action",
+  "unihanMandarin": [
+    "le"
+  ],
+  "unihanRSUnicode": "6.1",
+  "unihanTotalStrokes": "2",
+  "chineseMeaning": "【liǎo】象形。从子,无臂。小篆字象婴儿束其两臂形。初生的婴儿,往往束其两臂而裹之。本义:束婴儿两臂。；手弯曲。；假借为“憭”、“悟”。懂得,明白其意思。\n【le】用在动词或形容词后面，表示动作或变化已经完成。；用在句子的末尾或句中停顿的地方，表示变化或出现新的情况。",
+  "chineseWordEntries": [
+    {
+      "word": "了尥",
+      "pinyin": "liǎo",
+      "meanings": [
+        "手腿弯曲,引申指二物纠结绞缠不直伸的样子。"
+      ]
+    },
+    {
+      "word": "了法",
+      "pinyin": "liǎo",
+      "meanings": [
+        "领悟法理"
+      ]
+    },
+    {
+      "word": "了利",
+      "pinyin": "liǎo",
+      "meanings": [
+        "清楚,明白"
+      ]
+    },
+    {
+      "word": "了然",
+      "pinyin": "liǎo",
+      "meanings": [
+        "明白,清楚。"
+      ]
+    },
+    {
+      "word": "了还",
+      "pinyin": "liǎo",
+      "meanings": [
+        "了却,偿还"
+      ]
+    },
+    {
+      "word": "了局",
+      "pinyin": "liǎo",
+      "meanings": [
+        "结局;结束"
+      ]
+    },
+    {
+      "word": "了了",
+      "pinyin": "liǎo",
+      "meanings": [
+        "了结了"
+      ]
+    },
+    {
+      "word": "了劣",
+      "pinyin": "liǎo",
+      "meanings": [
+        "了账;了结"
+      ]
+    }
+  ],
+  "chineseWords": [
+    "了尥",
+    "了法",
+    "了利",
+    "了然",
+    "了还",
+    "了局",
+    "了了",
+    "了劣"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "了事",
+      "pinyin": "liǎo shì",
+      "meanings": [
+        "使事情得到平息或结束（多指不彻底或不得已）：含糊～｜草草～｜应付～｜他想尽快了了（•le）这件事。"
+      ]
+    },
+    {
+      "word": "了儿",
+      "pinyin": "le ér",
+      "meanings": [
+        "最后； 语气助词，表示十分惋惜。"
+      ]
+    },
+    {
+      "word": "了利",
+      "pinyin": "le lì",
+      "meanings": [
+        "了解，明白。"
+      ]
+    },
+    {
+      "word": "了却",
+      "pinyin": "liǎo què",
+      "meanings": [
+        "了结～一桩心事。"
+      ]
+    },
+    {
+      "word": "了哥",
+      "pinyin": "le gē",
+      "meanings": [
+        "鸟名。即秦吉了。"
+      ]
+    },
+    {
+      "word": "了尽",
+      "pinyin": "le jǐn",
+      "meanings": [
+        "净尽。"
+      ]
+    },
+    {
+      "word": "了局",
+      "pinyin": "liǎo jú",
+      "meanings": [
+        "结束；了结后来呢，你猜怎样～？ㄧ事情弄得没法～ㄧ不知何日～； 解决办法；长久之计你这病应该赶快治，拖下去不是个～ㄧ在那儿住下去，终久不是～。"
+      ]
+    },
+    {
+      "word": "了归",
+      "pinyin": "le guī",
+      "meanings": [
+        "犹言解散休息。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "了事",
+    "了儿",
+    "了利",
+    "了却",
+    "了哥",
+    "了尽",
+    "了局",
+    "了归"
+  ]
+}

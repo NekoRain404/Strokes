@@ -1,1 +1,306 @@
-{"strokes": ["M 475 485 Q 547 653 563 683 Q 573 695 565 708 Q 558 721 519 742 Q 491 757 480 754 Q 462 750 465 730 Q 484 537 292 308 Q 280 296 269 284 Q 212 217 68 102 Q 58 92 66 89 Q 76 86 90 92 Q 190 138 274 210 Q 380 294 462 456 L 475 485 Z", "M 462 456 Q 480 423 575 292 Q 666 171 733 101 Q 764 67 793 69 Q 881 75 958 79 Q 991 80 992 89 Q 993 98 956 112 Q 772 178 740 205 Q 617 304 490 466 Q 481 476 475 485 C 457 509 447 482 462 456 Z"], "medians": [[[483, 736], [508, 702], [511, 678], [473, 552], [408, 416], [328, 303], [271, 244], [144, 139], [72, 95]], [[474, 477], [477, 459], [490, 439], [571, 333], [691, 200], [753, 145], [798, 119], [986, 90]]]}
+{
+  "strokes": [
+    "M 475 485 Q 547 653 563 683 Q 573 695 565 708 Q 558 721 519 742 Q 491 757 480 754 Q 462 750 465 730 Q 484 537 292 308 Q 280 296 269 284 Q 212 217 68 102 Q 58 92 66 89 Q 76 86 90 92 Q 190 138 274 210 Q 380 294 462 456 L 475 485 Z",
+    "M 462 456 Q 480 423 575 292 Q 666 171 733 101 Q 764 67 793 69 Q 881 75 958 79 Q 991 80 992 89 Q 993 98 956 112 Q 772 178 740 205 Q 617 304 490 466 Q 481 476 475 485 C 457 509 447 482 462 456 Z"
+  ],
+  "medians": [
+    [
+      [
+        483,
+        736
+      ],
+      [
+        508,
+        702
+      ],
+      [
+        511,
+        678
+      ],
+      [
+        473,
+        552
+      ],
+      [
+        408,
+        416
+      ],
+      [
+        328,
+        303
+      ],
+      [
+        271,
+        244
+      ],
+      [
+        144,
+        139
+      ],
+      [
+        72,
+        95
+      ]
+    ],
+    [
+      [
+        474,
+        477
+      ],
+      [
+        477,
+        459
+      ],
+      [
+        490,
+        439
+      ],
+      [
+        571,
+        333
+      ],
+      [
+        691,
+        200
+      ],
+      [
+        753,
+        145
+      ],
+      [
+        798,
+        119
+      ],
+      [
+        986,
+        90
+      ]
+    ]
+  ],
+  "definition": "man, person; people",
+  "dictionaryPinyin": [
+    "rén"
+  ],
+  "radical": "人",
+  "etymology": {
+    "type": "pictographic",
+    "hint": "The legs of a human being"
+  },
+  "words": [
+    "人人",
+    "人丁",
+    "人世",
+    "人中",
+    "人事",
+    "人保",
+    "人们",
+    "人伦"
+  ],
+  "wordEntries": [
+    {
+      "word": "人人",
+      "pinyin": "ren2 ren2",
+      "meanings": [
+        "everyone",
+        "every person"
+      ]
+    },
+    {
+      "word": "人丁",
+      "pinyin": "ren2 ding1",
+      "meanings": [
+        "number of people in a family",
+        "population"
+      ]
+    },
+    {
+      "word": "人世",
+      "pinyin": "ren2 shi4",
+      "meanings": [
+        "the world",
+        "this world"
+      ]
+    },
+    {
+      "word": "人中",
+      "pinyin": "ren2 zhong1",
+      "meanings": [
+        "philtrum",
+        "infranasal depression"
+      ]
+    },
+    {
+      "word": "人事",
+      "pinyin": "ren2 shi4",
+      "meanings": [
+        "personnel",
+        "human resources"
+      ]
+    },
+    {
+      "word": "人保",
+      "pinyin": "ren2 bao3",
+      "meanings": [
+        "personal guarantee",
+        "to sign as guarantor"
+      ]
+    },
+    {
+      "word": "人们",
+      "pinyin": "ren2 men5",
+      "meanings": [
+        "people"
+      ]
+    },
+    {
+      "word": "人伦",
+      "pinyin": "ren2 lun2",
+      "meanings": [
+        "ethical norms governing human relationships"
+      ]
+    }
+  ],
+  "unihanDefinition": "man; people; mankind; someone else",
+  "unihanMandarin": [
+    "rén"
+  ],
+  "unihanRSUnicode": "9.0",
+  "unihanTotalStrokes": "2",
+  "chineseMeaning": "【rén】象形。甲骨文字形,象侧面站立的人形。“人”是汉字部首之一。本义:能制造工具改造自然并使用语言的高等动物。；同本义。；某人;某种人;某些人。",
+  "chineseWordEntries": [
+    {
+      "word": "人王",
+      "pinyin": "rén",
+      "meanings": [
+        "人中之王"
+      ]
+    },
+    {
+      "word": "人满",
+      "pinyin": "rén",
+      "meanings": [
+        "人多"
+      ]
+    },
+    {
+      "word": "人寰",
+      "pinyin": "rén",
+      "meanings": [
+        "人世"
+      ]
+    },
+    {
+      "word": "人欲",
+      "pinyin": "rén",
+      "meanings": [
+        "人的嗜欲"
+      ]
+    },
+    {
+      "word": "人色",
+      "pinyin": "rén",
+      "meanings": [
+        "人的正常面色"
+      ]
+    },
+    {
+      "word": "人兵",
+      "pinyin": "rén",
+      "meanings": [
+        "兵马"
+      ]
+    },
+    {
+      "word": "人物",
+      "pinyin": "rén",
+      "meanings": [
+        "别人的东西"
+      ]
+    },
+    {
+      "word": "人我",
+      "pinyin": "rén",
+      "meanings": [
+        "他人与我"
+      ]
+    }
+  ],
+  "chineseWords": [
+    "人王",
+    "人满",
+    "人寰",
+    "人欲",
+    "人色",
+    "人兵",
+    "人物",
+    "人我"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "人丹",
+      "pinyin": "rén dān",
+      "meanings": [
+        "常用中成药。用薄荷脑﹑冰片﹑丁香等药配制而成。适用于中暑﹑晕船﹑晕车及因气候闷热引起的头昏﹑胸闷等症。"
+      ]
+    },
+    {
+      "word": "人丁",
+      "pinyin": "rén dīng",
+      "meanings": [
+        "成年男子；能服役的人悉发人丁，运租米三十万斛； 家丁；男仆添派人丁上夜； 人口；家口人丁兴旺。"
+      ]
+    },
+    {
+      "word": "人上",
+      "pinyin": "rén shàng",
+      "meanings": [
+        "众人之上。旧指最高统治地位。"
+      ]
+    },
+    {
+      "word": "人世",
+      "pinyin": "rén shì",
+      "meanings": [
+        "人间；世上他已不在人世了｜深感人世的不平。也指人生人世原同一梦｜人世难料。"
+      ]
+    },
+    {
+      "word": "人丛",
+      "pinyin": "rén cóng",
+      "meanings": [
+        "密集的人众。"
+      ]
+    },
+    {
+      "word": "人中",
+      "pinyin": "rén zhōng",
+      "meanings": [
+        "人的上唇正中凹下的部分。"
+      ]
+    },
+    {
+      "word": "人为",
+      "pinyin": "rén wéi",
+      "meanings": [
+        "人去做：事在～；属性词。人造成的（用于不如意的事）：～的障碍｜～的困难。"
+      ]
+    },
+    {
+      "word": "人主",
+      "pinyin": "rén zhǔ",
+      "meanings": [
+        "君主以道佐人主｜天下事当与天下共之，非人主所可得私也。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "人丹",
+    "人丁",
+    "人上",
+    "人世",
+    "人丛",
+    "人中",
+    "人为",
+    "人主"
+  ]
+}

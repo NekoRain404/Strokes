@@ -1,1 +1,309 @@
-{"strokes": ["M 535 428 Q 602 441 673 451 Q 739 464 749 472 Q 759 481 755 490 Q 748 505 715 514 Q 681 523 647 511 Q 592 495 537 481 L 483 470 Q 395 454 293 449 Q 251 445 280 424 Q 320 397 409 409 Q 445 415 483 420 L 535 428 Z", "M 521 151 Q 528 293 535 428 L 537 481 Q 538 595 566 720 Q 570 733 546 751 Q 504 773 475 779 Q 456 783 446 773 Q 436 763 447 746 Q 481 694 481 658 Q 484 567 483 470 L 483 420 Q 480 290 471 145 C 469 115 520 121 521 151 Z", "M 471 145 Q 314 130 132 111 Q 107 110 125 87 Q 162 50 211 60 Q 452 121 842 114 Q 875 113 903 112 Q 928 111 935 122 Q 942 137 922 154 Q 847 212 795 192 Q 689 176 521 151 L 471 145 Z"], "medians": [[[283, 438], [312, 430], [379, 430], [486, 445], [692, 487], [741, 485]], [[461, 760], [517, 714], [518, 685], [498, 173], [476, 153]], [[129, 99], [188, 87], [378, 115], [818, 156], [866, 149], [922, 129]]]}
+{
+  "strokes": [
+    "M 535 428 Q 602 441 673 451 Q 739 464 749 472 Q 759 481 755 490 Q 748 505 715 514 Q 681 523 647 511 Q 592 495 537 481 L 483 470 Q 395 454 293 449 Q 251 445 280 424 Q 320 397 409 409 Q 445 415 483 420 L 535 428 Z",
+    "M 521 151 Q 528 293 535 428 L 537 481 Q 538 595 566 720 Q 570 733 546 751 Q 504 773 475 779 Q 456 783 446 773 Q 436 763 447 746 Q 481 694 481 658 Q 484 567 483 470 L 483 420 Q 480 290 471 145 C 469 115 520 121 521 151 Z",
+    "M 471 145 Q 314 130 132 111 Q 107 110 125 87 Q 162 50 211 60 Q 452 121 842 114 Q 875 113 903 112 Q 928 111 935 122 Q 942 137 922 154 Q 847 212 795 192 Q 689 176 521 151 L 471 145 Z"
+  ],
+  "medians": [
+    [
+      [
+        283,
+        438
+      ],
+      [
+        312,
+        430
+      ],
+      [
+        379,
+        430
+      ],
+      [
+        486,
+        445
+      ],
+      [
+        692,
+        487
+      ],
+      [
+        741,
+        485
+      ]
+    ],
+    [
+      [
+        461,
+        760
+      ],
+      [
+        517,
+        714
+      ],
+      [
+        518,
+        685
+      ],
+      [
+        498,
+        173
+      ],
+      [
+        476,
+        153
+      ]
+    ],
+    [
+      [
+        129,
+        99
+      ],
+      [
+        188,
+        87
+      ],
+      [
+        378,
+        115
+      ],
+      [
+        818,
+        156
+      ],
+      [
+        866,
+        149
+      ],
+      [
+        922,
+        129
+      ]
+    ]
+  ],
+  "definition": "soil, earth; items made of earth",
+  "dictionaryPinyin": [
+    "tǔ"
+  ],
+  "decomposition": "⿱十一",
+  "radical": "土",
+  "etymology": {
+    "type": "pictographic",
+    "hint": "A lump of clay on a potter's wheel"
+  },
+  "words": [
+    "土丘",
+    "土人",
+    "土伦",
+    "土共",
+    "土匪",
+    "土司",
+    "土器",
+    "土地"
+  ],
+  "wordEntries": [
+    {
+      "word": "土丘",
+      "pinyin": "tu3 qiu1",
+      "meanings": [
+        "mound",
+        "hillock"
+      ]
+    },
+    {
+      "word": "土人",
+      "pinyin": "tu3 ren2",
+      "meanings": [
+        "native",
+        "aborigine"
+      ]
+    },
+    {
+      "word": "土伦",
+      "pinyin": "Tu3 lun2",
+      "meanings": [
+        "Toulon (city in France)"
+      ]
+    },
+    {
+      "word": "土共",
+      "pinyin": "Tu3 gong4",
+      "meanings": [
+        "(coll.) commie (derog., used by the KMT)",
+        "CCP, the party of the people (used by CCP supporters)"
+      ]
+    },
+    {
+      "word": "土匪",
+      "pinyin": "tu3 fei3",
+      "meanings": [
+        "bandit"
+      ]
+    },
+    {
+      "word": "土司",
+      "pinyin": "tu3 si1",
+      "meanings": [
+        "sliced bread (loanword from \"toast\")",
+        "government-appointed hereditary tribal headman in the Yuan, Ming and Qing dynasties"
+      ]
+    },
+    {
+      "word": "土器",
+      "pinyin": "tu3 qi4",
+      "meanings": [
+        "earthenware"
+      ]
+    },
+    {
+      "word": "土地",
+      "pinyin": "tu3 di4",
+      "meanings": [
+        "land",
+        "soil"
+      ]
+    }
+  ],
+  "unihanDefinition": "soil, earth; items made of earth",
+  "unihanMandarin": [
+    "tǔ"
+  ],
+  "unihanRSUnicode": "32.0",
+  "unihanTotalStrokes": "3",
+  "chineseMeaning": "【tǔ】象形。甲骨文字形,上象土块,下象地面。金文中空廓变填实,小篆又变为线条。本义:泥土,土壤。；同本义。沉积于地面上的泥沙混合物。潮湿时称泥土,地质学上称土壤。；土地。",
+  "chineseWordEntries": [
+    {
+      "word": "土工",
+      "pinyin": "tǔ",
+      "meanings": [
+        "从事挖土埋人工作的人"
+      ]
+    },
+    {
+      "word": "土宇",
+      "pinyin": "tǔ",
+      "meanings": [
+        "土地住宅"
+      ]
+    },
+    {
+      "word": "土田",
+      "pinyin": "tǔ",
+      "meanings": [
+        "土地田畴"
+      ]
+    },
+    {
+      "word": "土功",
+      "pinyin": "tǔ",
+      "meanings": [
+        "治水土的工程"
+      ]
+    },
+    {
+      "word": "土作",
+      "pinyin": "tǔ",
+      "meanings": [
+        "土木工程"
+      ]
+    },
+    {
+      "word": "土薄",
+      "pinyin": "tǔ",
+      "meanings": [
+        "土地硗薄"
+      ]
+    },
+    {
+      "word": "土公",
+      "pinyin": "tǔ",
+      "meanings": [
+        "土地神。"
+      ]
+    },
+    {
+      "word": "土疆",
+      "pinyin": "tǔ",
+      "meanings": [
+        "领土"
+      ]
+    }
+  ],
+  "chineseWords": [
+    "土工",
+    "土宇",
+    "土田",
+    "土功",
+    "土作",
+    "土薄",
+    "土公",
+    "土疆"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "土业",
+      "pinyin": "tǔ yè",
+      "meanings": [
+        "土地产业。"
+      ]
+    },
+    {
+      "word": "土中",
+      "pinyin": "tǔ zhōng",
+      "meanings": [
+        "四方的中心地区； 地下。"
+      ]
+    },
+    {
+      "word": "土主",
+      "pinyin": "tǔ zhǔ",
+      "meanings": [
+        "泥塑的偶像。"
+      ]
+    },
+    {
+      "word": "土产",
+      "pinyin": "tǔ chǎn",
+      "meanings": [
+        "当地出产;当地产的物品； 当地出生。"
+      ]
+    },
+    {
+      "word": "土仪",
+      "pinyin": "tǔ yí",
+      "meanings": [
+        "送人的土产区区土仪，不成敬意。"
+      ]
+    },
+    {
+      "word": "土会",
+      "pinyin": "tǔ huì",
+      "meanings": [
+        "统计山林﹑川泽﹑丘陵﹑坟衍﹑原隰五类土地的产物，以制定贡税。"
+      ]
+    },
+    {
+      "word": "土作",
+      "pinyin": "tǔ zuò",
+      "meanings": [
+        "土木建筑工程。"
+      ]
+    },
+    {
+      "word": "土俗",
+      "pinyin": "tǔ sú",
+      "meanings": [
+        "当地的习俗； 本地； 指民间的﹑通俗的。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "土业",
+    "土中",
+    "土主",
+    "土产",
+    "土仪",
+    "土会",
+    "土作",
+    "土俗"
+  ]
+}

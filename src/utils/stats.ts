@@ -3,10 +3,12 @@
  * 【丝路书韵】底层通用引擎 - 纯函数数学汇算中台 (Stats Utils)
  * =========================================================================
  * 架构职责：
- * 1. 作为纯粹无副作用的工具箱 (Pure Functions)，避免污染业务组件内部状态。
- * 2. 接收来自系统的海量散乱 PracticeRecord 数组，经过极速规约与归并算法，
- *    压榨出能够直接驱动 UI 画面的核心高级对象 (`TeacherStats`)。
- * 3. 使用 `Map` 树脂结构快速解决频率统计等 CPU 密集型 O(n) 操作。
+ * 1. 无副作用 (Pure Functions)：作为纯粹的算法黑盒，避免污染业务组件内部状态，
+ *    提供极致的单元测试可测性。
+ * 2. 数据降维计算 (Map-Reduce)：接收来自系统的海量散乱 PracticeRecord 数组，
+ *    经过极速 O(N) 规约与归并算法，压榨出驱动 UI 画面的高级实体 (TeacherStats)。
+ * 3. 内存结构优化 (Memory Optimized)：弃用低效的二重嵌套循环，使用 Map 数据结构
+ *    建立高速散列表，闪电解决频率统计等 CPU 密集型操作。
  * =========================================================================
  */
 
@@ -28,6 +30,28 @@ export interface TeacherStats {
     errorCount: number; 
     avgScore: number 
   }[];
+}
+
+export interface ScoreDistribution {
+  fail: number;
+  pass: number;
+  excellent: number;
+}
+
+export interface ParentWeeklyReport {
+  practiceCount: number;
+  avgScore: number;
+  progress: number;
+  distribution: ScoreDistribution;
+  advice: string;
+}
+
+export interface StudentClassStats {
+  id: string;
+  name: string;
+  avgScore: number;
+  count: number;
+  trend: number;
 }
 
 /**
@@ -78,4 +102,84 @@ export const aggregateStats = (records: PracticeRecord[]): TeacherStats => {
     passRate: Math.round((passCount / records.length) * 100),
     errorRank
   };
+};
+
+export const calculateProgress = (records: PracticeRecord[]): number => {
+  if (records.length < 2) return 0;
+  const sorted = [...records].sort((a, b) => a.time - b.time);
+  const splitIndex = Math.max(1, Math.floor(sorted.length / 2));
+  const firstHalf = sorted.slice(0, splitIndex);
+  const secondHalf = sorted.slice(splitIndex);
+
+  if (secondHalf.length === 0) return 0;
+
+  const firstAvg = firstHalf.reduce((sum, item) => sum + item.score, 0) / firstHalf.length;
+  const secondAvg = secondHalf.reduce((sum, item) => sum + item.score, 0) / secondHalf.length;
+
+  if (firstAvg === 0) {
+    return Math.round(secondAvg > 0 ? 100 : 0);
+  }
+
+  return Math.round(((secondAvg - firstAvg) / firstAvg) * 100);
+};
+
+export const getScoreDistribution = (records: PracticeRecord[]): ScoreDistribution => {
+  return records.reduce<ScoreDistribution>((acc, record) => {
+    if (record.score >= 85) {
+      acc.excellent += 1;
+    } else if (record.score >= 60) {
+      acc.pass += 1;
+    } else {
+      acc.fail += 1;
+    }
+    return acc;
+  }, { fail: 0, pass: 0, excellent: 0 });
+};
+
+export const buildParentWeeklyReport = (records: PracticeRecord[]): ParentWeeklyReport => {
+  if (records.length === 0) {
+    return {
+      practiceCount: 0,
+      avgScore: 0,
+      progress: 0,
+      distribution: { fail: 0, pass: 0, excellent: 0 },
+      advice: '本周还没有新的练习记录，建议先从 1 到 2 个基础字开始复习。',
+    };
+  }
+
+  const avgScore = Math.round(records.reduce((sum, record) => sum + record.score, 0) / records.length);
+  const distribution = getScoreDistribution(records);
+  const progress = calculateProgress(records);
+
+  let advice = '建议继续保持每日练字节奏，重点巩固笔顺与结构重心。';
+  if (distribution.fail > 0) {
+    advice = '本周仍有低分字，建议优先复习错字的起笔位置和运笔方向。';
+  } else if (distribution.excellent === records.length) {
+    advice = '本周状态稳定，书写规范度很高，可以开始挑战更复杂的合体字。';
+  } else if (progress > 0) {
+    advice = '本周进步明显，建议趁热打铁继续强化左右结构和包围结构的稳定性。';
+  }
+
+  return {
+    practiceCount: records.length,
+    avgScore,
+    progress,
+    distribution,
+    advice,
+  };
+};
+
+export const buildClassStats = (
+  recordBuckets: Array<{ id: string; name: string; records: PracticeRecord[] }>
+): StudentClassStats[] => {
+  return recordBuckets
+    .filter((bucket) => bucket.records.length > 0)
+    .map((bucket) => ({
+      id: bucket.id,
+      name: bucket.name,
+      avgScore: Math.round(bucket.records.reduce((sum, record) => sum + record.score, 0) / bucket.records.length),
+      count: bucket.records.length,
+      trend: calculateProgress(bucket.records),
+    }))
+    .sort((a, b) => b.avgScore - a.avgScore);
 };

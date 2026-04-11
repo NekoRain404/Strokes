@@ -1,1 +1,281 @@
-{"strokes": ["M 499 673 Q 590 688 686 701 Q 750 711 761 720 Q 771 729 767 738 Q 760 753 727 762 Q 693 772 598 744 Q 453 713 314 705 Q 272 701 301 680 Q 340 653 430 664 Q 440 665 452 667 L 499 673 Z", "M 482 468 Q 494 520 507 568 Q 525 635 524 641 Q 512 660 499 673 C 479 695 448 697 452 667 Q 461 625 443 526 Q 436 499 428 460 L 419 421 Q 395 322 357 159 C 350 130 401 136 408 165 Q 442 307 472 429 L 482 468 Z", "M 641 177 Q 678 360 738 416 Q 759 438 741 459 Q 722 475 661 505 Q 640 514 614 505 Q 545 481 482 468 L 428 460 Q 355 450 280 446 Q 261 446 262 434 Q 265 424 286 416 Q 314 401 357 413 Q 388 417 419 421 L 472 429 Q 527 439 584 446 Q 614 452 625 440 Q 643 421 637 384 Q 615 266 585 174 C 576 145 635 148 641 177 Z", "M 357 159 Q 329 158 301 152 Q 159 130 72 134 Q 62 135 53 128 Q 46 121 52 110 Q 64 94 119 62 Q 134 55 156 64 Q 339 130 526 140 Q 670 152 937 99 Q 943 99 949 97 Q 970 93 977 103 Q 984 115 964 132 Q 883 199 844 191 Q 840 191 837 189 Q 807 183 641 177 L 585 174 Q 521 178 408 165 L 357 159 Z"], "medians": [[[304, 694], [343, 685], [400, 686], [704, 735], [753, 733]], [[460, 663], [489, 633], [483, 587], [391, 195], [375, 174], [362, 168]], [[273, 435], [308, 428], [345, 430], [616, 476], [654, 467], [685, 434], [619, 200], [592, 179]], [[63, 118], [138, 97], [419, 149], [654, 161], [855, 153], [905, 138], [966, 110]]], "radStrokes": [0, 3]}
+{
+  "strokes": [
+    "M 499 673 Q 590 688 686 701 Q 750 711 761 720 Q 771 729 767 738 Q 760 753 727 762 Q 693 772 598 744 Q 453 713 314 705 Q 272 701 301 680 Q 340 653 430 664 Q 440 665 452 667 L 499 673 Z",
+    "M 482 468 Q 494 520 507 568 Q 525 635 524 641 Q 512 660 499 673 C 479 695 448 697 452 667 Q 461 625 443 526 Q 436 499 428 460 L 419 421 Q 395 322 357 159 C 350 130 401 136 408 165 Q 442 307 472 429 L 482 468 Z",
+    "M 641 177 Q 678 360 738 416 Q 759 438 741 459 Q 722 475 661 505 Q 640 514 614 505 Q 545 481 482 468 L 428 460 Q 355 450 280 446 Q 261 446 262 434 Q 265 424 286 416 Q 314 401 357 413 Q 388 417 419 421 L 472 429 Q 527 439 584 446 Q 614 452 625 440 Q 643 421 637 384 Q 615 266 585 174 C 576 145 635 148 641 177 Z",
+    "M 357 159 Q 329 158 301 152 Q 159 130 72 134 Q 62 135 53 128 Q 46 121 52 110 Q 64 94 119 62 Q 134 55 156 64 Q 339 130 526 140 Q 670 152 937 99 Q 943 99 949 97 Q 970 93 977 103 Q 984 115 964 132 Q 883 199 844 191 Q 840 191 837 189 Q 807 183 641 177 L 585 174 Q 521 178 408 165 L 357 159 Z"
+  ],
+  "medians": [
+    [
+      [
+        304,
+        694
+      ],
+      [
+        343,
+        685
+      ],
+      [
+        400,
+        686
+      ],
+      [
+        704,
+        735
+      ],
+      [
+        753,
+        733
+      ]
+    ],
+    [
+      [
+        460,
+        663
+      ],
+      [
+        489,
+        633
+      ],
+      [
+        483,
+        587
+      ],
+      [
+        391,
+        195
+      ],
+      [
+        375,
+        174
+      ],
+      [
+        362,
+        168
+      ]
+    ],
+    [
+      [
+        273,
+        435
+      ],
+      [
+        308,
+        428
+      ],
+      [
+        345,
+        430
+      ],
+      [
+        616,
+        476
+      ],
+      [
+        654,
+        467
+      ],
+      [
+        685,
+        434
+      ],
+      [
+        619,
+        200
+      ],
+      [
+        592,
+        179
+      ]
+    ],
+    [
+      [
+        63,
+        118
+      ],
+      [
+        138,
+        97
+      ],
+      [
+        419,
+        149
+      ],
+      [
+        654,
+        161
+      ],
+      [
+        855,
+        153
+      ],
+      [
+        905,
+        138
+      ],
+      [
+        966,
+        110
+      ]
+    ]
+  ],
+  "radStrokes": [
+    0,
+    3
+  ],
+  "definition": "five; surname",
+  "dictionaryPinyin": [
+    "wǔ"
+  ],
+  "decomposition": "⿴二？",
+  "radical": "二",
+  "etymology": {
+    "type": "ideographic",
+    "hint": "Five elements (the cross with the extra stroke) between heaven 一 and earth 一 "
+  },
+  "words": [
+    "五五",
+    "五一",
+    "五七",
+    "五世",
+    "五代",
+    "五伦",
+    "五刑",
+    "五加"
+  ],
+  "wordEntries": [
+    {
+      "word": "五五",
+      "pinyin": "wu3 wu3",
+      "meanings": [
+        "50-50",
+        "equal (share, partnership etc)"
+      ]
+    },
+    {
+      "word": "五一",
+      "pinyin": "wu3 yi1",
+      "meanings": [
+        "5-1 (May 1st)"
+      ]
+    },
+    {
+      "word": "五七",
+      "pinyin": "wu3 qi1",
+      "meanings": [
+        "memorial activity 35 days after a person's death"
+      ]
+    },
+    {
+      "word": "五世",
+      "pinyin": "wu3 shi4",
+      "meanings": [
+        "the fifth (of series of numbered kings)"
+      ]
+    },
+    {
+      "word": "五代",
+      "pinyin": "Wu3 dai4",
+      "meanings": [
+        "Five Dynasties, period of history between the fall of the Tang dynasty (907) and the founding of the Song dynasty (960), when five would-be dynasties were established in quick succession in North China"
+      ]
+    },
+    {
+      "word": "五伦",
+      "pinyin": "wu3 lun2",
+      "meanings": [
+        "the five Confucian relationships (ruler-subject, father-son, brother-brother, husband-wife, friend-friend)"
+      ]
+    },
+    {
+      "word": "五刑",
+      "pinyin": "wu3 xing2",
+      "meanings": [
+        "imperial five punishments of feudal China, up to Han times: tattooing characters on the forehead 墨[mo4], cutting off the nose 劓[yi4], amputation of one or both feet 刖[yue4], castration 宮|宫[gong1], execution 大辟[da4 pi4]",
+        "Han dynasty onwards: whipping 笞[chi1], beating the legs and buttocks with rough thorns 杖[zhang4], forced labor 徒[tu2], exile or banishment 流[liu2], capital punishment 死[si3]"
+      ]
+    },
+    {
+      "word": "五加",
+      "pinyin": "wu3 jia1",
+      "meanings": [
+        "Acanthopanax gracilistylus"
+      ]
+    }
+  ],
+  "unihanDefinition": "five; surname",
+  "unihanMandarin": [
+    "wǔ"
+  ],
+  "unihanRSUnicode": "7.2",
+  "unihanTotalStrokes": "4",
+  "chineseMeaning": "【wǔ】五,会意。从二,从乂。“二”代表天地,“乂”表示互相交错。本义:交午,纵横交错 同本义。；四加一的和。；古代军队编制单位,五人为伍。",
+  "chineseLexiconWordEntries": [
+    {
+      "word": "五一",
+      "pinyin": "wǔ yī",
+      "meanings": [
+        "五一劳动节的简称。"
+      ]
+    },
+    {
+      "word": "五丁",
+      "pinyin": "wǔ dīng",
+      "meanings": [
+        "神话传说中的五个力士。《艺文类聚》卷七引汉扬雄《蜀王本纪》\"天为蜀王生五丁力士，能献山，秦王(秦惠王)献美女与蜀王，蜀王遣五丁迎女。见一大蛇入山穴中，五丁并引蛇，山崩，秦五女皆上山，化为石。\"一说\"秦惠王欲伐蜀而不知道，作五石牛，以金置尾下，言能屎金，蜀王负力。令五丁引之成道。\"见北魏郦道元《水经注．沔水》； 泛指力士。"
+      ]
+    },
+    {
+      "word": "五三",
+      "pinyin": "wǔ sān",
+      "meanings": [
+        "五帝三王； 五星三辰； 约计数目之词。犹言三五。"
+      ]
+    },
+    {
+      "word": "五丑",
+      "pinyin": "wǔ chǒu",
+      "meanings": [
+        "五类。指士﹑农﹑商(行商)﹑工﹑贾(坐商)。"
+      ]
+    },
+    {
+      "word": "五世",
+      "pinyin": "wǔ shì",
+      "meanings": [
+        "家族世系相传的五代。父子相继为一世。"
+      ]
+    },
+    {
+      "word": "五丝",
+      "pinyin": "wǔ sī",
+      "meanings": [
+        "五色丝。"
+      ]
+    },
+    {
+      "word": "五丞",
+      "pinyin": "wǔ chéng",
+      "meanings": [
+        "亦作\"五承\"； 指禹的五位贤佐益﹑稷﹑皋陶﹑垂﹑契； 泛指贤臣。"
+      ]
+    },
+    {
+      "word": "五义",
+      "pinyin": "wǔ yì",
+      "meanings": [
+        "谓父义﹑母慈﹑兄友﹑弟恭﹑子孝。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "五一",
+    "五丁",
+    "五三",
+    "五丑",
+    "五世",
+    "五丝",
+    "五丞",
+    "五义"
+  ]
+}

@@ -62,7 +62,7 @@
     <!-- 提交发派动作条 -->
     <!-- ========================================== -->
     <view class="footer">
-      <button class="confirm-btn" type="primary" :disabled="selectedChars.length === 0" @click="submitAssignment">
+      <button class="confirm-btn" :disabled="selectedChars.length === 0" @click="submitAssignment">
         下发给全班学生
       </button>
     </view>

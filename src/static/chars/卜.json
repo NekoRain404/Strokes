@@ -1,1 +1,277 @@
-{"strokes": ["M 418 80 Q 406 41 436 -32 Q 443 -51 452 -55 Q 459 -62 467 -53 Q 497 -32 496 37 Q 495 89 497 567 Q 497 666 515 733 Q 525 749 521 765 Q 514 775 451 812 Q 426 831 402 813 Q 396 807 404 791 Q 434 749 441 652 Q 450 250 429 129 Q 425 105 418 80 Z", "M 558 499 Q 657 448 780 371 Q 804 353 821 353 Q 831 354 837 367 Q 846 386 820 430 Q 783 493 551 533 Q 539 536 540 522 Q 544 506 558 499 Z"], "medians": [[[414, 805], [446, 781], [472, 746], [470, 293], [455, 58], [458, -40]], [[553, 520], [661, 479], [753, 435], [794, 405], [818, 372]]]}
+{
+  "strokes": [
+    "M 418 80 Q 406 41 436 -32 Q 443 -51 452 -55 Q 459 -62 467 -53 Q 497 -32 496 37 Q 495 89 497 567 Q 497 666 515 733 Q 525 749 521 765 Q 514 775 451 812 Q 426 831 402 813 Q 396 807 404 791 Q 434 749 441 652 Q 450 250 429 129 Q 425 105 418 80 Z",
+    "M 558 499 Q 657 448 780 371 Q 804 353 821 353 Q 831 354 837 367 Q 846 386 820 430 Q 783 493 551 533 Q 539 536 540 522 Q 544 506 558 499 Z"
+  ],
+  "medians": [
+    [
+      [
+        414,
+        805
+      ],
+      [
+        446,
+        781
+      ],
+      [
+        472,
+        746
+      ],
+      [
+        470,
+        293
+      ],
+      [
+        455,
+        58
+      ],
+      [
+        458,
+        -40
+      ]
+    ],
+    [
+      [
+        553,
+        520
+      ],
+      [
+        661,
+        479
+      ],
+      [
+        753,
+        435
+      ],
+      [
+        794,
+        405
+      ],
+      [
+        818,
+        372
+      ]
+    ]
+  ],
+  "definition": "divination, fortune-telling; prophecy",
+  "dictionaryPinyin": [
+    "bo"
+  ],
+  "decomposition": "⿻丨丶",
+  "radical": "卜",
+  "etymology": {
+    "type": "pictographic",
+    "hint": "A crack on an oracle bone"
+  },
+  "words": [
+    "卜占",
+    "卜卦",
+    "卜问",
+    "卜宅",
+    "卜居",
+    "卜征",
+    "卜甲",
+    "卜筮"
+  ],
+  "wordEntries": [
+    {
+      "word": "卜占",
+      "pinyin": "bu3 zhan1",
+      "meanings": [
+        "to divine; to prophesy; to foretell the future"
+      ]
+    },
+    {
+      "word": "卜卦",
+      "pinyin": "bu3 gua4",
+      "meanings": [
+        "to divine using the eight trigrams"
+      ]
+    },
+    {
+      "word": "卜问",
+      "pinyin": "bu3 wen4",
+      "meanings": [
+        "to predict by divining; to consult the oracle"
+      ]
+    },
+    {
+      "word": "卜宅",
+      "pinyin": "bu3 zhai2",
+      "meanings": [
+        "to choose a capital by divination",
+        "to choose a home"
+      ]
+    },
+    {
+      "word": "卜居",
+      "pinyin": "bu3 ju1",
+      "meanings": [
+        "to choose a home"
+      ]
+    },
+    {
+      "word": "卜征",
+      "pinyin": "bu3 zheng1",
+      "meanings": [
+        "to ask oracle for war forecast"
+      ]
+    },
+    {
+      "word": "卜甲",
+      "pinyin": "bu3 jia3",
+      "meanings": [
+        "oracle tortoise shell"
+      ]
+    },
+    {
+      "word": "卜筮",
+      "pinyin": "bu3 shi4",
+      "meanings": [
+        "divination"
+      ]
+    }
+  ],
+  "unihanDefinition": "fortune telling; prophesy",
+  "unihanMandarin": [
+    "bo",
+    "bǔ"
+  ],
+  "unihanRSUnicode": "25.0",
+  "unihanTotalStrokes": "2",
+  "chineseMeaning": "【bo】——见“萝卜”。\n【bǔ】象形。甲骨文字形,象龟甲烧过后出现的裂纹形。汉字部首之一,从“卜”的字多与占卜有关。本义:占卜。；古人用火灼龟甲,根据裂纹来预测吉凶,叫卜。；选择。",
+  "chineseWordEntries": [
+    {
+      "word": "卜正",
+      "pinyin": "bǔ",
+      "meanings": [
+        "掌管卜筮的官"
+      ]
+    },
+    {
+      "word": "卜人",
+      "pinyin": "bǔ",
+      "meanings": [
+        "官名。《周礼》春官之属,掌管占卜"
+      ]
+    },
+    {
+      "word": "卜师",
+      "pinyin": "bǔ",
+      "meanings": [
+        "官名。《周礼》春官之属,位次于大卜,掌占卜龟痕之事。"
+      ]
+    },
+    {
+      "word": "卜郊",
+      "pinyin": "bǔ",
+      "meanings": [
+        "占卜选定日期以行郊祭"
+      ]
+    },
+    {
+      "word": "卜居",
+      "pinyin": "bǔ",
+      "meanings": [
+        "占卜选择居住的地方"
+      ]
+    },
+    {
+      "word": "卜老",
+      "pinyin": "bǔ",
+      "meanings": [
+        "选择住地养老"
+      ]
+    },
+    {
+      "word": "卜地",
+      "pinyin": "bǔ",
+      "meanings": [
+        "选择福地。"
+      ]
+    },
+    {
+      "word": "卜度",
+      "pinyin": "bǔ",
+      "meanings": [
+        "推测;臆断"
+      ]
+    }
+  ],
+  "chineseWords": [
+    "卜正",
+    "卜人",
+    "卜师",
+    "卜郊",
+    "卜居",
+    "卜老",
+    "卜地",
+    "卜度"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "卜居",
+      "pinyin": "bǔ jū",
+      "meanings": [
+        "选择地方居住。"
+      ]
+    },
+    {
+      "word": "卜课",
+      "pinyin": "bo kè",
+      "meanings": [
+        "起课。"
+      ]
+    },
+    {
+      "word": "卜辞",
+      "pinyin": "bǔ cí",
+      "meanings": [
+        "殷代把占卜的时间、原因、应验等刻在龟甲或兽骨上的记录。参看626页；。"
+      ]
+    },
+    {
+      "word": "卜夜卜昼",
+      "pinyin": "bǔ yè bǔ zhòu",
+      "meanings": [
+        "卜：占卜。形容夜以继日地宴乐无度。"
+      ]
+    },
+    {
+      "word": "卜宅卜邻",
+      "pinyin": "bǔ zhái bǔ lín",
+      "meanings": [
+        "卜：占卜。迁居时不是先在住宅方面占卜吉凶，而是占卜邻居是不是可以为邻。指迁居应选择好邻居。"
+      ]
+    },
+    {
+      "word": "卜昼卜夜",
+      "pinyin": "bǔ zhòu bǔ yè",
+      "meanings": [
+        "卜：占卜。形容夜以继日地宴乐无度。"
+      ]
+    },
+    {
+      "word": "卜式输边",
+      "pinyin": "bo shì shū biān",
+      "meanings": []
+    },
+    {
+      "word": "买卜",
+      "pinyin": "mǎi bo",
+      "meanings": [
+        "指请人占卦以问凶吉。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "卜居",
+    "卜课",
+    "卜辞",
+    "卜夜卜昼",
+    "卜宅卜邻",
+    "卜昼卜夜",
+    "卜式输边",
+    "买卜"
+  ]
+}

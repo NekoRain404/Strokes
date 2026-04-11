@@ -73,6 +73,34 @@
       </view>
     </view>
 
+    <view class="offline-status-card card-base">
+      <view class="offline-status-head">
+        <view>
+          <text class="offline-title">离线资源状态</text>
+          <text class="offline-subtitle">{{ offlineStatus.lastPackLabel || '尚未下载离线字库' }}</text>
+        </view>
+        <view class="offline-refresh" @click="refreshOfflineStatus">刷新</view>
+      </view>
+      <view class="offline-metrics">
+        <view class="offline-metric">
+          <text class="offline-metric-value">{{ offlineStatus.cachedCount }}</text>
+          <text class="offline-metric-label">已缓存字形</text>
+        </view>
+        <view class="offline-metric">
+          <text class="offline-metric-value">{{ offlineStatus.failedCount }}</text>
+          <text class="offline-metric-label">最近失败项</text>
+        </view>
+        <view class="offline-metric">
+          <text class="offline-metric-value">{{ offlineStatus.cacheLimit }}</text>
+          <text class="offline-metric-label">缓存上限</text>
+        </view>
+      </view>
+      <view class="offline-summary">
+        <text class="offline-summary-text">最近更新时间：{{ offlineStatus.updatedAtText }}</text>
+        <text class="offline-summary-text">最近任务规模：{{ offlineStatus.lastPackTotal }} 字</text>
+      </view>
+    </view>
+
     <!-- ========================================== -->
     <!-- 易错字精细化排行榜 -->
     <!-- ========================================== -->
@@ -107,9 +135,11 @@
  * =========================================================================
  */
 import { ref, onMounted, computed } from 'vue';
+import { onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import { aggregateStats, type TeacherStats } from '@/utils/stats';
 import { StorageService } from '@/services/storageService';
+import { ResourceService } from '@/services/resourceService';
 
 const { locale } = useI18n();
 
@@ -135,14 +165,42 @@ const toggleLang = () => {
 
 // 初始化空统计数据响应式对象
 const stats = ref<TeacherStats>({ avgScore: 0, totalPracticeCount: 0, passRate: 0, errorRank: [] });
+const offlineStatus = ref({
+  cachedCount: 0,
+  cacheLimit: 0,
+  failedCount: 0,
+  lastPackTotal: 0,
+  lastPackLabel: '',
+  updatedAtText: '未记录',
+});
+
+const formatTime = (timestamp?: number) => {
+  if (!timestamp) return '未记录';
+  const date = new Date(timestamp);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+const refreshOfflineStatus = () => {
+  const summary = ResourceService.getCacheSummary();
+  const meta = ResourceService.getOfflinePackMeta();
+  offlineStatus.value = {
+    cachedCount: summary.count,
+    cacheLimit: summary.limit,
+    failedCount: meta?.failed ?? 0,
+    lastPackTotal: meta?.total ?? 0,
+    lastPackLabel: meta?.label || '',
+    updatedAtText: formatTime(meta?.updatedAt),
+  };
+};
 
 /**
  * 核心：从离线数据库异步提取全班练习记录聚合。
  * 防止主线程由于 O(n) 操作被长时间阻塞
  */
 const loadStats = async () => {
-  // 教师端可以聚合多个学生 (模拟查询全班数据池)
-  const records = await StorageService.getRecords('stu_001');
+  const buckets = await StorageService.getAllStudentRecords();
+  const records = buckets.flatMap((bucket) => bucket.records);
   stats.value = aggregateStats(records);
 };
 
@@ -157,11 +215,54 @@ const manageClass = () => {
   uni.navigateTo({ url: '/pages_teacher/classList/classList' });
 };
 
+const startOfflinePackDownload = async (chars: string[], label: string) => {
+  if (!chars.length) {
+    uni.showToast({ title: '没有可下载的字形资源', icon: 'none' });
+    return;
+  }
+
+  uni.showLoading({ title: `下载中 0/${chars.length}` });
+  try {
+    const result = await ResourceService.predownloadCharsAsArrayBuffer(chars, ({ completed, total }) => {
+      uni.showLoading({ title: `下载中 ${completed}/${total}` });
+    });
+    uni.hideLoading();
+    ResourceService.markOfflinePackDownloaded(label, result.total, result.failed);
+    const summary = ResourceService.getCacheSummary();
+    refreshOfflineStatus();
+    if (result.failed > 0) {
+      uni.showToast({ title: `${label}已完成，缓存${summary.count}字，失败${result.failed}项`, icon: 'none', duration: 3200 });
+      return;
+    }
+    uni.showToast({ title: `${label}下载完成，已缓存${summary.count}字`, icon: 'success', duration: 2600 });
+  } catch (e) {
+    uni.hideLoading();
+    uni.showToast({ title: `${label}下载失败`, icon: 'none' });
+  }
+};
+
 const downloadResource = () => {
   uni.showActionSheet({
-    itemList: ['打包下载班级学情报表 (Excel)', '下载本周易错字字帖 (PDF)', '下载视频微课资源'],
-    success: (res) => {
-      uni.showToast({ title: `开始下载: 资源项 ${res.tapIndex + 1}`, icon: 'none' });
+    itemList: [
+      '离线下载核心字库 (ArrayBuffer)',
+      '离线下载本班易错字 (ArrayBuffer)',
+      '清空本地字形缓存'
+    ],
+    success: async (res) => {
+      if (res.tapIndex === 0) {
+        await startOfflinePackDownload(ResourceService.getCoreChars(), '核心字库');
+        return;
+      }
+
+      if (res.tapIndex === 1) {
+        const hotChars = stats.value.errorRank.map((item) => item.char);
+        await startOfflinePackDownload(hotChars, '易错字资源');
+        return;
+      }
+
+      ResourceService.clearCache();
+      refreshOfflineStatus();
+      uni.showToast({ title: '字形缓存已清空', icon: 'none' });
     }
   });
 };
@@ -179,8 +280,7 @@ const mockData = async () => {
     { char: '我', score: 30, time: Date.now(), errors: ['运笔方向严重偏离'] }
   ];
   
-  // 直接覆写沙箱数据表
-  uni.setStorageSync('practice_records_stu_001', JSON.stringify(mockRecords));
+  await StorageService.setJsonValue('practice_records', mockRecords, 'stu_001');
   await loadStats();
   uni.hideLoading();
   uni.showToast({ title: '数据已刷新' });
@@ -190,7 +290,14 @@ const mockData = async () => {
 const backToSelect = () => uni.reLaunch({ url: '/pages/index/index' });
 
 // 页面加载完成即刻呈现报表
-onMounted(loadStats);
+onMounted(async () => {
+  await loadStats();
+  refreshOfflineStatus();
+});
+
+onShow(() => {
+  refreshOfflineStatus();
+});
 </script>
 
 <style scoped>
@@ -237,6 +344,36 @@ onMounted(loadStats);
 .a-icon-bg.yellow { background: #fffcf0; }
 .a-icon-bg.gray { background: #f8f9fa; }
 .a-name { font-size: 22rpx; color: #666; }
+
+.offline-status-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f3f8ff 100%);
+  padding: 32rpx;
+  margin-bottom: 40rpx;
+  border: 2rpx solid rgba(52, 152, 219, 0.08);
+}
+.offline-status-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
+.offline-title { display: block; font-size: 30rpx; font-weight: bold; color: #22324a; }
+.offline-subtitle { display: block; margin-top: 8rpx; font-size: 22rpx; color: #7b8ba1; }
+.offline-refresh {
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background: #eaf4ff;
+  color: #2d79c7;
+  font-size: 22rpx;
+  font-weight: bold;
+}
+.offline-metrics { display: flex; gap: 18rpx; margin-bottom: 20rpx; }
+.offline-metric {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 20rpx;
+  padding: 24rpx 20rpx;
+  box-shadow: inset 0 0 0 1rpx rgba(52, 152, 219, 0.06);
+}
+.offline-metric-value { display: block; font-size: 38rpx; font-weight: 800; color: #1f3b63; }
+.offline-metric-label { display: block; margin-top: 8rpx; font-size: 20rpx; color: #73859c; }
+.offline-summary { display: flex; flex-direction: column; gap: 8rpx; }
+.offline-summary-text { font-size: 22rpx; color: #5f7188; }
 
 /* 排行榜系统 */
 .section { padding: 40rpx; }

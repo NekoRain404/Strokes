@@ -1,1 +1,309 @@
-{"strokes": ["M 499 695 Q 503 661 501 132 Q 500 110 488 101 Q 478 92 448 100 Q 414 107 383 113 Q 347 123 351 112 Q 352 105 375 91 Q 456 42 479 10 Q 504 -26 523 -25 Q 538 -26 552 11 Q 568 57 564 133 Q 531 583 572 723 Q 590 754 532 778 Q 498 797 477 789 Q 459 782 475 759 Q 497 731 499 695 Z", "M 266 475 Q 223 408 170 349 Q 160 339 155 320 Q 148 292 154 273 Q 158 251 185 261 Q 213 274 237 308 Q 273 357 284 404 Q 297 441 293 470 Q 289 480 283 484 Q 273 484 266 475 Z", "M 706 472 Q 769 411 842 323 Q 860 299 878 293 Q 888 292 897 303 Q 913 318 900 370 Q 887 431 709 508 Q 699 515 696 500 Q 695 484 706 472 Z"], "medians": [[[484, 773], [501, 765], [533, 730], [525, 545], [532, 191], [528, 90], [510, 54], [459, 68], [358, 112]], [[280, 476], [254, 405], [170, 274]], [[709, 494], [800, 425], [848, 380], [866, 353], [879, 311]]]}
+{
+  "strokes": [
+    "M 499 695 Q 503 661 501 132 Q 500 110 488 101 Q 478 92 448 100 Q 414 107 383 113 Q 347 123 351 112 Q 352 105 375 91 Q 456 42 479 10 Q 504 -26 523 -25 Q 538 -26 552 11 Q 568 57 564 133 Q 531 583 572 723 Q 590 754 532 778 Q 498 797 477 789 Q 459 782 475 759 Q 497 731 499 695 Z",
+    "M 266 475 Q 223 408 170 349 Q 160 339 155 320 Q 148 292 154 273 Q 158 251 185 261 Q 213 274 237 308 Q 273 357 284 404 Q 297 441 293 470 Q 289 480 283 484 Q 273 484 266 475 Z",
+    "M 706 472 Q 769 411 842 323 Q 860 299 878 293 Q 888 292 897 303 Q 913 318 900 370 Q 887 431 709 508 Q 699 515 696 500 Q 695 484 706 472 Z"
+  ],
+  "medians": [
+    [
+      [
+        484,
+        773
+      ],
+      [
+        501,
+        765
+      ],
+      [
+        533,
+        730
+      ],
+      [
+        525,
+        545
+      ],
+      [
+        532,
+        191
+      ],
+      [
+        528,
+        90
+      ],
+      [
+        510,
+        54
+      ],
+      [
+        459,
+        68
+      ],
+      [
+        358,
+        112
+      ]
+    ],
+    [
+      [
+        280,
+        476
+      ],
+      [
+        254,
+        405
+      ],
+      [
+        170,
+        274
+      ]
+    ],
+    [
+      [
+        709,
+        494
+      ],
+      [
+        800,
+        425
+      ],
+      [
+        848,
+        380
+      ],
+      [
+        866,
+        353
+      ],
+      [
+        879,
+        311
+      ]
+    ]
+  ],
+  "definition": "small, tiny, insignificant",
+  "dictionaryPinyin": [
+    "xiǎo"
+  ],
+  "decomposition": "⿻亅八",
+  "radical": "小",
+  "etymology": {
+    "type": "ideographic",
+    "hint": "Dividing 八 by a line 亅"
+  },
+  "words": [
+    "小小",
+    "小三",
+    "小丑",
+    "小丘",
+    "小乘",
+    "小事",
+    "小二",
+    "小人"
+  ],
+  "wordEntries": [
+    {
+      "word": "小小",
+      "pinyin": "xiao3 xiao3",
+      "meanings": [
+        "very small",
+        "very few"
+      ]
+    },
+    {
+      "word": "小三",
+      "pinyin": "xiao3 san1",
+      "meanings": [
+        "mistress",
+        "the other woman (coll.)"
+      ]
+    },
+    {
+      "word": "小丑",
+      "pinyin": "xiao3 chou3",
+      "meanings": [
+        "clown"
+      ]
+    },
+    {
+      "word": "小丘",
+      "pinyin": "xiao3 qiu1",
+      "meanings": [
+        "hill; knoll"
+      ]
+    },
+    {
+      "word": "小乘",
+      "pinyin": "Xiao3 sheng4",
+      "meanings": [
+        "Hinayana, the Lesser Vehicle",
+        "Buddhism in India before the Mayahana sutras"
+      ]
+    },
+    {
+      "word": "小事",
+      "pinyin": "xiao3 shi4",
+      "meanings": [
+        "trifle",
+        "trivial matter"
+      ]
+    },
+    {
+      "word": "小二",
+      "pinyin": "xiao3 er4",
+      "meanings": [
+        "waiter"
+      ]
+    },
+    {
+      "word": "小人",
+      "pinyin": "xiao3 ren2",
+      "meanings": [
+        "person of low social status (old)",
+        "I, me (used to refer humbly to oneself)"
+      ]
+    }
+  ],
+  "unihanDefinition": "small, tiny, insignificant",
+  "unihanMandarin": [
+    "xiǎo"
+  ],
+  "unihanRSUnicode": "42.0",
+  "unihanTotalStrokes": "3",
+  "chineseMeaning": "【xiǎo】象形。据甲骨文,象沙粒形。小篆析为会意。从八,从|。本义:细;微。与“大”相对。；同本义 。形容事物在体积、面积、数量、力量、强度等方面不及一般的或不及比较的对象。；年幼。",
+  "chineseWordEntries": [
+    {
+      "word": "小录",
+      "pinyin": "xiǎo",
+      "meanings": [
+        "新科进士的题名录"
+      ]
+    },
+    {
+      "word": "小话",
+      "pinyin": "xiǎo",
+      "meanings": [
+        "短小的故事或寓言"
+      ]
+    },
+    {
+      "word": "小唱",
+      "pinyin": "xiǎo",
+      "meanings": [
+        "由乐器协奏的歌曲。"
+      ]
+    },
+    {
+      "word": "小有",
+      "pinyin": "xiǎo",
+      "meanings": [
+        "稍有一些。"
+      ]
+    },
+    {
+      "word": "小狭",
+      "pinyin": "xiǎo",
+      "meanings": [
+        "狭窄"
+      ]
+    },
+    {
+      "word": "小国",
+      "pinyin": "xiǎo",
+      "meanings": [
+        "地狭人少之国"
+      ]
+    },
+    {
+      "word": "小榻",
+      "pinyin": "xiǎo",
+      "meanings": [
+        "狭小的卧具。"
+      ]
+    },
+    {
+      "word": "小星",
+      "pinyin": "xiǎo",
+      "meanings": [
+        "妾"
+      ]
+    }
+  ],
+  "chineseWords": [
+    "小录",
+    "小话",
+    "小唱",
+    "小有",
+    "小狭",
+    "小国",
+    "小榻",
+    "小星"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "小棹",
+      "pinyin": "xiǎo zhào",
+      "meanings": [
+        "亦作\"小棹\"； 短桨。常用以指小船。"
+      ]
+    },
+    {
+      "word": "小儿",
+      "pinyin": "xiǎo ér",
+      "meanings": [
+        "儿童；谦称自己的儿子。参看1443页；（xiǎor）。"
+      ]
+    },
+    {
+      "word": "小力",
+      "pinyin": "xiǎo lì",
+      "meanings": [
+        "小力量； 谦称自己的仆役。"
+      ]
+    },
+    {
+      "word": "小号",
+      "pinyin": "xiǎo hào",
+      "meanings": [
+        "（～儿）；属性词。型号较小的：～中山装；商人谦称自己的铺子。"
+      ]
+    },
+    {
+      "word": "小婿",
+      "pinyin": "xiǎo xù",
+      "meanings": [
+        "亦作\"小壻\"； 对人谦称自己的女婿； 对岳父母谦称自己。"
+      ]
+    },
+    {
+      "word": "小顽",
+      "pinyin": "xiǎo wán",
+      "meanings": [
+        "谦称自己年轻的儿子。"
+      ]
+    },
+    {
+      "word": "小一",
+      "pinyin": "xiǎo yī",
+      "meanings": [
+        "古人想象中物质小至不能再分的质点。惠施用以称无穷小。"
+      ]
+    },
+    {
+      "word": "小三",
+      "pinyin": "xiǎo sān",
+      "meanings": [
+        "（～儿）；指破坏他人婚姻关系的第三者。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "小棹",
+    "小儿",
+    "小力",
+    "小号",
+    "小婿",
+    "小顽",
+    "小一",
+    "小三"
+  ]
+}

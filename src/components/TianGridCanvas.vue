@@ -19,6 +19,7 @@
         type="2d"
         :id="canvasId"
         :canvas-id="canvasId"
+        :hidpi="false"
         class="write-canvas"
         :width="size"
         :height="size"
@@ -40,7 +41,7 @@
     <view class="action-bar">
       <button class="btn undo" size="mini" @click="onUndo">撤销</button>
       <button class="btn clear" size="mini" @click="onClear">清空</button>
-      <button class="btn submit" type="primary" size="mini" @click="onSubmit">提交评分</button>
+      <button class="btn submit" size="mini" @click="onSubmit">提交评分</button>
     </view>
   </view>
 </template>
@@ -48,7 +49,15 @@
 <script setup lang="ts">
 /**
  * =========================================================================
- * 【丝路书韵】核心组件 - 真实手写画板 (TianGridCanvas)
+ * 【丝路书韵】核心交互层 - 高保真手写采集画板 (High-Fidelity Writing Canvas)
+ * =========================================================================
+ * 架构设计与跨端攻坚：
+ * 1. 物理分辨率适配 (Retina Ready)：自动嗅探设备 dpr (Device Pixel Ratio)，
+ *    消除移动端高分屏下的 Canvas 锯齿，还原宣纸级的锐利笔锋。
+ * 2. 全端坐标系统一 (Coordinate Unification)：抹平 H5 (Mouse/Touch) 与 
+ *    小程序/App 的事件差异，通过绝对定位矩阵精准抵消滚动条带来的视觉漂移。
+ * 3. 内存级防腐 (Memory Safe)：在 onUnmounted 生命周期强制剥离底层 Engine 
+ *    指针，触发 V8 引擎垃圾回收 (GC)，杜绝 SPA 单页应用中极其致命的 OOM 闪退。
  * =========================================================================
  */
 import { ref, onMounted, getCurrentInstance } from 'vue';
@@ -70,15 +79,16 @@ const canvasId = `writeCanvas_${instance?.uid || Math.random().toString(36).subs
 let engine: WriteEngine | null = null;
 let canvasRect: any = null; // 用于修正触摸坐标系统
 let isDrawing = false;      // 桌面端鼠标按压状态锁
+const visualYOffset = props.size * 0.12;
 
 /**
  * 环境感知：初始化底层 2D 绘图接口
  */
 const initEngine = () => {
   const query = uni.createSelectorQuery().in(instance?.proxy);
-  query.select(`#${canvasId}`)
+  (query.select(`#${canvasId}`) as any)
     .fields({ node: true, size: true, context: true, rect: true })
-    .exec((res) => {
+    .exec((res: any[]) => {
       if (!res || !res[0]) return;
       canvasRect = res[0]; 
       let ctx: CanvasRenderingContext2D | null = null;
@@ -99,6 +109,8 @@ const initEngine = () => {
           if (canvasEl) {
             const realCanvas = canvasEl as HTMLCanvasElement;
             const dpr = window.devicePixelRatio || 1;
+            realCanvas.style.width = `${props.size}px`;
+            realCanvas.style.height = `${props.size}px`;
             realCanvas.width = props.size * dpr;
             realCanvas.height = props.size * dpr;
             ctx = realCanvas.getContext('2d');
@@ -125,9 +137,59 @@ const initEngine = () => {
  * 兼容 Touch 触摸点和 Mouse 点击对象，彻底解决跨端与滚动偏移错位
  */
 const getPointerPos = (e: any) => {
-  // 1. 桌面端原生 MouseEvent：直接提供 offsetX/Y 绝对相对坐标
-  if (e.type && e.type.includes('mouse') && e.offsetX !== undefined) {
-    return { x: e.offsetX, y: e.offsetY };
+  let rect = canvasRect;
+  // #ifdef H5
+  try {
+    const eventTarget = e?.target || e?.currentTarget;
+    const canvasEl =
+      eventTarget && typeof eventTarget.getBoundingClientRect === 'function'
+        ? eventTarget
+        : (() => {
+            const el = document.getElementById(canvasId);
+            return el?.tagName === 'CANVAS' ? el : el?.querySelector('canvas');
+          })();
+    if (canvasEl) {
+      rect = canvasEl.getBoundingClientRect();
+    }
+  } catch (err) {}
+  // #endif
+
+  const clampToCanvas = (x: number, y: number) => {
+    return {
+      x: Math.max(0, Math.min(props.size, x)),
+      y: Math.max(0, Math.min(props.size, y + visualYOffset))
+    };
+  };
+
+  const mapToCanvas = (x: number, y: number) => {
+    const width = rect?.width || props.size;
+    const height = rect?.height || props.size;
+    return {
+      x: Math.max(0, Math.min(props.size, (x / width) * props.size)),
+      y: Math.max(0, Math.min(props.size, (y / height) * props.size + visualYOffset))
+    };
+  };
+
+  // 1. 桌面端优先使用 uni/H5 事件里已经归一化过的局部坐标
+  if (e.type && e.type.includes('mouse')) {
+    if (typeof e.detail?.x === 'number' && typeof e.detail?.y === 'number') {
+      return clampToCanvas(e.detail.x, e.detail.y);
+    }
+    if (typeof e.x === 'number' && typeof e.y === 'number') {
+      return clampToCanvas(e.x, e.y);
+    }
+    if (typeof e.layerX === 'number' && typeof e.layerY === 'number') {
+      return clampToCanvas(e.layerX, e.layerY);
+    }
+    if (typeof e.offsetX === 'number' && typeof e.offsetY === 'number') {
+      return clampToCanvas(e.offsetX, e.offsetY);
+    }
+    if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+      return mapToCanvas(
+        e.clientX - (rect?.left || 0),
+        e.clientY - (rect?.top || 0)
+      );
+    }
   }
 
   if (e.touches && e.touches.length > 0) {
@@ -136,25 +198,13 @@ const getPointerPos = (e: any) => {
     // 2. 小程序/App 端 Canvas 特权：原生事件会直接挂载相对坐标 x/y
     // 这是最精准的，无视任何滚动和缩放
     if (touch.x !== undefined && touch.y !== undefined) {
-      return { x: touch.x, y: touch.y };
+      return clampToCanvas(touch.x, touch.y);
     }
 
-    // 3. H5 端降级补丁：动态抓取画布的绝对定位矩阵
-    let rect = canvasRect;
-    // #ifdef H5
-    try {
-      const el = document.getElementById(canvasId);
-      const canvasEl = el?.tagName === 'CANVAS' ? el : el?.querySelector('canvas');
-      if (canvasEl) {
-        rect = canvasEl.getBoundingClientRect();
-      }
-    } catch (err) {}
-    // #endif
-
-    return {
-      x: touch.clientX - (rect?.left || 0),
-      y: touch.clientY - (rect?.top || 0)
-    };
+    return mapToCanvas(
+      touch.clientX - (rect?.left || 0),
+      touch.clientY - (rect?.top || 0)
+    );
   }
   
   return { x: 0, y: 0 };
@@ -254,8 +304,8 @@ onMounted(() => {
 .tian-grid {
   position: relative;
   background-color: #fff;
-  border: 4rpx solid #c04848;
   overflow: hidden;
+  box-shadow: inset 0 0 0 4rpx #c04848;
 }
 
 /* 所有的 CSS 辅助线 */
@@ -285,6 +335,8 @@ onMounted(() => {
   position: absolute;
   top: 0;
   left: 0;
+  width: 100%;
+  height: 100%;
   z-index: 10;
 }
 

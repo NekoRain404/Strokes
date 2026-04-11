@@ -111,7 +111,8 @@ const focusChars = ref(['永', '学', '我']); // 默认兜底字池
  * 载入宏观数据赋能第一张与第二张 PPT 报表
  */
 const loadData = async () => {
-  const records = await StorageService.getRecords('stu_001');
+  const buckets = await StorageService.getAllStudentRecords();
+  const records = buckets.flatMap((bucket) => bucket.records);
   const result = aggregateStats(records);
   stats.value = result;
   

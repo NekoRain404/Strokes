@@ -18,12 +18,15 @@ export class StrokeEngine {
   private ctx: CanvasRenderingContext2D; // 画布渲染上下文
   private size: number;                  // 画布物理尺寸 (方形)
   private scale: number;                 // 基于 1024x1024 基准系的缩放比例
+  private visualShiftRatio: number;      // 视觉校准偏移比例
 
   constructor(ctx: CanvasRenderingContext2D, size: number) {
     this.ctx = ctx;
     this.size = size;
-    // 标准汉字字库坐标系固定为 1024x1024，计算动态缩放比
-    this.scale = size / 1024;
+    this.visualShiftRatio = 0.1;
+    // 对齐 hanzi-writer 的 Positioner：固定使用 [0,-124] -> [1024,900] 视口。
+    const padding = 20;
+    this.scale = (size - padding * 2) / 1024;
   }
 
   /**
@@ -76,18 +79,17 @@ export class StrokeEngine {
     ctx.save();
 
     // -------------------------------------------------------------
-    // 【架构重构：纯数学绝对坐标映射】
-    // 抛弃极易引发浏览器 Bug 的 ctx.scale(1, -1) 矩阵翻转
-    // 直接在内存中对所有坐标进行缩放、反转与 124 像素的基线居中补偿
+    // 【显示层坐标映射】
+    // 这里直接对齐 hanzi-writer 的 Positioner，不再自行估算字形包围盒。
+    // 视口固定为 x:[0,1024], y:[-124,900]，再叠加统一 padding。
     // -------------------------------------------------------------
-    const tx = (x: number) => x * this.scale;
-    const ty = (y: number) => this.size - ((y - 124) * this.scale);
+    const visualShift = this.size * this.visualShiftRatio;
+    const xOffset = 20 - visualShift;
+    const yOffset = 124 * this.scale + 20 + visualShift;
+    const tx = (x: number) => xOffset + x * this.scale;
+    const ty = (y: number) => this.size - (yOffset + y * this.scale);
 
-    // =============================================================
-    // 分支判断：静态全量绘制 vs 动态蒙版剪裁生长
-    // =============================================================
-    if (!median || progress >= 0.99) {
-      // 静态模式：直接通过轮廓生成实心形状，无需 clip，性能最佳且最稳健
+    const buildStrokePath = () => {
       ctx.beginPath();
       commands.forEach((cmdStr) => {
         const type = cmdStr[0];
@@ -100,53 +102,16 @@ export class StrokeEngine {
           case 'Z': ctx.closePath(); break;
         }
       });
-      ctx.fillStyle = color;
-      ctx.fill();
-    } else {
-      // 动画模式：构建字形边界，并设置为“剪裁区域” (Clip Mask)
-      ctx.beginPath();
-      commands.forEach((cmdStr) => {
-        const type = cmdStr[0];
-        const args = cmdStr.slice(1).trim().split(/[\s,]+/).map(parseFloat);
-        switch (type) {
-          case 'M': ctx.moveTo(tx(args[0]), ty(args[1])); break;
-          case 'L': ctx.lineTo(tx(args[0]), ty(args[1])); break;
-          case 'Q': ctx.quadraticCurveTo(tx(args[0]), ty(args[1]), tx(args[2]), ty(args[3])); break;
-          case 'C': ctx.bezierCurveTo(tx(args[0]), ty(args[1]), tx(args[2]), ty(args[3]), tx(args[4]), ty(args[5])); break;
-          case 'Z': ctx.closePath(); break;
-        }
-      });
-      // 激活剪裁：此后绘制的粗线将被限制在该笔画的轮廓内部
-      ctx.clip();
+    };
 
-      // 沿着中线推进，动态渲染部分骨架
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 180 * this.scale; // 动态计算笔触物理宽度，确保能撑满轮廓
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      ctx.beginPath();
-      ctx.moveTo(tx(median[0][0]), ty(median[0][1]));
-
-      const targetIndex = (median.length - 1) * progress;
-      const lastFullIndex = Math.floor(targetIndex);
-
-      for (let i = 1; i <= lastFullIndex; i++) {
-        ctx.lineTo(tx(median[i][0]), ty(median[i][1]));
-      }
-
-      // 高精度线性插值
-      const remainder = targetIndex - lastFullIndex;
-      if (lastFullIndex < median.length - 1 && remainder > 0) {
-        const p1 = median[lastFullIndex];
-        const p2 = median[lastFullIndex + 1];
-        const currentX = p1[0] + (p2[0] - p1[0]) * remainder;
-        const currentY = p1[1] + (p2[1] - p1[1]) * remainder;
-        ctx.lineTo(tx(currentX), ty(currentY));
-      }
-      
-      ctx.stroke(); // 将粗线绘制在剪裁蒙版下
+    // 动画阶段改为直接按真实轮廓本身渲染。
+    // 这样不会依赖 median 与 clip 的几何重建，位置以 pathData 为准，避免红笔漂移。
+    buildStrokePath();
+    ctx.fillStyle = color;
+    if (median && progress < 0.99) {
+      ctx.globalAlpha = 0.18 + progress * 0.82;
     }
+    ctx.fill();
 
     // 恢复状态，清除剪裁限制，为绘制下一笔做准备
     ctx.restore();
@@ -162,7 +127,7 @@ export class StrokeEngine {
   clear() {
     this.ctx.clearRect(0, 0, this.size, this.size);
     if ((this.ctx as any).draw) {
-      this.ctx.draw();
+      (this.ctx as any).draw();
     }
   }
 }

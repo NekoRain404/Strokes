@@ -1,1 +1,309 @@
-{"strokes": ["M 244 729 Q 295 678 355 604 Q 370 583 385 579 Q 392 578 401 586 Q 414 599 404 643 Q 391 703 246 759 Q 237 765 235 753 Q 234 740 244 729 Z", "M 536 529 Q 608 583 651 621 Q 744 708 783 726 Q 810 739 795 760 Q 779 781 746 798 Q 715 814 700 810 Q 684 807 690 791 Q 699 740 597 637 Q 557 594 514 544 C 494 521 512 511 536 529 Z", "M 456 92 Q 447 49 472 -7 Q 479 -23 486 -27 Q 493 -34 500 -26 Q 527 -4 525 54 Q 524 87 527 390 Q 527 453 539 495 Q 546 510 544 523 Q 543 526 536 529 L 514 544 Q 502 554 483 565 Q 459 581 439 566 Q 435 560 441 546 Q 462 516 467 431 Q 467 152 466 143 Q 462 119 456 92 Z"], "medians": [[[245, 748], [355, 659], [376, 628], [386, 595]], [[700, 798], [724, 773], [733, 751], [727, 742], [658, 663], [583, 590], [536, 547], [524, 546]], [[450, 560], [475, 539], [499, 505], [496, 147], [489, 71], [492, -14]]], "radStrokes": [2]}
+{
+  "strokes": [
+    "M 244 729 Q 295 678 355 604 Q 370 583 385 579 Q 392 578 401 586 Q 414 599 404 643 Q 391 703 246 759 Q 237 765 235 753 Q 234 740 244 729 Z",
+    "M 536 529 Q 608 583 651 621 Q 744 708 783 726 Q 810 739 795 760 Q 779 781 746 798 Q 715 814 700 810 Q 684 807 690 791 Q 699 740 597 637 Q 557 594 514 544 C 494 521 512 511 536 529 Z",
+    "M 456 92 Q 447 49 472 -7 Q 479 -23 486 -27 Q 493 -34 500 -26 Q 527 -4 525 54 Q 524 87 527 390 Q 527 453 539 495 Q 546 510 544 523 Q 543 526 536 529 L 514 544 Q 502 554 483 565 Q 459 581 439 566 Q 435 560 441 546 Q 462 516 467 431 Q 467 152 466 143 Q 462 119 456 92 Z"
+  ],
+  "medians": [
+    [
+      [
+        245,
+        748
+      ],
+      [
+        355,
+        659
+      ],
+      [
+        376,
+        628
+      ],
+      [
+        386,
+        595
+      ]
+    ],
+    [
+      [
+        700,
+        798
+      ],
+      [
+        724,
+        773
+      ],
+      [
+        733,
+        751
+      ],
+      [
+        727,
+        742
+      ],
+      [
+        658,
+        663
+      ],
+      [
+        583,
+        590
+      ],
+      [
+        536,
+        547
+      ],
+      [
+        524,
+        546
+      ]
+    ],
+    [
+      [
+        450,
+        560
+      ],
+      [
+        475,
+        539
+      ],
+      [
+        499,
+        505
+      ],
+      [
+        496,
+        147
+      ],
+      [
+        489,
+        71
+      ],
+      [
+        492,
+        -14
+      ]
+    ]
+  ],
+  "radStrokes": [
+    2
+  ],
+  "definition": "forked; bifurcation",
+  "dictionaryPinyin": [
+    "yā"
+  ],
+  "decomposition": "⿱丷丨",
+  "radical": "丨",
+  "etymology": {
+    "type": "ideographic",
+    "hint": "A forked line 丨"
+  },
+  "words": [
+    "丫子",
+    "丫杈",
+    "丫环",
+    "丫角",
+    "丫头",
+    "丫髻",
+    "丫鬟",
+    "丫头片子"
+  ],
+  "wordEntries": [
+    {
+      "word": "丫子",
+      "pinyin": "ya1 zi5",
+      "meanings": [
+        "see 腳丫子|脚丫子[jiao3 ya1 zi5]"
+      ]
+    },
+    {
+      "word": "丫杈",
+      "pinyin": "ya1 cha4",
+      "meanings": [
+        "fork (of a tree)",
+        "tool made of forked wood"
+      ]
+    },
+    {
+      "word": "丫环",
+      "pinyin": "ya1 huan5",
+      "meanings": [
+        "servant girl",
+        "maid"
+      ]
+    },
+    {
+      "word": "丫角",
+      "pinyin": "ya1 jiao3",
+      "meanings": [
+        "traditional hairstyle for children, with two pointy braids, giving it a horn-like appearance"
+      ]
+    },
+    {
+      "word": "丫头",
+      "pinyin": "ya1 tou5",
+      "meanings": [
+        "girl",
+        "servant girl"
+      ]
+    },
+    {
+      "word": "丫髻",
+      "pinyin": "ya1 ji4",
+      "meanings": [
+        "bun (of hair)",
+        "topknot"
+      ]
+    },
+    {
+      "word": "丫鬟",
+      "pinyin": "ya1 huan5",
+      "meanings": [
+        "servant girl",
+        "maid"
+      ]
+    },
+    {
+      "word": "丫头片子",
+      "pinyin": "ya1 tou5 pian4 zi5",
+      "meanings": [
+        "(coll.) silly girl",
+        "little girl"
+      ]
+    }
+  ],
+  "unihanDefinition": "forked; bifurcation",
+  "unihanMandarin": [
+    "yā"
+  ],
+  "unihanRSUnicode": "2.2",
+  "unihanTotalStrokes": "3",
+  "chineseMeaning": "【yā】象形。本义:树木或物体的分叉。；同本义。",
+  "chineseWordEntries": [
+    {
+      "word": "丫叉",
+      "pinyin": "yā",
+      "meanings": [
+        "树木两枝分歧处;两手交叉"
+      ]
+    },
+    {
+      "word": "丫子",
+      "pinyin": "yā",
+      "meanings": [
+        "物体分叉的地方"
+      ]
+    },
+    {
+      "word": "丫木",
+      "pinyin": "yā",
+      "meanings": [
+        "上端分叉的木头"
+      ]
+    },
+    {
+      "word": "丫枝",
+      "pinyin": "yā",
+      "meanings": [
+        "枝桠"
+      ]
+    },
+    {
+      "word": "丫钯",
+      "pinyin": "yā",
+      "meanings": [
+        "叉草用的农具"
+      ]
+    },
+    {
+      "word": "丫槎",
+      "pinyin": "yā",
+      "meanings": [
+        "丫叉,植物的枝丫"
+      ]
+    },
+    {
+      "word": "丫路",
+      "pinyin": "yā",
+      "meanings": [
+        "叉路。"
+      ]
+    }
+  ],
+  "chineseWords": [
+    "丫叉",
+    "丫子",
+    "丫木",
+    "丫枝",
+    "丫钯",
+    "丫槎",
+    "丫路"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "丫丫",
+      "pinyin": "yā yā",
+      "meanings": [
+        "两髻分叉的形状； 指女孩； 象声词。"
+      ]
+    },
+    {
+      "word": "丫儿",
+      "pinyin": "yā ér",
+      "meanings": [
+        "一种似钌铞儿的扣子。"
+      ]
+    },
+    {
+      "word": "丫叉",
+      "pinyin": "yā chā",
+      "meanings": [
+        "交叉。"
+      ]
+    },
+    {
+      "word": "丫头",
+      "pinyin": "yā tou",
+      "meanings": [
+        "女孩子花面丫头十三四，春来绰约向人时； 婢女。参见丫鬟”。"
+      ]
+    },
+    {
+      "word": "丫嬛",
+      "pinyin": "yā huán",
+      "meanings": [
+        "丫鬟，婢女。"
+      ]
+    },
+    {
+      "word": "丫戾",
+      "pinyin": "yā lì",
+      "meanings": [
+        "盘曲成叉形。戾，捩。"
+      ]
+    },
+    {
+      "word": "丫木",
+      "pinyin": "yā mù",
+      "meanings": [
+        "上端分叉的木头。"
+      ]
+    },
+    {
+      "word": "丫杈",
+      "pinyin": "yā chà",
+      "meanings": [
+        "树枝分出的地方。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "丫丫",
+    "丫儿",
+    "丫叉",
+    "丫头",
+    "丫嬛",
+    "丫戾",
+    "丫木",
+    "丫杈"
+  ]
+}

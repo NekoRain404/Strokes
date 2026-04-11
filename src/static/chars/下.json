@@ -1,1 +1,315 @@
-{"strokes": ["M 520 688 Q 758 710 827 705 Q 920 702 927 705 Q 927 706 929 707 Q 936 722 923 735 Q 848 801 781 778 Q 673 757 477 733 Q 173 697 130 695 Q 123 696 116 695 Q 101 695 100 683 Q 99 670 120 654 Q 138 641 172 629 Q 184 625 203 633 Q 219 640 294 653 Q 376 674 478 684 L 520 688 Z", "M 544 524 Q 544 642 547 654 Q 551 667 541 675 Q 534 682 520 688 C 494 703 470 713 478 684 Q 499 648 485 268 Q 473 39 480 22 Q 486 6 498 -8 Q 511 -24 523 -5 Q 553 53 546 104 Q 540 161 544 492 L 544 524 Z", "M 544 492 Q 620 446 712 378 Q 733 360 749 359 Q 759 359 765 371 Q 775 387 753 430 Q 723 493 544 524 C 514 529 518 508 544 492 Z"], "medians": [[[113, 682], [145, 669], [181, 664], [440, 706], [807, 745], [870, 736], [903, 726], [924, 710]], [[487, 681], [516, 656], [519, 479], [510, -2]], [[555, 519], [562, 502], [645, 466], [706, 429], [729, 407], [748, 377]]], "radStrokes": [0]}
+{
+  "strokes": [
+    "M 520 688 Q 758 710 827 705 Q 920 702 927 705 Q 927 706 929 707 Q 936 722 923 735 Q 848 801 781 778 Q 673 757 477 733 Q 173 697 130 695 Q 123 696 116 695 Q 101 695 100 683 Q 99 670 120 654 Q 138 641 172 629 Q 184 625 203 633 Q 219 640 294 653 Q 376 674 478 684 L 520 688 Z",
+    "M 544 524 Q 544 642 547 654 Q 551 667 541 675 Q 534 682 520 688 C 494 703 470 713 478 684 Q 499 648 485 268 Q 473 39 480 22 Q 486 6 498 -8 Q 511 -24 523 -5 Q 553 53 546 104 Q 540 161 544 492 L 544 524 Z",
+    "M 544 492 Q 620 446 712 378 Q 733 360 749 359 Q 759 359 765 371 Q 775 387 753 430 Q 723 493 544 524 C 514 529 518 508 544 492 Z"
+  ],
+  "medians": [
+    [
+      [
+        113,
+        682
+      ],
+      [
+        145,
+        669
+      ],
+      [
+        181,
+        664
+      ],
+      [
+        440,
+        706
+      ],
+      [
+        807,
+        745
+      ],
+      [
+        870,
+        736
+      ],
+      [
+        903,
+        726
+      ],
+      [
+        924,
+        710
+      ]
+    ],
+    [
+      [
+        487,
+        681
+      ],
+      [
+        516,
+        656
+      ],
+      [
+        519,
+        479
+      ],
+      [
+        510,
+        -2
+      ]
+    ],
+    [
+      [
+        555,
+        519
+      ],
+      [
+        562,
+        502
+      ],
+      [
+        645,
+        466
+      ],
+      [
+        706,
+        429
+      ],
+      [
+        729,
+        407
+      ],
+      [
+        748,
+        377
+      ]
+    ]
+  ],
+  "radStrokes": [
+    0
+  ],
+  "definition": "below, underneath; inferior; to bring down; next",
+  "dictionaryPinyin": [
+    "xià"
+  ],
+  "decomposition": "⿱一卜",
+  "radical": "一",
+  "etymology": {
+    "type": "ideographic",
+    "hint": "One stroke under another; compare 上 (above)"
+  },
+  "words": [
+    "下世",
+    "下乳",
+    "下人",
+    "下令",
+    "下任",
+    "下作",
+    "下来",
+    "下修"
+  ],
+  "wordEntries": [
+    {
+      "word": "下世",
+      "pinyin": "xia4 shi4",
+      "meanings": [
+        "to die",
+        "future incarnation"
+      ]
+    },
+    {
+      "word": "下乳",
+      "pinyin": "xia4 ru3",
+      "meanings": [
+        "to promote lactation (TCM)",
+        "(coll.) underboob"
+      ]
+    },
+    {
+      "word": "下人",
+      "pinyin": "xia4 ren2",
+      "meanings": [
+        "(old) servant",
+        "(dialect) children; grandchildren"
+      ]
+    },
+    {
+      "word": "下令",
+      "pinyin": "xia4 ling4",
+      "meanings": [
+        "to give an order; to issue an order"
+      ]
+    },
+    {
+      "word": "下任",
+      "pinyin": "xia4 ren4",
+      "meanings": [
+        "next office holder",
+        "next to serve"
+      ]
+    },
+    {
+      "word": "下作",
+      "pinyin": "xia4 zuo5",
+      "meanings": [
+        "contemptible",
+        "disgusting"
+      ]
+    },
+    {
+      "word": "下来",
+      "pinyin": "xia4 lai5",
+      "meanings": [
+        "to come down",
+        "(completed action marker)"
+      ]
+    },
+    {
+      "word": "下修",
+      "pinyin": "xia4 xiu1",
+      "meanings": [
+        "to revise downward"
+      ]
+    }
+  ],
+  "unihanDefinition": "under, underneath, below; down; inferior; bring down",
+  "unihanMandarin": [
+    "xià"
+  ],
+  "unihanRSUnicode": "1.2",
+  "unihanTotalStrokes": "3",
+  "chineseMeaning": "【xià】指事。据甲骨文,上面部分表示位置的界限,下面部分表示在下的意思。本义:下面,位置在下。；同本义。；地。",
+  "chineseWordEntries": [
+    {
+      "word": "下元",
+      "pinyin": "xià",
+      "meanings": [
+        "道教指水中或水府"
+      ]
+    },
+    {
+      "word": "下鬼",
+      "pinyin": "xià",
+      "meanings": [
+        "地下之鬼;指死者"
+      ]
+    },
+    {
+      "word": "下世",
+      "pinyin": "xià",
+      "meanings": [
+        "阴间"
+      ]
+    },
+    {
+      "word": "下土",
+      "pinyin": "xià",
+      "meanings": [
+        "大地;天下;指人间"
+      ]
+    },
+    {
+      "word": "下都",
+      "pinyin": "xià",
+      "meanings": [
+        "神话传说中称天帝在地上所住的都邑。"
+      ]
+    },
+    {
+      "word": "下民",
+      "pinyin": "xià",
+      "meanings": [
+        "百姓;人民"
+      ]
+    },
+    {
+      "word": "下比",
+      "pinyin": "xià",
+      "meanings": [
+        "属下相互勾结。"
+      ]
+    },
+    {
+      "word": "下山",
+      "pinyin": "xià",
+      "meanings": []
+    }
+  ],
+  "chineseWords": [
+    "下元",
+    "下鬼",
+    "下世",
+    "下土",
+    "下都",
+    "下民",
+    "下比",
+    "下山"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "下世",
+      "pinyin": "xià shì",
+      "meanings": [
+        "近世； 指后世； 指阴间。"
+      ]
+    },
+    {
+      "word": "下中",
+      "pinyin": "xià zhōng",
+      "meanings": [
+        "下等中的中等。即第八等。"
+      ]
+    },
+    {
+      "word": "下串",
+      "pinyin": "xià chuàn",
+      "meanings": [
+        "配角。"
+      ]
+    },
+    {
+      "word": "下临",
+      "pinyin": "xià lín",
+      "meanings": [
+        "下对;下视。"
+      ]
+    },
+    {
+      "word": "下九",
+      "pinyin": "xià jiǔ",
+      "meanings": [
+        "农历每月十九日。"
+      ]
+    },
+    {
+      "word": "下乡",
+      "pinyin": "xià xiāng",
+      "meanings": [
+        "偏远的乡间。"
+      ]
+    },
+    {
+      "word": "下书",
+      "pinyin": "xià shū",
+      "meanings": [
+        "投递书信； 指致送婚约。"
+      ]
+    },
+    {
+      "word": "下交",
+      "pinyin": "xià jiāo",
+      "meanings": [
+        "地位高的人与地位低的人交往。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "下世",
+    "下中",
+    "下串",
+    "下临",
+    "下九",
+    "下乡",
+    "下书",
+    "下交"
+  ]
+}

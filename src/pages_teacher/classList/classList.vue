@@ -3,7 +3,7 @@
     <view class="header">
       <view class="back-btn" @click="goBack">‹ 返回</view>
       <text class="title">三年级二班 学情追踪</text>
-      <text class="subtitle">共 42 名学生 · 实时数据排行</text>
+      <text class="subtitle">共 {{ studentList.length }} 名学生 · 实时数据排行</text>
     </view>
 
     <!-- 顶部分类 Tab -->
@@ -15,6 +15,10 @@
 
     <!-- 学生名单瀑布流 -->
     <scroll-view class="student-list" scroll-y>
+      <view class="empty-state" v-if="studentList.length === 0">
+        <text class="empty-icon">📊</text>
+        <text class="empty-text">当前还没有可汇总的学生练习记录。</text>
+      </view>
       <view class="student-card card-base" v-for="(stu, index) in studentList" :key="stu.id">
         <!-- 左侧：排名与头像 -->
         <view class="s-left">
@@ -47,24 +51,47 @@
 <script setup lang="ts">
 /**
  * =========================================================================
- * 【丝路书韵】教师端 - 班级学生名单与学情追踪 (Class List)
+ * 【丝路书韵】教师端业务 - 班级学情雷达与控制台 (Class Radar & Dashboard)
  * =========================================================================
- * 填补教师端的最后一块核心拼图，告别 Toast 假把式！
- * 真正展现数字化教学的威力：将每个学生的抽象书写转化为可排序、可追踪的雷达数据。
+ * 业务职责与交互哲学：
+ * 1. 数据降维 (Data Dimensionality Reduction)：将全班几十名学生海量的、
+ *    非结构化的书写轨迹得分，聚合降维成“进步率”、“预警标签”等直观教务指标。
+ * 2. 实时分诊 (Real-time Triage)：通过红绿双色标签 (Pass/Warn) 建立分层
+ *    教学模型，帮助乡村教师在一秒钟内锁定需要定向辅导的“学困生”。
+ * 3. 性能虚拟列表预研 (Virtual List Ready)：UI 结构已为未来支持千人级大班
+ *    的滚动复用 (Recycling) 做好 DOM 层面的骨架预留。
  * =========================================================================
  */
 import { ref, onMounted } from 'vue';
+import { StorageService } from '@/services/storageService';
+import { buildClassStats, type StudentClassStats } from '@/utils/stats';
 
 const goBack = () => uni.navigateBack();
 
-// 模拟从云端拉取的全班综合数据矩阵
-const studentList = ref([
-  { id: 's1', name: '艾力夏提', avgScore: 92, count: 128, trend: 5 },
-  { id: 's2', name: '古丽米热', avgScore: 88, count: 115, trend: 2 },
-  { id: 's3', name: '张小明', avgScore: 85, count: 96, trend: -1 },
-  { id: 's4', name: '迪丽达尔', avgScore: 76, count: 104, trend: 8 },
-  { id: 's5', name: '王浩宇', avgScore: 55, count: 42, trend: -12 }, // 预警学生
-]);
+const studentNameMap: Record<string, string> = {
+  stu_001: '张小明',
+  stu_002: '艾力夏提',
+  stu_003: '古丽米热',
+  stu_004: '迪丽达尔',
+  stu_005: '王浩宇',
+};
+
+const studentList = ref<StudentClassStats[]>([]);
+
+const loadClassStats = async () => {
+  const buckets = await StorageService.getAllStudentRecords();
+  const derived = buildClassStats(
+    buckets.map((bucket) => ({
+      id: bucket.id,
+      name: studentNameMap[bucket.id] || bucket.id,
+      records: bucket.records,
+    }))
+  );
+
+  studentList.value = derived;
+};
+
+onMounted(loadClassStats);
 </script>
 
 <style scoped>
@@ -79,6 +106,9 @@ const studentList = ref([
 .tab.active { background: #3498db; color: #fff; font-weight: bold; box-shadow: 0 4rpx 15rpx rgba(52, 152, 219, 0.3);}
 
 .student-list { flex: 1; overflow-y: auto; }
+.empty-state { background: #fff; border-radius: 24rpx; padding: 60rpx 30rpx; text-align: center; color: #999; }
+.empty-icon { font-size: 72rpx; display: block; margin-bottom: 20rpx; }
+.empty-text { font-size: 26rpx; }
 .student-card { display: flex; align-items: center; padding: 30rpx; border-radius: 24rpx; margin-bottom: 20rpx; background: #fff; transition: transform 0.2s;}
 .student-card:active { transform: scale(0.98); }
 

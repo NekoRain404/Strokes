@@ -1,1 +1,296 @@
-{"strokes": ["M 499 518 Q 414 338 228 186 Q 180 147 112 96 Q 99 83 109 81 Q 118 77 132 82 Q 282 139 428 311 Q 528 444 534 455 C 551 480 512 545 499 518 Z", "M 534 455 Q 691 137 740 111 Q 782 98 945 83 Q 966 79 977 84 Q 989 90 980 97 Q 973 104 956 110 Q 775 198 729 244 Q 645 328 554 498 Q 479 642 432 671 Q 396 693 358 690 Q 348 691 341 688 Q 337 685 338 681 Q 338 678 398 647 Q 437 626 493 528 Q 496 524 499 518 L 534 455 Z"], "medians": [[[499, 510], [499, 455], [403, 320], [273, 191], [191, 131], [115, 88]], [[342, 683], [416, 659], [466, 608], [512, 537], [580, 405], [638, 308], [732, 184], [763, 157], [780, 150], [970, 92]]]}
+{
+  "strokes": [
+    "M 499 518 Q 414 338 228 186 Q 180 147 112 96 Q 99 83 109 81 Q 118 77 132 82 Q 282 139 428 311 Q 528 444 534 455 C 551 480 512 545 499 518 Z",
+    "M 534 455 Q 691 137 740 111 Q 782 98 945 83 Q 966 79 977 84 Q 989 90 980 97 Q 973 104 956 110 Q 775 198 729 244 Q 645 328 554 498 Q 479 642 432 671 Q 396 693 358 690 Q 348 691 341 688 Q 337 685 338 681 Q 338 678 398 647 Q 437 626 493 528 Q 496 524 499 518 L 534 455 Z"
+  ],
+  "medians": [
+    [
+      [
+        499,
+        510
+      ],
+      [
+        499,
+        455
+      ],
+      [
+        403,
+        320
+      ],
+      [
+        273,
+        191
+      ],
+      [
+        191,
+        131
+      ],
+      [
+        115,
+        88
+      ]
+    ],
+    [
+      [
+        342,
+        683
+      ],
+      [
+        416,
+        659
+      ],
+      [
+        466,
+        608
+      ],
+      [
+        512,
+        537
+      ],
+      [
+        580,
+        405
+      ],
+      [
+        638,
+        308
+      ],
+      [
+        732,
+        184
+      ],
+      [
+        763,
+        157
+      ],
+      [
+        780,
+        150
+      ],
+      [
+        970,
+        92
+      ]
+    ]
+  ],
+  "definition": "to enter, to come in; to join",
+  "dictionaryPinyin": [
+    "rù"
+  ],
+  "radical": "入",
+  "etymology": {
+    "type": "ideographic",
+    "hint": "An arrow indicating \"enter\""
+  },
+  "words": [
+    "入世",
+    "入主",
+    "入仕",
+    "入伍",
+    "入伏",
+    "入伙",
+    "入住",
+    "入侵"
+  ],
+  "wordEntries": [
+    {
+      "word": "入世",
+      "pinyin": "ru4 shi4",
+      "meanings": [
+        "to engage with secular society",
+        "to involve oneself in human affairs"
+      ]
+    },
+    {
+      "word": "入主",
+      "pinyin": "ru4 zhu3",
+      "meanings": [
+        "to invade and take control of (a territory); to take the helm at (an organization); (of a company) to take control of (another company)"
+      ]
+    },
+    {
+      "word": "入仕",
+      "pinyin": "ru4 shi4",
+      "meanings": [
+        "(literary) to become an official"
+      ]
+    },
+    {
+      "word": "入伍",
+      "pinyin": "ru4 wu3",
+      "meanings": [
+        "to enter the army",
+        "to enlist"
+      ]
+    },
+    {
+      "word": "入伏",
+      "pinyin": "ru4 fu2",
+      "meanings": [
+        "the hottest part of summer sets in"
+      ]
+    },
+    {
+      "word": "入伙",
+      "pinyin": "ru4 huo3",
+      "meanings": [
+        "to join a group; to become a member"
+      ]
+    },
+    {
+      "word": "入住",
+      "pinyin": "ru4 zhu4",
+      "meanings": [
+        "to check in (at a hotel etc); to move into (a house)"
+      ]
+    },
+    {
+      "word": "入侵",
+      "pinyin": "ru4 qin1",
+      "meanings": [
+        "to invade"
+      ]
+    }
+  ],
+  "unihanDefinition": "enter, come in(to), join",
+  "unihanMandarin": [
+    "rù"
+  ],
+  "unihanRSUnicode": "11.0",
+  "unihanTotalStrokes": "2",
+  "chineseMeaning": "【rù】象形。甲骨文字形,象个尖头器具,尖头器具容易进入。本义:进来,进去。；同本义。；参加, 加入。",
+  "chineseWordEntries": [
+    {
+      "word": "入对",
+      "pinyin": "rù",
+      "meanings": [
+        "进宫回答皇帝的问题"
+      ]
+    },
+    {
+      "word": "入览",
+      "pinyin": "rù",
+      "meanings": [
+        "看到"
+      ]
+    },
+    {
+      "word": "入迁",
+      "pinyin": "rù",
+      "meanings": [
+        "从外地迁到京城做官"
+      ]
+    },
+    {
+      "word": "入学",
+      "pinyin": "rù",
+      "meanings": [
+        "童生考取秀才"
+      ]
+    },
+    {
+      "word": "入口",
+      "pinyin": "rù",
+      "meanings": []
+    },
+    {
+      "word": "入帘",
+      "pinyin": "rù",
+      "meanings": [
+        "科举时期,考官进场阅卷。"
+      ]
+    },
+    {
+      "word": "入释",
+      "pinyin": "rù",
+      "meanings": [
+        "参加佛教;进入佛门"
+      ]
+    },
+    {
+      "word": "入舍",
+      "pinyin": "rù",
+      "meanings": [
+        "做上门女婿"
+      ]
+    }
+  ],
+  "chineseWords": [
+    "入对",
+    "入览",
+    "入迁",
+    "入学",
+    "入口",
+    "入帘",
+    "入释",
+    "入舍"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "入世",
+      "pinyin": "rù shì",
+      "meanings": [
+        "进入凡尘世界初出茅庐，入世不深。"
+      ]
+    },
+    {
+      "word": "入中",
+      "pinyin": "rù zhōng",
+      "meanings": [
+        "宋朝地方政府向朝廷缴纳钱物称\"入中\"。"
+      ]
+    },
+    {
+      "word": "入临",
+      "pinyin": "rù lín",
+      "meanings": [
+        "进门哭吊； 入朝哭临。"
+      ]
+    },
+    {
+      "word": "入主",
+      "pinyin": "rù zhǔ",
+      "meanings": [
+        "谓外族进入中原作统治者。"
+      ]
+    },
+    {
+      "word": "入井",
+      "pinyin": "rù jǐng",
+      "meanings": [
+        "侵入井宿所在的区域； 指触犯刑法。井，刑法。"
+      ]
+    },
+    {
+      "word": "入人",
+      "pinyin": "rù rén",
+      "meanings": [
+        "谓打动人，为人所感受﹑理解。"
+      ]
+    },
+    {
+      "word": "入仕",
+      "pinyin": "rù shì",
+      "meanings": [
+        "入朝作官。"
+      ]
+    },
+    {
+      "word": "入仗",
+      "pinyin": "rù zhàng",
+      "meanings": [
+        "进入仪卫队。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "入世",
+    "入中",
+    "入临",
+    "入主",
+    "入井",
+    "入人",
+    "入仕",
+    "入仗"
+  ]
+}

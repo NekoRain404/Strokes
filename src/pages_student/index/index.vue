@@ -100,10 +100,28 @@
       <view class="adventure-card card-base" @click="startAdventure">
         <view class="adv-info">
           <text class="adv-title">丝路奇遇记：汉字闯关</text>
-          <text class="adv-desc">跟随商队一起游历，闯关解锁新汉字！</text>
-          <view class="adv-progress">
-            <view class="progress-bar"><view class="fill" style="width: 30%"></view></view>
-            <text class="p-text">第3关 / 共50关</text>
+          <text class="adv-desc">双游戏模式：手写闯关 + 语音造句</text>
+          <view class="adv-mode-list">
+            <view class="adv-mode-item">
+              <view class="adv-mode-header">
+                <text class="adv-mode-name">手写文字</text>
+                <text class="adv-mode-text">{{ adventureProgressText }}</text>
+              </view>
+              <view class="adv-progress">
+                <view class="progress-bar"><view class="fill" :style="{ width: adventureProgressPercent + '%' }"></view></view>
+              </view>
+              <text class="adv-current">当前字：{{ adventureCurrentChar }}</text>
+            </view>
+            <view class="adv-mode-item sentence-item">
+              <view class="adv-mode-header">
+                <text class="adv-mode-name sentence-name">语音造句</text>
+                <text class="adv-mode-text">{{ sentenceAdventureProgressText }}</text>
+              </view>
+              <view class="adv-progress">
+                <view class="progress-bar sentence-bar"><view class="fill sentence-fill" :style="{ width: sentenceAdventureProgressPercent + '%' }"></view></view>
+              </view>
+              <text class="adv-current">当前字：{{ sentenceAdventureCurrentChar }}</text>
+            </view>
           </view>
         </view>
         <view class="adv-icon">🐪</view>
@@ -173,11 +191,14 @@ import { useI18n } from 'vue-i18n';
 import { onShow } from '@dcloudio/uni-app';
 import { AIService } from '@/services/aiService';
 import { StorageService } from '@/services/storageService';
+import { ResourceService } from '@/services/resourceService';
 import { pinyin } from 'pinyin-pro';
+import { ADVENTURE_LEVELS, getAdventureLevelChar } from '@/constants/adventure';
 // 静态导入离线庞大字库的拼音/字形微缩索引 JSON 
-import charIndexData from '@/data/char_index.json';
+import charIndexData from '@/data/search_index.json';
 
 const { t, locale } = useI18n();
+const studentId = 'stu_001';
 
 // 语言名称映射字典
 const langMap: Record<string, string> = {
@@ -205,12 +226,37 @@ const results = ref<string[]>([]);
 const history = ref<string[]>(['我', '学', '习', '汉', '字']); // 默认兜底，随后动态覆盖
 const favCount = ref(0);
 const hasAssignment = ref(false);
+const adventureCompletedCount = ref(0);
+const adventureCurrentIndex = ref(0);
+const sentenceAdventureCompletedCount = ref(0);
+const sentenceAdventureCurrentIndex = ref(0);
 
 // 每次回到首页时，更新全局与个人学情变量
 const userPoints = ref(0);
+const adventureTotalLevels = ADVENTURE_LEVELS.length;
+const adventureProgressPercent = computed(() => {
+  if (!adventureTotalLevels) return 0;
+  return Math.round((adventureCompletedCount.value / adventureTotalLevels) * 100);
+});
+const adventureProgressText = computed(
+  () => `第${Math.min(adventureCurrentIndex.value + 1, adventureTotalLevels)}关 / 共${adventureTotalLevels}关`
+);
+const adventureCurrentChar = computed(
+  () => getAdventureLevelChar(adventureCurrentIndex.value) || ADVENTURE_LEVELS[0]
+);
+const sentenceAdventureProgressPercent = computed(() => {
+  if (!adventureTotalLevels) return 0;
+  return Math.round((sentenceAdventureCompletedCount.value / adventureTotalLevels) * 100);
+});
+const sentenceAdventureProgressText = computed(
+  () => `第${Math.min(sentenceAdventureCurrentIndex.value + 1, adventureTotalLevels)}关 / 共${adventureTotalLevels}关`
+);
+const sentenceAdventureCurrentChar = computed(
+  () => getAdventureLevelChar(sentenceAdventureCurrentIndex.value) || ADVENTURE_LEVELS[0]
+);
 
 onShow(async () => {
-  const favs = uni.getStorageSync('favorite_chars') || [];
+  const favs = await StorageService.getJsonValue<string[]>('favorite_chars', studentId, []);
   favCount.value = favs.length;
   
   // 彻底废除同步读取作业
@@ -218,7 +264,27 @@ onShow(async () => {
   hasAssignment.value = !!(assignment && assignment.chars && assignment.chars.length > 0);
 
   // 同步加载孩子的真实积分余额 (AI 语音造句等赚取的积分)
-  userPoints.value = uni.getStorageSync('student_points') || 0;
+  userPoints.value = await StorageService.getNumberValue('student_points', studentId, 0);
+  const adventureProgress = await StorageService.getJsonValue<{ completed: string[]; currentIndex: number }>(
+    'adventure_progress',
+    studentId,
+    { completed: [], currentIndex: 0 }
+  );
+  adventureCompletedCount.value = Array.isArray(adventureProgress.completed) ? adventureProgress.completed.length : 0;
+  adventureCurrentIndex.value = Math.max(
+    0,
+    Math.min(adventureTotalLevels - 1, Number(adventureProgress.currentIndex) || 0)
+  );
+  const sentenceProgress = await StorageService.getJsonValue<{ completed: string[]; currentIndex: number }>(
+    'sentence_challenge_progress',
+    studentId,
+    { completed: [], currentIndex: 0 }
+  );
+  sentenceAdventureCompletedCount.value = Array.isArray(sentenceProgress.completed) ? sentenceProgress.completed.length : 0;
+  sentenceAdventureCurrentIndex.value = Math.max(
+    0,
+    Math.min(adventureTotalLevels - 1, Number(sentenceProgress.currentIndex) || 0)
+  );
 
   // 【核心修复】：不再用硬编码数组，真实抽取该学生隔离域里的最近练习汉字进行展示
   try {
@@ -231,6 +297,9 @@ onShow(async () => {
   } catch (e) {
     console.error('Failed to load recent history', e);
   }
+
+  // 后台预热核心字缓存，不影响首页交互
+  ResourceService.prewarmCoreChars(10);
 });
 
 // AI 交互域
@@ -248,10 +317,7 @@ const openTextbook = () => {
 };
 
 const startAdventure = () => {
-  uni.showToast({ title: '正在进入【丝路闯关】模式...', icon: 'loading' });
-  setTimeout(() => {
-    goToDetail('天'); // 默认进入第一关
-  }, 800);
+  uni.navigateTo({ url: '/pages_student/adventure/adventure' });
 };
 
 /**
@@ -261,6 +327,7 @@ const startAdventure = () => {
  */
 let searchTimeout: any = null;
 const pinyinCache = new Map<string, string>(); // 空间换时间：建立单例拼音缓存池
+const maxSearchResults = 200;
 
 const onSearch = () => {
   // 防抖锁：用户连续输入拼音时拦截无效计算，停顿 300ms 后再执行寻址
@@ -274,7 +341,7 @@ const onSearch = () => {
     const isPinyinSearch = /^[a-z]+$/.test(key);
 
     if (isPinyinSearch) {
-      const matched: string[] = [];
+      const matched: Array<{ char: string; score: number; index: number }> = [];
       for (let i = 0; i < allChars.length; i++) {
         const c = allChars[i];
         
@@ -287,15 +354,31 @@ const onSearch = () => {
         }
         
         // 只要该字的任何一个多音字读音以用户的输入开头，即算命中！
-        if (pyStr.split(' ').some((py: string) => py.startsWith(key))) {
-          matched.push(c);
-          if (matched.length >= 10) break; // 熔断保护
+        const pinyins = pyStr
+          .split(' ')
+          .map((py: string) => py.trim())
+          .filter(Boolean);
+
+        let bestScore = Number.POSITIVE_INFINITY;
+        for (const py of pinyins) {
+          if (py === key) {
+            bestScore = Math.min(bestScore, 0);
+          } else if (py.startsWith(key)) {
+            bestScore = Math.min(bestScore, 100 + (py.length - key.length));
+          } else if (py.includes(key)) {
+            bestScore = Math.min(bestScore, 200 + py.indexOf(key));
+          }
+        }
+
+        if (Number.isFinite(bestScore)) {
+          matched.push({ char: c, score: bestScore, index: i });
         }
       }
-      results.value = matched;
+      matched.sort((a, b) => a.score - b.score || a.index - b.index);
+      results.value = matched.slice(0, maxSearchResults).map((item) => item.char);
     } else {
       // 【汉字引擎】：传统的中文直接匹配模式
-      results.value = allChars.filter(c => c.includes(key)).slice(0, 10);
+      results.value = allChars.filter(c => c.includes(key)).slice(0, maxSearchResults);
     }
   }, 300); // 300ms 黄金防抖时间
 };
@@ -320,7 +403,7 @@ const simulateAI = (mode: string) => {
         try {
           const imagePath = res.tempFilePaths[0];
           // 优雅调用底层中台
-          const recognizedText = await AIService.recognizeImage(imagePath);
+          const recognizedText = await AIService.recognizeImage(imagePath, 'general');
           isAiLoading.value = false;
           
           if (recognizedText && recognizedText.trim()) {
@@ -376,7 +459,22 @@ const goToDetail = (char: string) => {
 };
 
 const goToFavorites = () => {
-  uni.showToast({ title: '开发中: 生字本功能', icon: 'none' });
+  StorageService.getJsonValue<string[]>('favorite_chars', studentId, []).then((favs) => {
+    if (!favs.length) {
+      uni.showToast({ title: '生字本还是空的，先去收藏几个字吧', icon: 'none' });
+      return;
+    }
+
+    uni.showActionSheet({
+      itemList: favs.slice(0, 6),
+      success: (res) => {
+        const selectedChar = favs[res.tapIndex];
+        if (selectedChar) {
+          goToDetail(selectedChar);
+        }
+      }
+    });
+  });
 };
 
 const checkAssignment = async () => {
@@ -440,10 +538,19 @@ const goToRecord = () => {
 .adv-info { flex: 1; display: flex; flex-direction: column; gap: 10rpx;}
 .adv-title { font-size: 34rpx; font-weight: bold; color: #333;}
 .adv-desc { font-size: 24rpx; color: #666; margin-bottom: 10rpx;}
-.adv-progress { display: flex; align-items: center; gap: 20rpx;}
+.adv-mode-list { display: flex; flex-direction: column; gap: 18rpx; }
+.adv-mode-item { background: rgba(255,255,255,0.7); border-radius: 20rpx; padding: 18rpx 20rpx; }
+.adv-mode-item.sentence-item { background: rgba(240,247,255,0.9); }
+.adv-mode-header { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.adv-mode-name { font-size: 24rpx; font-weight: bold; color: #8a3d3d; }
+.adv-mode-name.sentence-name { color: #2b6cb0; }
+.adv-mode-text { font-size: 20rpx; color: #888; }
+.adv-progress { display: flex; align-items: center; gap: 20rpx; margin-top: 12rpx; }
 .progress-bar { flex: 1; height: 12rpx; background: #eee; border-radius: 6rpx; overflow: hidden;}
 .progress-bar .fill { height: 100%; background: #c04848; border-radius: 6rpx;}
-.p-text { font-size: 20rpx; color: #999; width: 120rpx; text-align: right;}
+.progress-bar.sentence-bar { background: #d9e6f5; }
+.progress-bar .fill.sentence-fill { background: #2b6cb0; }
+.adv-current { display: block; margin-top: 10rpx; font-size: 20rpx; color: #7a6f69; }
 .adv-icon { font-size: 80rpx; opacity: 0.9; margin-left: 20rpx; filter: drop-shadow(0 4rpx 10rpx rgba(0,0,0,0.1));}
 
 /* 教材同步浮层 */

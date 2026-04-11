@@ -91,5 +91,78 @@ export const StorageService = {
         fail: () => resolve(null)
       });
     });
+  },
+
+  async getAllStudentRecords(): Promise<Array<{ id: string; records: PracticeRecord[] }>> {
+    return new Promise((resolve) => {
+      uni.getStorageInfo({
+        success: async (info) => {
+          const keys = (info.keys || []).filter((key) => key.startsWith('practice_records_'));
+          const records = await Promise.all(
+            keys.map(async (key) => ({
+              id: key.replace('practice_records_', ''),
+              records: await this.getRecords(key.replace('practice_records_', '')),
+            }))
+          );
+          resolve(records);
+        },
+        fail: () => resolve([]),
+      });
+    });
+  },
+
+  getScopedKey(baseKey: string, scopeId: string = 'default') {
+    return `${baseKey}_${scopeId}`;
+  },
+
+  async getJsonValue<T>(baseKey: string, scopeId: string = 'default', fallback: T): Promise<T> {
+    return new Promise((resolve) => {
+      uni.getStorage({
+        key: this.getScopedKey(baseKey, scopeId),
+        success: (res) => {
+          try {
+            resolve(JSON.parse(res.data) as T);
+          } catch {
+            resolve(fallback);
+          }
+        },
+        fail: () => resolve(fallback),
+      });
+    });
+  },
+
+  async setJsonValue<T>(baseKey: string, value: T, scopeId: string = 'default'): Promise<void> {
+    return new Promise((resolve, reject) => {
+      uni.setStorage({
+        key: this.getScopedKey(baseKey, scopeId),
+        data: JSON.stringify(value),
+        success: () => resolve(),
+        fail: (err) => reject(err),
+      });
+    });
+  },
+
+  async getNumberValue(baseKey: string, scopeId: string = 'default', fallback: number = 0): Promise<number> {
+    return new Promise((resolve) => {
+      uni.getStorage({
+        key: this.getScopedKey(baseKey, scopeId),
+        success: (res) => {
+          const value = Number(res.data);
+          resolve(Number.isFinite(value) ? value : fallback);
+        },
+        fail: () => resolve(fallback),
+      });
+    });
+  },
+
+  async setNumberValue(baseKey: string, value: number, scopeId: string = 'default'): Promise<void> {
+    return new Promise((resolve, reject) => {
+      uni.setStorage({
+        key: this.getScopedKey(baseKey, scopeId),
+        data: value,
+        success: () => resolve(),
+        fail: (err) => reject(err),
+      });
+    });
   }
 };

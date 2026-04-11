@@ -90,22 +90,22 @@
 
         <view class="r-stats-grid">
           <view class="r-s-box"><text class="v">{{ todayStats.count }}</text><text class="l">今日练习(字)</text></view>
-          <view class="r-s-box"><text class="v">{{ todayStats.avgScore }}</text><text class="l">平均得分</text></view>
-          <view class="r-s-box"><text class="v">{{ todayStats.progress }}%</text><text class="l">整体进步</text></view>
+          <view class="r-s-box"><text class="v">{{ weeklyReport.avgScore }}</text><text class="l">周平均分</text></view>
+          <view class="r-s-box"><text class="v">{{ weeklyReport.progress }}%</text><text class="l">整体进步</text></view>
         </view>
 
         <view class="r-chart-area">
           <text class="chart-title">得分分布图谱</text>
           <view class="bar-chart">
-            <view class="bar-col"><view class="bar" style="height: 20%; background: #dd524d;"></view><text>不及格</text></view>
-            <view class="bar-col"><view class="bar" style="height: 50%; background: #f0ad4e;"></view><text>及格</text></view>
-            <view class="bar-col"><view class="bar" style="height: 80%; background: #4cd964;"></view><text>优秀</text></view>
+            <view class="bar-col"><view class="bar" :style="{ height: `${Math.max(12, weeklyReport.practiceCount ? Math.round((weeklyReport.distribution.fail / weeklyReport.practiceCount) * 100) : 0)}%`, background: '#dd524d' }"></view><text>不及格</text></view>
+            <view class="bar-col"><view class="bar" :style="{ height: `${Math.max(12, weeklyReport.practiceCount ? Math.round((weeklyReport.distribution.pass / weeklyReport.practiceCount) * 100) : 0)}%`, background: '#f0ad4e' }"></view><text>及格</text></view>
+            <view class="bar-col"><view class="bar" :style="{ height: `${Math.max(12, weeklyReport.practiceCount ? Math.round((weeklyReport.distribution.excellent / weeklyReport.practiceCount) * 100) : 0)}%`, background: '#4cd964' }"></view><text>优秀</text></view>
           </view>
         </view>
 
         <view class="r-advice">
           <text class="adv-title">专家建议 / مۇتەخەسسىسلەر تەكلىپى</text>
-          <text class="adv-p">孩子本周在左右结构的汉字书写上进步显著。下周建议重点复习“全包围结构”的笔顺规律。</text>
+          <text class="adv-p">{{ weeklyReport.advice }}</text>
         </view>
       </view>
     </view>
@@ -127,6 +127,7 @@
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { StorageService } from '@/services/storageService';
+import { buildParentWeeklyReport } from '@/utils/stats';
 
 // --- 运行时数据构建 ---
 const { t, locale } = useI18n();
@@ -135,6 +136,7 @@ const todayStats = ref({ count: 0, avgScore: 0, progress: 0 }); // 宏观摘要�
 const recentRecords = ref<any[]>([]);                           // 最近游标轴
 const latestError = ref<any>(null);                             // 最严重警报块缓存
 const showReport = ref(false);
+const weeklyReport = ref(buildParentWeeklyReport([]));
 
 const generateReport = () => {
   uni.showLoading({ title: 'AI 聚合中...' });
@@ -153,10 +155,15 @@ const loadParentData = async () => {
   
   // 提取最新的 10 条踪迹渲染至下方的滑动带
   recentRecords.value = records.slice(-10).reverse();
+  latestError.value = null;
 
   // 截断判定：将时间戳归置于今天凌晨 00:00:00，用以过滤出当日行为数据
   const today = new Date().setHours(0,0,0,0);
   const todayRecords = records.filter((r: any) => r.time >= today);
+  const weekStart = new Date();
+  weekStart.setDate(weekStart.getDate() - 6);
+  weekStart.setHours(0, 0, 0, 0);
+  weeklyReport.value = buildParentWeeklyReport(records.filter((r: any) => r.time >= weekStart.getTime()));
   
   if (todayRecords.length > 0) {
     // 累加求均分器
@@ -164,7 +171,7 @@ const loadParentData = async () => {
     todayStats.value = {
       count: todayRecords.length,
       avgScore: Math.round(totalScore / todayRecords.length),
-      progress: 15 // TODO: 挂载服务端历史同比算法，此处为本地演示脱水数据
+      progress: weeklyReport.value.progress
     };
 
     // 在今日数据中搜寻具备“结构错误标签 (errors 数组长度 > 0)”的首个案例
@@ -177,6 +184,8 @@ const loadParentData = async () => {
         msgUg: 'قەلەم ئۇچى ئورنىدا ئازراق خاتالىق كۆرۈلدى' 
       };
     }
+  } else {
+    todayStats.value = { count: 0, avgScore: 0, progress: weeklyReport.value.progress };
   }
 };
 

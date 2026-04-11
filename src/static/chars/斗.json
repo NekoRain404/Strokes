@@ -1,1 +1,308 @@
-{"strokes": ["M 368 683 Q 402 659 438 630 Q 453 618 469 620 Q 481 621 485 636 Q 488 652 476 682 Q 463 715 359 732 Q 343 735 336 731 Q 332 727 334 713 Q 338 703 368 683 Z", "M 334 508 Q 365 484 400 456 Q 413 444 430 445 Q 440 446 445 460 Q 449 476 438 505 Q 426 535 326 556 Q 310 557 304 555 Q 300 551 301 538 Q 305 528 334 508 Z", "M 615 353 Q 762 371 917 358 Q 944 355 951 365 Q 958 381 945 393 Q 911 424 862 445 Q 846 452 817 442 Q 742 426 667 413 Q 639 410 615 406 L 555 399 Q 426 389 276 364 Q 203 352 91 349 Q 75 349 74 336 Q 74 323 95 307 Q 114 294 150 280 Q 162 276 182 285 Q 218 300 386 327 Q 465 342 555 347 L 615 353 Z", "M 555 347 Q 555 19 556 5 Q 556 -52 571 -76 Q 587 -92 597 -69 Q 615 -27 615 353 L 615 406 Q 616 623 623 723 Q 624 759 644 789 Q 651 808 629 825 Q 601 847 553 858 Q 531 864 517 848 Q 505 839 520 826 Q 551 799 554 761 Q 555 643 555 399 L 555 347 Z"], "medians": [[[342, 725], [432, 678], [467, 638]], [[309, 549], [396, 501], [426, 464]], [[88, 335], [159, 315], [416, 359], [837, 405], [890, 394], [939, 374]], [[524, 838], [554, 830], [594, 794], [585, 579], [583, -68]]]}
+{
+  "strokes": [
+    "M 368 683 Q 402 659 438 630 Q 453 618 469 620 Q 481 621 485 636 Q 488 652 476 682 Q 463 715 359 732 Q 343 735 336 731 Q 332 727 334 713 Q 338 703 368 683 Z",
+    "M 334 508 Q 365 484 400 456 Q 413 444 430 445 Q 440 446 445 460 Q 449 476 438 505 Q 426 535 326 556 Q 310 557 304 555 Q 300 551 301 538 Q 305 528 334 508 Z",
+    "M 615 353 Q 762 371 917 358 Q 944 355 951 365 Q 958 381 945 393 Q 911 424 862 445 Q 846 452 817 442 Q 742 426 667 413 Q 639 410 615 406 L 555 399 Q 426 389 276 364 Q 203 352 91 349 Q 75 349 74 336 Q 74 323 95 307 Q 114 294 150 280 Q 162 276 182 285 Q 218 300 386 327 Q 465 342 555 347 L 615 353 Z",
+    "M 555 347 Q 555 19 556 5 Q 556 -52 571 -76 Q 587 -92 597 -69 Q 615 -27 615 353 L 615 406 Q 616 623 623 723 Q 624 759 644 789 Q 651 808 629 825 Q 601 847 553 858 Q 531 864 517 848 Q 505 839 520 826 Q 551 799 554 761 Q 555 643 555 399 L 555 347 Z"
+  ],
+  "medians": [
+    [
+      [
+        342,
+        725
+      ],
+      [
+        432,
+        678
+      ],
+      [
+        467,
+        638
+      ]
+    ],
+    [
+      [
+        309,
+        549
+      ],
+      [
+        396,
+        501
+      ],
+      [
+        426,
+        464
+      ]
+    ],
+    [
+      [
+        88,
+        335
+      ],
+      [
+        159,
+        315
+      ],
+      [
+        416,
+        359
+      ],
+      [
+        837,
+        405
+      ],
+      [
+        890,
+        394
+      ],
+      [
+        939,
+        374
+      ]
+    ],
+    [
+      [
+        524,
+        838
+      ],
+      [
+        554,
+        830
+      ],
+      [
+        594,
+        794
+      ],
+      [
+        585,
+        579
+      ],
+      [
+        583,
+        -68
+      ]
+    ]
+  ],
+  "definition": "to struggle, to fight, to contend; measuring cup",
+  "dictionaryPinyin": [
+    "dòu"
+  ],
+  "decomposition": "⿻十？",
+  "radical": "斗",
+  "etymology": {
+    "type": "ideographic",
+    "hint": "A hand holding a measuring dipper"
+  },
+  "words": [
+    "斗六",
+    "斗南",
+    "斗大",
+    "斗室",
+    "斗拱",
+    "斗柄",
+    "斗牛",
+    "斗笠"
+  ],
+  "wordEntries": [
+    {
+      "word": "斗六",
+      "pinyin": "Dou3 liu4",
+      "meanings": [
+        "Douliu or Touliu city in Yunlin county 雲林縣|云林县[Yun2 lin2 xian4], Taiwan"
+      ]
+    },
+    {
+      "word": "斗南",
+      "pinyin": "Dou3 nan2",
+      "meanings": [
+        "Dounan or Tounan town in Yunlin county 雲林縣|云林县[Yun2 lin2 xian4], Taiwan"
+      ]
+    },
+    {
+      "word": "斗大",
+      "pinyin": "dou3 da4",
+      "meanings": [
+        "huge"
+      ]
+    },
+    {
+      "word": "斗室",
+      "pinyin": "dou3 shi4",
+      "meanings": [
+        "very small room; tiny, cramped space"
+      ]
+    },
+    {
+      "word": "斗拱",
+      "pinyin": "dou3 gong3",
+      "meanings": [
+        "dougong – an interlocking wooden bracket system between the top of a column and a crossbeam, used in traditional Chinese architecture to support overhanging roofs, composed of blocks and arms fitted together without nails"
+      ]
+    },
+    {
+      "word": "斗柄",
+      "pinyin": "dou3 bing3",
+      "meanings": [
+        "handle of the Big Dipper"
+      ]
+    },
+    {
+      "word": "斗牛",
+      "pinyin": "Dou3 Niu2",
+      "meanings": [
+        "Big Dipper and Altair (astronomy)"
+      ]
+    },
+    {
+      "word": "斗笠",
+      "pinyin": "dou3 li4",
+      "meanings": [
+        "conical bamboo hat"
+      ]
+    }
+  ],
+  "unihanDefinition": "a dipper; unit of volume (ten 升 or litres); Kangxi radical 68; 8th lunar mansion, determinative star φ Sagittarii",
+  "unihanMandarin": [
+    "dòu",
+    "dǒu"
+  ],
+  "unihanRSUnicode": "68.0",
+  "unihanTotalStrokes": "4",
+  "chineseMeaning": "【dǒu】象形。有柄。说文叙,俗谓人持十为斗。本义:十升。；同本义。；盛酒器。\n【dòu】象形。甲骨文字形,象两人怒发对打形。本义:搏斗。；搏斗;引申为战斗。；又。",
+  "chineseWordEntries": [
+    {
+      "word": "斗斛",
+      "pinyin": "dǒu",
+      "meanings": [
+        "十升为斗,十斗为斛。计容积的量器"
+      ]
+    },
+    {
+      "word": "斗瓶",
+      "pinyin": "dǒu",
+      "meanings": [
+        "酒器"
+      ]
+    },
+    {
+      "word": "斗箕",
+      "pinyin": "dǒu",
+      "meanings": [
+        "斗星和箕星"
+      ]
+    },
+    {
+      "word": "斗君",
+      "pinyin": "dǒu",
+      "meanings": [
+        "道家语。指北斗之神"
+      ]
+    },
+    {
+      "word": "斗斋",
+      "pinyin": "dǒu",
+      "meanings": [
+        "供奉斗星之处;亦指斗星神"
+      ]
+    },
+    {
+      "word": "斗魁",
+      "pinyin": "dǒu",
+      "meanings": [
+        "魁星。北斗七星中形成斗形的四颗星"
+      ]
+    },
+    {
+      "word": "斗杓",
+      "pinyin": "dǒu",
+      "meanings": [
+        "北斗七星形似勺,柄上的三颗星叫杓,斗杓指向东,时令交替。"
+      ]
+    },
+    {
+      "word": "斗健",
+      "pinyin": "dǒu",
+      "meanings": [
+        "峭拔刚健"
+      ]
+    }
+  ],
+  "chineseWords": [
+    "斗斛",
+    "斗瓶",
+    "斗箕",
+    "斗君",
+    "斗斋",
+    "斗魁",
+    "斗杓",
+    "斗健"
+  ],
+  "chineseLexiconWordEntries": [
+    {
+      "word": "斗车",
+      "pinyin": "dǒu chē",
+      "meanings": [
+        "工地、矿区常用的一种运输工具，车身有点像斗，下面有轮，放在轨道上移动。"
+      ]
+    },
+    {
+      "word": "斗锣",
+      "pinyin": "dòu luó",
+      "meanings": [
+        "一种发音强烈的小锣，为戏曲及民间锣鼓乐的常用乐器。流行于广东潮州等地。"
+      ]
+    },
+    {
+      "word": "斗丽",
+      "pinyin": "dòu lì",
+      "meanings": [
+        "亦作\"斗丽\"； 比赛美丽。"
+      ]
+    },
+    {
+      "word": "斗买",
+      "pinyin": "dòu mǎi",
+      "meanings": [
+        "亦作\"斗买\"； 兜售。斗，通\"兜\"。"
+      ]
+    },
+    {
+      "word": "斗乱",
+      "pinyin": "dòu luàn",
+      "meanings": [
+        "亦作\"斗乱\"。亦作\"鬪乱\"； 纷乱。"
+      ]
+    },
+    {
+      "word": "斗争",
+      "pinyin": "dòu zhēng",
+      "meanings": [
+        "指矛盾的双方互相冲突，力求战胜对方阶级斗争； 用说理、揭发、控诉等方式斗争斗争反革命分子； 尽自己的全力而奋斗我们现在需要造就一大批为民族解放而斗争到底的先锋队。"
+      ]
+    },
+    {
+      "word": "斗人",
+      "pinyin": "dòu rén",
+      "meanings": [
+        "亦作\"斗人\"； 犹武夫。"
+      ]
+    },
+    {
+      "word": "斗伙",
+      "pinyin": "dòu huǒ",
+      "meanings": [
+        "合伙。"
+      ]
+    }
+  ],
+  "chineseLexiconWords": [
+    "斗车",
+    "斗锣",
+    "斗丽",
+    "斗买",
+    "斗乱",
+    "斗争",
+    "斗人",
+    "斗伙"
+  ]
+}

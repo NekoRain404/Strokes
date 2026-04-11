@@ -20,7 +20,14 @@
                 "offset" : "none"
             }
         },
-        "modules" : {},
+        "modules" : {
+            "Camera" : {},
+            "Record" : {},
+            "Speech" : {
+                "description" : "语音输入"
+            },
+            "VideoPlayer" : {}
+        },
         "distribute" : {
             "android" : {
                 "autoBack" : true,
@@ -30,12 +37,25 @@
                 "permissions" : [
                     "<uses-permission android:name=\"android.permission.INTERNET\"/>",
                     "<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\"/>",
                     "<uses-permission android:name=\"android.permission.CAMERA\"/>",
-                    "<uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>"
+                    "<uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_PHONE_STATE\"/>"
                 ]
             },
             "ios" : {},
-            "sdkConfigs" : {}
+            "sdkConfigs" : {
+                "speech" : {
+                    "baidu" : {
+                        "appid" : "122831358",
+                        "apikey" : "B4BZ0JQQAfQsn4MLAGN7ktfN",
+                        "secretkey" : "vDLrTMmDoF90IMR2U8hTk6aARG2KBZ4Z"
+                    }
+                }
+            }
         }
     },
     /* 快应用特有相关 */

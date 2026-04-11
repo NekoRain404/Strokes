@@ -37,6 +37,18 @@
       }
     },
     {
+      "path": "pages_student/adventure/adventure",
+      "style": {
+        "navigationBarTitleText": "汉字闯关"
+      }
+    },
+    {
+      "path": "pages_student/sentenceChallenge/sentenceChallenge",
+      "style": {
+        "navigationBarTitleText": "语音造句闯关"
+      }
+    },
+    {
       "path": "pages_student/ocrResult/ocrResult",
       "style": {
         "navigationBarTitleText": "OCR 识别结果"

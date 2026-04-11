@@ -130,18 +130,21 @@ const changeCount = (val: number) => {
   practiceCount.value = Math.max(1, practiceCount.value + val);
 };
 
+import { StorageService } from '@/services/storageService';
+
 /**
  * 发布系统流转指令
- * 封装完整配置包并抛至全局，学生端打开练习页时即会被监听消费
+ * 封装完整配置包并抛至异步全局服务
  */
-const submitAssignment = () => {
+const submitAssignment = async () => {
   const assignment = {
     chars: selectedChars.value,
     count: practiceCount.value,
     deadline: deadline.value,
     time: Date.now()
   };
-  uni.setStorageSync('current_assignment', assignment);
+  
+  await StorageService.publishAssignment(assignment);
   
   uni.showToast({ title: '作业已成功下发', icon: 'success' });
   setTimeout(() => uni.navigateBack(), 1500);

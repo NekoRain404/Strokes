@@ -76,67 +76,73 @@ export class StrokeEngine {
     ctx.save();
 
     // -------------------------------------------------------------
-    // 核心坐标系映射转换
-    // 1. Canvas 原点位于左上角，Y轴向下衍生。
-    // 2. hanzi-writer 坐标系基于数学系，Y轴向上，且整体字形偏向底端。
+    // 【架构重构：纯数学绝对坐标映射】
+    // 抛弃极易引发浏览器 Bug 的 ctx.scale(1, -1) 矩阵翻转
+    // 直接在内存中对所有坐标进行缩放、反转与 124 像素的基线居中补偿
     // -------------------------------------------------------------
-    ctx.translate(0, this.size);          // 将原点移至画布左下角
-    ctx.scale(this.scale, -this.scale);   // 翻转 Y 轴，映射为底端向上的标准系
-    ctx.translate(0, 124);                // 居中补偿：针对字库通病，向上平移 124 基准点
+    const tx = (x: number) => x * this.scale;
+    const ty = (y: number) => this.size - ((y - 124) * this.scale);
 
     // =============================================================
-    // 第一步：构建字形边界，并设置为“剪裁区域” (Clip Mask)
-    // =============================================================
-    ctx.beginPath();
-    commands.forEach((cmdStr) => {
-      const type = cmdStr[0];
-      const args = cmdStr.slice(1).trim().split(/[\s,]+/).map(parseFloat);
-      switch (type) {
-        case 'M': ctx.moveTo(args[0], args[1]); break;
-        case 'L': ctx.lineTo(args[0], args[1]); break;
-        case 'Q': ctx.quadraticCurveTo(args[0], args[1], args[2], args[3]); break;
-        case 'C': ctx.bezierCurveTo(args[0], args[1], args[2], args[3], args[4], args[5]); break;
-        case 'Z': ctx.closePath(); break;
-      }
-    });
-    // 激活剪裁：此后绘制的任何内容，都将被强行限制在该笔画的绝美轮廓内部！
-    ctx.clip();
-
-    // =============================================================
-    // 第二步：在中线上绘制极粗的线条来填充轮廓，实现“生长”视觉
+    // 分支判断：静态全量绘制 vs 动态蒙版剪裁生长
     // =============================================================
     if (!median || progress >= 0.99) {
-      // 静态模式 (或已播放完毕)：直接使用 fill() 一次性填满轮廓，性能最高
+      // 静态模式：直接通过轮廓生成实心形状，无需 clip，性能最佳且最稳健
+      ctx.beginPath();
+      commands.forEach((cmdStr) => {
+        const type = cmdStr[0];
+        const args = cmdStr.slice(1).trim().split(/[\s,]+/).map(parseFloat);
+        switch (type) {
+          case 'M': ctx.moveTo(tx(args[0]), ty(args[1])); break;
+          case 'L': ctx.lineTo(tx(args[0]), ty(args[1])); break;
+          case 'Q': ctx.quadraticCurveTo(tx(args[0]), ty(args[1]), tx(args[2]), ty(args[3])); break;
+          case 'C': ctx.bezierCurveTo(tx(args[0]), ty(args[1]), tx(args[2]), ty(args[3]), tx(args[4]), ty(args[5])); break;
+          case 'Z': ctx.closePath(); break;
+        }
+      });
       ctx.fillStyle = color;
       ctx.fill();
     } else {
-      // 动画模式：沿着中线推进，动态渲染部分骨架
+      // 动画模式：构建字形边界，并设置为“剪裁区域” (Clip Mask)
+      ctx.beginPath();
+      commands.forEach((cmdStr) => {
+        const type = cmdStr[0];
+        const args = cmdStr.slice(1).trim().split(/[\s,]+/).map(parseFloat);
+        switch (type) {
+          case 'M': ctx.moveTo(tx(args[0]), ty(args[1])); break;
+          case 'L': ctx.lineTo(tx(args[0]), ty(args[1])); break;
+          case 'Q': ctx.quadraticCurveTo(tx(args[0]), ty(args[1]), tx(args[2]), ty(args[3])); break;
+          case 'C': ctx.bezierCurveTo(tx(args[0]), ty(args[1]), tx(args[2]), ty(args[3]), tx(args[4]), ty(args[5])); break;
+          case 'Z': ctx.closePath(); break;
+        }
+      });
+      // 激活剪裁：此后绘制的粗线将被限制在该笔画的轮廓内部
+      ctx.clip();
+
+      // 沿着中线推进，动态渲染部分骨架
       ctx.strokeStyle = color;
-      ctx.lineWidth = 250;     // 足够巨大的画笔，确保能撑满外侧的 clip 轮廓
-      ctx.lineCap = 'round';   // 柔和的圆形笔触端点
+      ctx.lineWidth = 180 * this.scale; // 动态计算笔触物理宽度，确保能撑满轮廓
+      ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
       ctx.beginPath();
-      ctx.moveTo(median[0][0], median[0][1]);
+      ctx.moveTo(tx(median[0][0]), ty(median[0][1]));
 
-      // 计算当前进度映射到中线数组上的“虚拟索引” (带小数的精确坐标)
       const targetIndex = (median.length - 1) * progress;
       const lastFullIndex = Math.floor(targetIndex);
 
-      // 先用直线连结所有已经完全走过的骨架关键点
       for (let i = 1; i <= lastFullIndex; i++) {
-        ctx.lineTo(median[i][0], median[i][1]);
+        ctx.lineTo(tx(median[i][0]), ty(median[i][1]));
       }
 
-      // 【核心修复】：对于最后一段未走完的残缺线段，执行高精度的“线性插值”。
-      // 这彻底解决了进度缓慢时因坐标不更新而导致的“画面断层”及“文字不显示”问题！
+      // 高精度线性插值
       const remainder = targetIndex - lastFullIndex;
       if (lastFullIndex < median.length - 1 && remainder > 0) {
         const p1 = median[lastFullIndex];
         const p2 = median[lastFullIndex + 1];
         const currentX = p1[0] + (p2[0] - p1[0]) * remainder;
         const currentY = p1[1] + (p2[1] - p1[1]) * remainder;
-        ctx.lineTo(currentX, currentY);
+        ctx.lineTo(tx(currentX), ty(currentY));
       }
       
       ctx.stroke(); // 将粗线绘制在剪裁蒙版下

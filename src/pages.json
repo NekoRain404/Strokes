@@ -37,9 +37,27 @@
       }
     },
     {
+      "path": "pages_student/ocrResult/ocrResult",
+      "style": {
+        "navigationBarTitleText": "OCR 识别结果"
+      }
+    },
+    {
+      "path": "pages_student/record/record",
+      "style": {
+        "navigationBarTitleText": "我的练字档案"
+      }
+    },
+    {
       "path": "pages_teacher/assignment/assignment",
       "style": {
         "navigationBarTitleText": "布置作业"
+      }
+    },
+    {
+      "path": "pages_teacher/classList/classList",
+      "style": {
+        "navigationBarTitleText": "班级名单"
       }
     },
     {

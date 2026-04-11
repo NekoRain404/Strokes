@@ -1,9 +1,14 @@
 <template>
   <view class="container">
+    <!-- ========================================== -->
+    <!-- 装饰层：氛围感弥散光晕背景 -->
+    <!-- ========================================== -->
     <view class="decor-blob-1"></view>
     <view class="decor-blob-2"></view>
 
-    <!-- 语言切换 (右上角) -->
+    <!-- ========================================== -->
+    <!-- 头部配置：全局多语言无缝切换面板 -->
+    <!-- ========================================== -->
     <view class="lang-selector fade-in-up">
       <view 
         class="lang-chip" 
@@ -22,7 +27,9 @@
       >Қа</view>
     </view>
 
-    <!-- 品牌 Logo 区 -->
+    <!-- ========================================== -->
+    <!-- 核心展示：品牌标识与多语言标语 -->
+    <!-- ========================================== -->
     <view class="brand-section fade-in-up" style="animation-delay: 0.1s;">
       <text class="title">丝路书韵</text>
       <view class="subtitle-wrap">
@@ -31,8 +38,11 @@
       </view>
     </view>
 
-    <!-- 角色选择卡片 -->
+    <!-- ========================================== -->
+    <!-- 路由分发区：身份角色入口选择矩阵 -->
+    <!-- ========================================== -->
     <view class="role-grid">
+      <!-- 学生端入口 -->
       <view 
         class="role-card student fade-in-up" 
         style="animation-delay: 0.3s;"
@@ -45,6 +55,7 @@
         </view>
       </view>
 
+      <!-- 教师端入口 -->
       <view 
         class="role-card teacher fade-in-up" 
         style="animation-delay: 0.4s;"
@@ -57,6 +68,7 @@
         </view>
       </view>
 
+      <!-- 家长端入口 -->
       <view 
         class="role-card parent fade-in-up" 
         style="animation-delay: 0.5s;"
@@ -73,21 +85,42 @@
 </template>
 
 <script setup lang="ts">
+/**
+ * =========================================================================
+ * 【丝路书韵】顶级入口页 - 身份选择网关 (Role Gateway Index)
+ * =========================================================================
+ * 视图架构：
+ * 1. 作为应用首次启动的欢迎界面，建立宏大、温馨的文化品牌基调。
+ * 2. 承担“多路解耦分发器”功能，将学生、教师、家长三种完全不同的用户
+ *    路由至其对应的功能子系统中 (Multi-Role Routing)。
+ * 3. 顶层暴露语言切换控制 (i18n Context Switching)，让操作最前置化。
+ * =========================================================================
+ */
 import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/store/app';
 import { computed } from 'vue';
 
+// 注入 i18n 国际化实例与 Pinia 状态树
 const { t, locale } = useI18n();
 const appStore = useAppStore();
 const currentLocale = computed(() => locale.value);
 
+/**
+ * 语言动态热切换函数
+ * 触发响应式 UI 刷新，并同步到底层 Storage 以作持久化备忘
+ */
 const changeLocale = (lang: string) => {
   locale.value = lang;
   appStore.setLocale(lang);
 };
 
+/**
+ * 身份路由拦截与鉴权派发
+ * 记录用户选择，并采用 reLaunch 清空栈历史，防止物理返回键退回本页
+ */
 const selectRole = (role: 'student' | 'teacher' | 'parent') => {
   appStore.setRole(role);
+  // 基于字典映射目标子系统的入口页面
   const urlMap = {
     student: '/pages_student/index/index',
     teacher: '/pages_teacher/index/index',
@@ -98,6 +131,7 @@ const selectRole = (role: 'student' | 'teacher' | 'parent') => {
 </script>
 
 <style scoped>
+/* 容器：锁定最小高度，溢出隐藏防止背景装饰层引发滚动条 */
 .container {
   min-height: 100vh;
   background-color: #fcf8f2;
@@ -106,7 +140,10 @@ const selectRole = (role: 'student' | 'teacher' | 'parent') => {
   overflow: hidden;
 }
 
-/* 装饰背景背景图 */
+/* ========================================================= */
+/* CSS 弥散阴影艺术效果 (Blob Gradients) 
+ * 用以替代繁重的图片，实现高级 UI 质感
+ * ========================================================= */
 .decor-blob-1 {
   position: absolute; top: -100rpx; right: -100rpx;
   width: 400rpx; height: 400rpx;
@@ -118,6 +155,7 @@ const selectRole = (role: 'student' | 'teacher' | 'parent') => {
   background: radial-gradient(circle, rgba(212, 163, 115, 0.08) 0%, transparent 70%);
 }
 
+/* 多语言浮动控件组 */
 .lang-selector {
   display: flex; gap: 15rpx; justify-content: flex-end;
   margin-bottom: 60rpx;
@@ -131,6 +169,7 @@ const selectRole = (role: 'student' | 'teacher' | 'parent') => {
   background: #c04848; color: #fff;
 }
 
+/* 品牌文字排版 */
 .brand-section {
   text-align: center; margin-bottom: 80rpx;
 }
@@ -141,13 +180,10 @@ const selectRole = (role: 'student' | 'teacher' | 'parent') => {
 .subtitle-wrap {
   display: flex; flex-direction: column; gap: 10rpx;
 }
-.subtitle-zh {
-  font-size: 28rpx; color: #666; letter-spacing: 2rpx;
-}
-.subtitle-ug {
-  font-size: 24rpx; color: #999;
-}
+.subtitle-zh { font-size: 28rpx; color: #666; letter-spacing: 2rpx; }
+.subtitle-ug { font-size: 24rpx; color: #999; }
 
+/* 角色选项卡瀑布流 */
 .role-grid {
   display: flex; flex-direction: column; gap: 30rpx;
 }
@@ -158,22 +194,18 @@ const selectRole = (role: 'student' | 'teacher' | 'parent') => {
   box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.04);
   transition: all 0.2s;
 }
+/* 交互按压微距反馈 */
 .role-card:active { transform: scale(0.98); }
 
+/* 利用左侧粗边框作色彩锚点区分身份 */
 .student { border-left: 15rpx solid #c04848; }
 .teacher { border-left: 15rpx solid #3498db; }
 .parent { border-left: 15rpx solid #a777e3; }
 
-.icon-wrap {
-  font-size: 64rpx; margin-right: 40rpx;
-}
-.text-wrap {
-  display: flex; flex-direction: column;
-}
+.icon-wrap { font-size: 64rpx; margin-right: 40rpx; }
+.text-wrap { display: flex; flex-direction: column; }
 .role-name-zh {
   font-size: 38rpx; font-weight: bold; color: #333; margin-bottom: 8rpx;
 }
-.role-desc {
-  font-size: 24rpx; color: #999;
-}
+.role-desc { font-size: 24rpx; color: #999; }
 </style>

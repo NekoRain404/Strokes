@@ -19,12 +19,22 @@
 
     <!-- 核心区域：主展示卡片 -->
     <view class="main-card">
+      <view class="card-top-actions">
+        <view class="favorite-btn" :class="{ 'is-fav': isFavorite }" @click="toggleFavorite">
+          <text class="fav-icon">{{ isFavorite ? '★' : '☆' }}</text>
+          <text class="fav-text">{{ isFavorite ? '已收藏' : '加入生字本' }}</text>
+        </view>
+      </view>
+
       <!-- 信息头部：拼音注音与汉字主体 -->
       <view class="char-header" v-if="viewMode === 'stroke'">
         <!-- 点击拼音徽章，触发系统级 TTS 发音播报 -->
         <view class="pinyin-badge" @click="playTTS">
-          <text class="pinyin-text">{{ charData?.pinyin || '...' }}</text>
-          <text class="sound-icon">🔊</text>
+          <text class="pinyin-text">{{ displayPinyin }}</text>
+          <view class="sound-tips">
+            <text class="sound-label">拼音跟读</text>
+            <text class="sound-icon">🔊</text>
+          </view>
         </view>
         <text class="char-title">{{ currentChar }}</text>
       </view>
@@ -35,10 +45,11 @@
           <StrokePlayer :char="currentChar" :size="260" />
         </block>
         <block v-else>
+          <!-- 演示占位：未来接入阿里云 VOD 或实际名师视频源 -->
           <video 
             class="teaching-video"
             src="https://qiniu-web-assets.dcloud.net.cn/unidoc/zh/2min-demo.mp4"
-            poster="https://img.yzcdn.cn/vant/cat.jpeg"
+            poster="https://bpic.588ku.com/element_pic/20/07/01/f9e0eb9612c6a084ef7cd7a31b46320a.jpg"
             controls
           ></video>
         </block>
@@ -51,7 +62,7 @@
       <view class="info-section">
         <view class="section-tag">【 字义解析 】</view>
         <view class="meaning-box">
-          <text class="meaning-text">“{{ currentChar }}”字在《说文解字》中有详细记载。在书法练习中，要注意其{{ charData?.strokes?.length || 0 }}画的承接关系与整体重心的平稳。</text>
+          <text class="meaning-text">{{ displayMeaning }}</text>
         </view>
       </view>
 
@@ -61,11 +72,46 @@
         <view class="words-grid">
           <view 
             class="word-card" 
-            v-for="word in (charData?.words || ['基础', '练习', '进步'])" 
+            v-for="word in displayWords" 
             :key="word"
             @click="onWordClick(word)"
           >
             {{ word }}
+          </view>
+        </view>
+      </view>
+
+      <!-- 模块 3：AI 智能语音造句 (新增功能) -->
+      <view class="info-section">
+        <view class="section-tag">
+          <text>【 AI 语音造句 】</text>
+          <text class="ai-badge">全新能力</text>
+        </view>
+        <view class="ai-sentence-card">
+          <text class="task-tip">请试着用“<text class="highlight">{{ currentChar }}</text>”字说一句话吧！</text>
+          
+          <view class="mic-area" @click="toggleRecording">
+            <view class="mic-btn" :class="{ 'is-recording': isRecording }">
+              <text class="mic-icon">🎤</text>
+            </view>
+            <text class="mic-hint">{{ isRecording ? '正在倾听中，请说话...' : '点击开始说话' }}</text>
+          </view>
+
+          <!-- 识别结果与 AI 批改面板 -->
+          <view class="ai-result-panel fade-in-up" v-if="sentenceResult">
+            <view class="my-sentence">
+              <text class="avatar">我</text>
+              <view class="bubble">
+                <text v-html="highlightChar(sentenceResult.text)"></text>
+              </view>
+            </view>
+            <view class="ai-feedback">
+              <text class="avatar ai">AI</text>
+              <view class="bubble ai-bubble">
+                <text class="score">{{ sentenceResult.score }}分</text>
+                <text class="comment">{{ sentenceResult.comment }}</text>
+              </view>
+            </view>
           </view>
         </view>
       </view>
@@ -87,94 +133,178 @@
  * =========================================================================
  * 【丝路书韵】学生端 - 学字详情容器 (CharDetail Page)
  * =========================================================================
- * 视图逻辑设计：
- * 1. 承接外部通过 URI Query 参数传入的汉字指令，进行组件化拼装。
- * 2. 集成封装好的 StrokePlayer 组件展示书法艺术美感。
- * 3. 实现交互式词频网络：允许学生点击组词关联跳转，拓展知识广度。
- * =========================================================================
  */
-import { ref } from 'vue';
+import { ref, shallowRef, computed, onUnmounted } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import StrokePlayer from '@/components/StrokePlayer.vue';
+import { pinyin } from 'pinyin-pro';
+import { AIService } from '@/services/aiService';
+import { DictService } from '@/services/dictService';
+import { ResourceService } from '@/services/resourceService';
 
 // --- 状态定义 ---
-const currentChar = ref('');                              // 当前承载的核心汉字
-const charData = ref<any>(null);                          // 汉字完整百科信息
-const viewMode = ref<'stroke' | 'video'>('stroke');       // 主显屏模式控制器
+const currentChar = ref('');
+const charData = shallowRef<any>(null);                          
+const viewMode = ref<'stroke' | 'video'>('stroke');       
+const isFavorite = ref(false);                            
+
+// 检查本地生字本状态
+const checkFavorite = (char: string) => {
+  const favs = uni.getStorageSync('favorite_chars') || [];
+  isFavorite.value = favs.includes(char);
+};
+
+// 切换生字本收藏状态
+const toggleFavorite = () => {
+  const char = currentChar.value;
+  let favs = uni.getStorageSync('favorite_chars') || [];
+  if (isFavorite.value) {
+    favs = favs.filter((c: string) => c !== char);
+    uni.showToast({ title: '已移出生字本', icon: 'none' });
+  } else {
+    favs.unshift(char);
+    uni.showToast({ title: '已加入生字本', icon: 'success' });
+  }
+  uni.setStorageSync('favorite_chars', favs);
+  isFavorite.value = !isFavorite.value;
+};
+
+// --- 派生智能数据 ---
+const displayPinyin = computed(() => {
+  if (!currentChar.value) return '...';
+  return charData.value?.pinyin || pinyin(currentChar.value);
+});
+
+const displayWords = computed(() => {
+  if (charData.value?.words?.length) {
+    return charData.value.words;
+  }
+  return DictService.generateWords(currentChar.value);
+});
+
+const displayMeaning = ref('正在查阅《新华字典》...');
 
 /**
  * 路由生命周期：拦截启动参数
  */
 onLoad((options) => {
   if (options?.char) {
-    currentChar.value = options.char;
-    loadCharInfo(options.char);
+    currentChar.value = decodeURIComponent(options.char);
+    checkFavorite(currentChar.value);
+    loadCharInfo(currentChar.value);
   }
 });
 
 /**
- * 网络控制器：获取静态 JSON 包信息
+ * 网络控制器：获取端云一体化的字库信息
  */
 const loadCharInfo = async (char: string) => {
   try {
-    const res = await new Promise((resolve, reject) => {
-      uni.request({
-        url: `/static/chars/${char}.json`,
-        success: (res) => resolve(res.data),
-        fail: reject
-      });
-    });
-    charData.value = res;
-    // 页面加载完成后自动播报一次
+    charData.value = await ResourceService.fetchCharData(char);
+
+    const meaning = await DictService.generateMeaning(char);
+    if (!meaning || meaning.length < 5) {
+      displayMeaning.value = `“${char}”字在汉字演变中有独特的结构。在书写时，要注意其笔画的承接关系与整体重心的平稳，起笔需藏锋，收笔要回锋。`;
+    } else {
+      displayMeaning.value = meaning;
+    }
+    
     setTimeout(() => playTTS(), 500);
   } catch (e) {
     console.error('[CharDetail] 字库信息提取阻断:', e);
+    charData.value = null;
+    displayMeaning.value = `该字书写时请注意笔画之间的承接关系与整体重心的平稳。`;
   }
 };
 
 /**
  * 原生 TTS 文字转语音播报
- * 基于 Web Speech API，实现无依赖零配置的汉语合成发音
  */
 const playTTS = () => {
-  if ('speechSynthesis' in window) {
-    // 遇到播放请求时先清除可能存在的队列，确保即时响应
-    window.speechSynthesis.cancel();
-    
-    const utterance = new SpeechSynthesisUtterance(currentChar.value);
-    utterance.lang = 'zh-CN'; // 强制指定中文普通话发音
-    utterance.rate = 0.85;    // 稍微调慢语速，适合教学跟读
-    utterance.pitch = 1.0;    // 正常音高
-    
-    window.speechSynthesis.speak(utterance);
-    
-    // UI 反馈
-    uni.showToast({ title: '正在播报...', icon: 'none', duration: 1000 });
+  AIService.playTTS(currentChar.value);
+};
+
+const goBack = () => uni.navigateBack();
+
+const goToWrite = () => {
+  uni.navigateTo({ url: `/pages_student/writePractice/writePractice?char=${currentChar.value}` });
+};
+
+const onWordClick = (word: string) => {
+  const firstChar = word[0];
+  uni.navigateTo({ url: `/pages_student/charDetail/charDetail?char=${firstChar}` });
+};
+
+// --- AI 语音造句互动逻辑 ---
+const isRecording = ref(false);
+const sentenceResult = ref<{ text: string, score: number, comment: string } | null>(null);
+let recognitionInstance: any = null;
+
+const toggleRecording = () => {
+  if (isRecording.value) {
+    recognitionInstance?.stop();
+    isRecording.value = false;
+    return;
+  }
+
+  isRecording.value = true;
+  recognitionInstance = AIService.startVoiceRecognition(
+    (text) => {
+      isRecording.value = false;
+      evaluateSentence(text);
+    },
+    (err) => {
+      isRecording.value = false;
+      uni.showToast({ title: err.message || '语音识别失败', icon: 'none' });
+    },
+    () => {
+      isRecording.value = false;
+    }
+  );
+};
+
+const evaluateSentence = (text: string) => {
+  const char = currentChar.value;
+  if (!text.includes(char)) {
+    sentenceResult.value = {
+      text, score: 40,
+      comment: `句子很棒，但是忘了用上“${char}”字哦！再挑战一次吧！`
+    };
+  } else if (text.length < 4) {
+    sentenceResult.value = {
+      text, score: 75,
+      comment: '发音很准确！如果能把句子说得长一点就更完美啦。'
+    };
   } else {
-    uni.showToast({ title: '当前设备不支持语音播报', icon: 'none' });
+    sentenceResult.value = {
+      text, score: 100,
+      comment: '太棒了！不仅发音标准，而且造的句子非常有想象力！🌟'
+    };
+    // 真闭环：落地积分激励，计入学生账户持久化存储
+    const currentPoints = uni.getStorageSync('student_points') || 0;
+    uni.setStorageSync('student_points', currentPoints + 100);
+    setTimeout(() => uni.showToast({ title: '已入账 +100 积分！', icon: 'success' }), 500);
   }
 };
 
-/**
- * 界面导航系列函数
- */
-const goBack = () => uni.navigateBack();
-
-// 跳转进入核心写字引擎
-const goToWrite = () => {
-  uni.navigateTo({
-    url: `/pages_student/writePractice/writePractice?char=${currentChar.value}`
-  });
+const highlightChar = (text: string) => {
+  // 终极安全防线：防 XSS 注入攻击
+  // 任何外部输入（语音、OCR识别的不可靠文本）在丢入 v-html 之前，必须强制转义所有的 HTML 标签！
+  const sanitizedText = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+    
+  // 安全的高亮替换当前学习的字
+  return sanitizedText.replace(new RegExp(currentChar.value, 'g'), `<span style="color: #c04848; font-weight: bold; font-size: 34rpx;">${currentChar.value}</span>`);
 };
 
-// 处理关联扩展词汇的点击事件，形成无限网状学习
-const onWordClick = (word: string) => {
-  const firstChar = word[0]; // 提取目标词首字
-  // 压入路由栈，保留浏览器历史感
-  uni.navigateTo({
-    url: `/pages_student/charDetail/charDetail?char=${firstChar}`
-  });
-};
+onUnmounted(() => {
+  AIService.stopTTS();
+  if (recognitionInstance && isRecording.value) {
+    recognitionInstance.stop();
+  }
+});
 </script>
 
 <style scoped>
@@ -195,7 +325,6 @@ const onWordClick = (word: string) => {
   box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.08); 
 }
 
-/* 极致美感设计的汉字水印背景 */
 .watermark {
   position: absolute; top: 8%; right: -60rpx; font-size: 420rpx;
   color: rgba(192, 72, 72, 0.04); font-weight: 900; pointer-events: none;
@@ -204,16 +333,34 @@ const onWordClick = (word: string) => {
 /* 主显视窗卡片浮空效果 */
 .main-card {
   background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px);
-  border-radius: 40rpx; padding: 60rpx 40rpx;
-  box-shadow: 0 35rpx 70rpx rgba(0,0,0,0.06); margin-bottom: 50rpx;
+  border-radius: 40rpx; padding: 40rpx 40rpx 60rpx;
+  box-shadow: 0 35rpx 70rpx rgba(0,0,0,0.06); margin-bottom: 50rpx; position: relative;
 }
+
+.card-top-actions {
+  display: flex; justify-content: flex-end; margin-bottom: 20rpx;
+}
+.favorite-btn {
+  display: flex; align-items: center; gap: 8rpx; padding: 10rpx 24rpx;
+  border-radius: 30rpx; background: #f5f5f5; color: #666; font-size: 24rpx;
+  transition: all 0.2s;
+}
+.favorite-btn:active { transform: scale(0.95); }
+.favorite-btn.is-fav { background: rgba(255, 193, 7, 0.15); color: #f39c12; font-weight: bold;}
+.fav-icon { font-size: 30rpx; }
 
 .display-box { width: 100%; display: flex; justify-content: center; min-height: 400rpx; align-items: center; }
 .teaching-video { width: 100%; height: 400rpx; border-radius: 20rpx; box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.1); }
 
 .char-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 40rpx; }
-.pinyin-badge { background: #fdf2f2; padding: 12rpx 35rpx; border-radius: 40rpx; margin-bottom: 25rpx; }
-.pinyin-text { color: #c04848; font-size: 38rpx; font-weight: bold; letter-spacing: 2rpx; }
+.pinyin-badge { background: #fdf2f2; padding: 12rpx 40rpx; border-radius: 50rpx; margin-bottom: 25rpx; display: flex; align-items: center; gap: 20rpx; cursor: pointer; transition: transform 0.2s, background 0.2s;}
+.pinyin-badge:active { transform: scale(0.95); background: #fadede;}
+.pinyin-text { color: #c04848; font-size: 40rpx; font-weight: bold; letter-spacing: 4rpx; }
+
+.sound-tips { display: flex; align-items: center; background: rgba(192, 72, 72, 0.1); padding: 6rpx 16rpx; border-radius: 20rpx; gap: 8rpx; margin-left: 10rpx;}
+.sound-label { font-size: 22rpx; color: #c04848; font-weight: 500; }
+.sound-icon { font-size: 26rpx; color: #c04848; }
+
 .char-title { font-size: 150rpx; color: #333; font-weight: 800; text-shadow: 0 10rpx 20rpx rgba(0,0,0,0.05); }
 
 /* 解析与扩展网格系统 */
@@ -232,13 +379,40 @@ const onWordClick = (word: string) => {
   box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.03);
   transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
-/* 点击波纹按压反馈，强化交互深度 */
 .word-card:active {
   background: #fdf2f2;
   color: #c04848;
   transform: scale(0.92);
   box-shadow: 0 2rpx 5rpx rgba(0,0,0,0.02);
 }
+
+/* AI 语音造句互动区 */
+.ai-badge { background: linear-gradient(135deg, #FF9800, #FF5722); color: #fff; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 20rpx; margin-left: 15rpx;}
+.ai-sentence-card { background: #fff; border-radius: 30rpx; padding: 40rpx; box-shadow: 0 8rpx 20rpx rgba(0,0,0,0.03); display: flex; flex-direction: column; align-items: center; position: relative;}
+.task-tip { font-size: 32rpx; color: #333; margin-bottom: 40rpx; text-align: center; font-weight: 500;}
+.task-tip .highlight { color: #c04848; font-size: 40rpx; font-weight: 900; margin: 0 6rpx;}
+
+.mic-area { display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.2s;}
+.mic-area:active { transform: scale(0.95); }
+.mic-btn { width: 140rpx; height: 140rpx; border-radius: 50%; background: linear-gradient(135deg, #f0f7ff, #cce4ff); border: 4rpx solid #b3d4ff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10rpx 20rpx rgba(52, 152, 219, 0.2); transition: all 0.3s;}
+.mic-icon { font-size: 60rpx; }
+.mic-btn.is-recording { background: linear-gradient(135deg, #fff1f1, #ffdada); border-color: #ffbaba; box-shadow: 0 0 30rpx rgba(192, 72, 72, 0.4); animation: pulse 1.5s infinite;}
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(221, 82, 77, 0.4); }
+  70% { transform: scale(1.05); box-shadow: 0 0 0 30rpx rgba(221, 82, 77, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(221, 82, 77, 0); }
+}
+.mic-hint { font-size: 24rpx; color: #999; margin-top: 20rpx;}
+
+.ai-result-panel { width: 100%; margin-top: 50rpx; padding-top: 30rpx; border-top: 2rpx dashed #eee; display: flex; flex-direction: column; gap: 30rpx;}
+.my-sentence, .ai-feedback { display: flex; align-items: flex-start; gap: 20rpx; width: 100%;}
+.my-sentence { flex-direction: row-reverse;}
+.avatar { width: 60rpx; height: 60rpx; border-radius: 50%; background: #3498db; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24rpx; font-weight: bold; flex-shrink: 0;}
+.avatar.ai { background: #FF9800; }
+.bubble { background: #f0f7ff; padding: 20rpx 30rpx; border-radius: 30rpx 0 30rpx 30rpx; font-size: 30rpx; color: #333; max-width: 80%; line-height: 1.5; text-align: left; }
+.bubble.ai-bubble { background: #fff8e1; border-radius: 0 30rpx 30rpx 30rpx; display: flex; flex-direction: column; gap: 10rpx;}
+.bubble .score { font-size: 40rpx; color: #FF9800; font-weight: 900; font-family: Impact, sans-serif;}
+.bubble .comment { font-size: 26rpx; color: #666; }
 
 /* 吸底防阻挡操控面板 */
 .bottom-bar { 

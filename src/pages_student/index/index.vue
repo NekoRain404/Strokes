@@ -11,7 +11,17 @@
         <text class="greeting">你好，{{ t('role.student') }}！</text>
         <text class="subtitle">琴棋书画，字居其首</text>
       </view>
-      <view class="avatar">笔</view>
+      <view class="header-right">
+        <!-- 真实积分展示墙 -->
+        <view class="points-badge" v-if="userPoints > 0">
+          <text class="p-icon">🌟</text>
+          <text class="p-num">{{ userPoints }}分</text>
+        </view>
+        <view class="lang-toggle" @click="toggleLang">
+          <text class="lang-text">{{ currentLangName }}</text>
+          <text class="lang-icon">🌐</text>
+        </view>
+      </view>
     </view>
 
     <!-- ========================================== -->
@@ -67,10 +77,43 @@
     <!-- 模块 3.2：全局状态 - 默认浏览推荐内容 -->
     <!-- ========================================== -->
     <block v-if="!searchKey">
+      
+      <!-- 教材同步与生字本矩阵 -->
+      <view class="sync-grid">
+        <view class="sync-card primary" @click="goToFavorites">
+          <text class="s-icon">⭐</text>
+          <view class="s-info">
+            <text class="s-title">我的生字本</text>
+            <text class="s-sub">已收藏 {{ favCount }} 个字</text>
+          </view>
+        </view>
+        <view class="sync-card secondary" @click="openTextbook">
+          <text class="s-icon">📚</text>
+          <view class="s-info">
+            <text class="s-title">同步教材</text>
+            <text class="s-sub">人教版 一年级上</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 书写闯关大作 (新增闭环场景) -->
+      <view class="adventure-card card-base" @click="startAdventure">
+        <view class="adv-info">
+          <text class="adv-title">丝路奇遇记：汉字闯关</text>
+          <text class="adv-desc">跟随商队一起游历，闯关解锁新汉字！</text>
+          <view class="adv-progress">
+            <view class="progress-bar"><view class="fill" style="width: 30%"></view></view>
+            <text class="p-text">第3关 / 共50关</text>
+          </view>
+        </view>
+        <view class="adv-icon">🐪</view>
+      </view>
+
       <!-- 历史记忆：横向滚动重温复习 -->
       <view class="section">
         <view class="section-header">
           <text class="section-title">最近练习</text>
+          <text class="view-all" @click="goToRecord">查看全部档案 ›</text>
         </view>
         <scroll-view class="history-scroll" scroll-x>
           <view class="history-card" v-for="char in history" :key="char" @click="goToDetail(char)">
@@ -81,18 +124,35 @@
       </view>
 
       <!-- 核心 CTA 展板：今日推荐攻坚汉字 -->
-      <view class="daily-hero-card" @click="goToDetail('永')">
-        <view class="daily-bg-text">永</view>
+      <view class="daily-hero-card" @click="checkAssignment">
+        <view class="daily-bg-text">业</view>
         <view class="daily-content">
-          <text class="daily-tag">今日推荐</text>
-          <text class="daily-char-title">“永”字练习</text>
-          <text class="daily-desc">永字八法，涵盖汉字基础笔画</text>
+          <text class="daily-tag">今日必做</text>
+          <text class="daily-char-title">{{ hasAssignment ? '班级新任务已送达' : '暂无老师作业' }}</text>
+          <text class="daily-desc">{{ hasAssignment ? '老师刚刚布置了生字练习，快去完成吧！' : '太棒了，今天可以自由复习生字本的内容。' }}</text>
           <view class="daily-footer">
-            <text class="daily-btn">立即挑战</text>
+            <text class="daily-btn">{{ hasAssignment ? '去完成作业' : '逛逛生字本' }}</text>
           </view>
         </view>
       </view>
     </block>
+
+    <!-- ========================================== -->
+    <!-- 教材同步选字浮层 -->
+    <!-- ========================================== -->
+    <view class="textbook-modal" v-if="showTextbook" @click.self="showTextbook = false">
+      <view class="textbook-content fade-in-up">
+        <view class="tb-header">
+          <text class="tb-title">语文 (人教版) 一年级上册</text>
+          <text class="tb-close" @click="showTextbook = false">×</text>
+        </view>
+        <view class="tb-list">
+          <view class="tb-item" v-for="char in textbookChars" :key="char" @click="goToDetail(char)">
+            {{ char }}
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -108,17 +168,70 @@
  * 3. 内容推荐聚合：展示学习轨迹、作业催收和今日智能推字。
  * =========================================================================
  */
-import { ref, onMounted } from 'vue';
+import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Tesseract from 'tesseract.js';
+import { onShow } from '@dcloudio/uni-app';
+import { AIService } from '@/services/aiService';
+import { StorageService } from '@/services/storageService';
+import { pinyin } from 'pinyin-pro';
 // 静态导入离线庞大字库的拼音/字形微缩索引 JSON 
 import charIndexData from '@/data/char_index.json';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+
+// 语言名称映射字典
+const langMap: Record<string, string> = {
+  'zh-Hans': '中文',
+  'ug': 'ئۇيغۇرچە',
+  'kk': 'Қазақша'
+};
+const currentLangName = computed(() => langMap[locale.value] || '中文');
+
+const toggleLang = () => {
+  uni.showActionSheet({
+    itemList: ['简体中文', 'ئۇيغۇرچە (维语)', 'Қазақша (哈语)'],
+    success: (res) => {
+      const locales = ['zh-Hans', 'ug', 'kk'];
+      const selected = locales[res.tapIndex];
+      locale.value = selected;
+      uni.setStorageSync('locale', selected);
+    }
+  });
+};
+
 // UI 驱动状态域
 const searchKey = ref('');
 const results = ref<string[]>([]);
-const history = ref<string[]>(['我', '学', '习', '汉', '字']);
+const history = ref<string[]>(['我', '学', '习', '汉', '字']); // 默认兜底，随后动态覆盖
+const favCount = ref(0);
+const hasAssignment = ref(false);
+
+// 每次回到首页时，更新全局与个人学情变量
+const userPoints = ref(0);
+
+onShow(async () => {
+  const favs = uni.getStorageSync('favorite_chars') || [];
+  favCount.value = favs.length;
+  
+  // 彻底废除同步读取作业
+  const assignment = await StorageService.fetchAssignment();
+  hasAssignment.value = !!(assignment && assignment.chars && assignment.chars.length > 0);
+
+  // 同步加载孩子的真实积分余额 (AI 语音造句等赚取的积分)
+  userPoints.value = uni.getStorageSync('student_points') || 0;
+
+  // 【核心修复】：不再用硬编码数组，真实抽取该学生隔离域里的最近练习汉字进行展示
+  try {
+    const records = await StorageService.getRecords('stu_001');
+    if (records && records.length > 0) {
+      // 提取最新的 5 个不同的字
+      const recentChars = [...new Set(records.map((r: any) => r.char))].reverse().slice(0, 5);
+      history.value = recentChars.length > 0 ? recentChars : ['我', '学', '习', '汉', '字'];
+    }
+  } catch (e) {
+    console.error('Failed to load recent history', e);
+  }
+});
 
 // AI 交互域
 const isAiLoading = ref(false);
@@ -126,23 +239,76 @@ const aiMode = ref('');
 // 高速字典游标引用
 const allChars: string[] = charIndexData;
 
-/**
- * 实时过滤搜索引擎：
- * 利用 Array.prototype.filter 实现纯客户端的无网毫秒级模糊查询
- * 截断为 top 10 以保证列表渲染极低内存消耗
- */
-const onSearch = () => {
-  const key = searchKey.value.trim();
-  if (!key) { results.value = []; return; }
-  results.value = allChars.filter(c => c.includes(key)).slice(0, 10);
+// --- 扩展模块状态 ---
+const showTextbook = ref(false);
+const textbookChars = ['天', '地', '人', '你', '我', '他', '一', '二', '三', '金', '木', '水', '火', '土'];
+
+const openTextbook = () => {
+  showTextbook.value = true;
+};
+
+const startAdventure = () => {
+  uni.showToast({ title: '正在进入【丝路闯关】模式...', icon: 'loading' });
+  setTimeout(() => {
+    goToDetail('天'); // 默认进入第一关
+  }, 800);
 };
 
 /**
- * AI 拓展中心：集成 OCR (图像识别) 与 STT (语音听写)
+ * 实时多维过滤搜索引擎：
+ * 终极性能优化：引入防抖 (Debounce) 与 内存级拼音缓存 (Memoization Cache)
+ * 解决输入时 O(N) 级别字典遍历导致低端安卓机主线程卡死、键盘掉帧的致命性能问题。
  */
+let searchTimeout: any = null;
+const pinyinCache = new Map<string, string>(); // 空间换时间：建立单例拼音缓存池
+
+const onSearch = () => {
+  // 防抖锁：用户连续输入拼音时拦截无效计算，停顿 300ms 后再执行寻址
+  if (searchTimeout) clearTimeout(searchTimeout);
+  
+  searchTimeout = setTimeout(() => {
+    const key = searchKey.value.trim().toLowerCase();
+    if (!key) { results.value = []; return; }
+    
+    // 1. 判断用户输入的是不是纯英文字母 (即：拼音搜索模式)
+    const isPinyinSearch = /^[a-z]+$/.test(key);
+
+    if (isPinyinSearch) {
+      const matched: string[] = [];
+      for (let i = 0; i < allChars.length; i++) {
+        const c = allChars[i];
+        
+        // O(1) 缓存读取，避免对 9500 个汉字反复调用极其耗时的底层 pinyin() 解析库
+        let pyStr = pinyinCache.get(c);
+        if (!pyStr) {
+          // 若未缓存，则进行降维解析并写入缓存库
+          pyStr = pinyin(c, { toneType: 'none', multiple: true });
+          pinyinCache.set(c, pyStr);
+        }
+        
+        // 只要该字的任何一个多音字读音以用户的输入开头，即算命中！
+        if (pyStr.split(' ').some((py: string) => py.startsWith(key))) {
+          matched.push(c);
+          if (matched.length >= 10) break; // 熔断保护
+        }
+      }
+      results.value = matched;
+    } else {
+      // 【汉字引擎】：传统的中文直接匹配模式
+      results.value = allChars.filter(c => c.includes(key)).slice(0, 10);
+    }
+  }, 300); // 300ms 黄金防抖时间
+};
+
+/**
+ * AI OCR 识别模块 (集成原生相册/相机)
+ * 【核心重构】：利用 AIService 中台接管复杂调度，屏蔽底层实现细节
+ */
+let recognitionInstance: any = null;
+
 const simulateAI = (mode: string) => {
   if (mode === 'OCR') {
-    // 【OCR 流程】: 调起相机/相册 -> 提取图片路径 -> 交给 Tesseract 分析
+    // 【OCR 流程】: 调起相机/相册 -> 交给 AI 服务提炼
     uni.chooseImage({
       count: 1, 
       sizeType: ['compressed'],
@@ -153,14 +319,11 @@ const simulateAI = (mode: string) => {
         
         try {
           const imagePath = res.tempFilePaths[0];
-          const worker = await Tesseract.createWorker('chi_sim');
-          const { data: { text } } = await worker.recognize(imagePath);
-          await worker.terminate();
-
+          // 优雅调用底层中台
+          const recognizedText = await AIService.recognizeImage(imagePath);
           isAiLoading.value = false;
-          const recognizedText = text.trim();
           
-          if (recognizedText) {
+          if (recognizedText && recognizedText.trim()) {
             uni.showToast({ title: '图像解析完成', icon: 'success' });
             setTimeout(() => {
               uni.navigateTo({ url: `/pages_student/ocrResult/ocrResult?text=${encodeURIComponent(recognizedText)}` });
@@ -168,66 +331,39 @@ const simulateAI = (mode: string) => {
           } else {
             uni.showToast({ title: '未能在图片中提取到任何文本', icon: 'none' });
           }
-        } catch (err) {
+        } catch (err: any) {
           isAiLoading.value = false;
-          uni.showToast({ title: 'OCR 识别失败', icon: 'error' });
-          console.error('[OCR Error]', err);
+          uni.showToast({ title: err.message || '识别遇到故障，请重试', icon: 'none' });
         }
       },
       fail: (err) => console.log('[OCR] User cancelled:', err)
     });
 
   } else if (mode === 'Voice') {
-    // 【STT 流程】: 调用浏览器原生 SpeechRecognition API 进行实时语音听写
-    // 兼容 Chrome / Edge 等现代浏览器
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'zh-CN'; // 设置识别语言为中文
-      recognition.interimResults = false; // 关闭过程返回，仅要最终结果
-      recognition.maxAlternatives = 1;    // 只要置信度最高的一个结果
+    // 【STT 流程】: 调用底层语音服务听写
+    aiMode.value = 'Voice';
+    isAiLoading.value = true;
 
-      // 生命周期：麦克风激活开始录音
-      recognition.onstart = () => {
-        aiMode.value = 'Voice';
-        isAiLoading.value = true;
-      };
-
-      // 生命周期：识别成功返回文本流
-      recognition.onresult = (event: any) => {
+    recognitionInstance = AIService.startVoiceRecognition(
+      (transcript) => {
         isAiLoading.value = false;
-        const transcript = event.results[0][0].transcript;
         if (transcript) {
           uni.showToast({ title: '听写成功！', icon: 'success' });
           setTimeout(() => {
-            // 复用 OCR 的结果分发页面，展示听写出的文本并提炼生字
             uni.navigateTo({ url: `/pages_student/ocrResult/ocrResult?text=${encodeURIComponent(transcript)}` });
           }, 500);
         } else {
           uni.showToast({ title: '未听清内容', icon: 'none' });
         }
-      };
-
-      // 生命周期：发生错误或超时
-      recognition.onerror = (event: any) => {
+      },
+      (err) => {
         isAiLoading.value = false;
-        uni.showToast({ title: '语音识别出错或未授权', icon: 'none' });
-        console.error('[STT Error]', event.error);
-      };
-
-      // 生命周期：麦克风安全关闭
-      recognition.onend = () => {
+        uni.showToast({ title: err.message || '语音识别出错', icon: 'none' });
+      },
+      () => {
         isAiLoading.value = false;
-      };
-
-      // 启动引擎，开始收音
-      recognition.start();
-
-    } else {
-      // 优雅降级：不支持的浏览器环境
-      uni.showToast({ title: '当前浏览器环境不支持语音识别', icon: 'none' });
-    }
+      }
+    );
   }
 };
 
@@ -238,20 +374,87 @@ const simulateAI = (mode: string) => {
 const goToDetail = (char: string) => {
   uni.navigateTo({ url: `/pages_student/charDetail/charDetail?char=${char}` });
 };
+
+const goToFavorites = () => {
+  uni.showToast({ title: '开发中: 生字本功能', icon: 'none' });
+};
+
+const checkAssignment = async () => {
+  const assignment = await StorageService.fetchAssignment();
+  if (assignment && assignment.chars && assignment.chars.length > 0) {
+    const nextChar = assignment.chars[0]; // 自动跳转到作业列表的第一个字
+    uni.showToast({ title: `开始今日作业：${nextChar}`, icon: 'none' });
+    setTimeout(() => {
+      goToDetail(nextChar);
+    }, 1000);
+  } else {
+    uni.showToast({ title: '暂无待办作业，太棒啦！', icon: 'none' });
+  }
+};
+
+/**
+ * 访问个人学情档案页
+ */
+const goToRecord = () => {
+  uni.navigateTo({ url: '/pages_student/record/record' });
+};
 </script>
 
 <style scoped>
 /* 继承全局体系并增加局部组件精调 */
 .student-home { padding: 60rpx 40rpx; background-color: #fcf8f2; min-height: 100vh; position: relative; }
-.header { display: flex; justify-content: space-between; margin-bottom: 60rpx; }
-.greeting { font-size: 52rpx; font-weight: 800; }
-.avatar { width: 90rpx; height: 90rpx; border-radius: 50%; background: #c04848; color: #fff; display: flex; align-items: center; justify-content: center; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 60rpx; }
+.greeting { font-size: 52rpx; font-weight: 800; display: block; margin-bottom: 5rpx;}
+.subtitle { font-size: 24rpx; color: #999; }
+.header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 15rpx;}
+
+.points-badge { display: flex; align-items: center; background: linear-gradient(135deg, #fff7eb, #ffe0b2); padding: 8rpx 20rpx; border-radius: 30rpx; box-shadow: 0 4rpx 10rpx rgba(240, 173, 78, 0.2); }
+.p-icon { font-size: 24rpx; margin-right: 6rpx;}
+.p-num { font-size: 24rpx; font-weight: bold; color: #c8811a;}
+
+.lang-toggle { display: flex; align-items: center; gap: 10rpx; background: #fff; padding: 12rpx 24rpx; border-radius: 40rpx; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.03); transition: transform 0.2s; cursor: pointer;}
+.lang-toggle:active { transform: scale(0.95); }
+.lang-text { font-size: 24rpx; color: #666; font-weight: bold;}
+.lang-icon { font-size: 28rpx; color: #c04848; }
 
 /* 宽屏圆角搜索浮板 */
-.search-box { background: #fff; border-radius: 30rpx; padding: 25rpx 40rpx; display: flex; align-items: center; box-shadow: 0 10rpx 40rpx rgba(0,0,0,0.04); margin-bottom: 60rpx; }
+.search-box { background: #fff; border-radius: 30rpx; padding: 25rpx 40rpx; display: flex; align-items: center; box-shadow: 0 10rpx 40rpx rgba(0,0,0,0.04); margin-bottom: 50rpx; }
 .search-input { flex: 1; font-size: 30rpx; }
 .ai-icons { display: flex; gap: 30rpx; }
 .ai-btn { font-size: 40rpx; }
+
+/* 双核入口：教材同步与生字本 */
+.sync-grid { display: flex; gap: 30rpx; margin-bottom: 50rpx;}
+.sync-card { flex: 1; padding: 30rpx; border-radius: 30rpx; display: flex; align-items: center; gap: 20rpx; box-shadow: 0 10rpx 20rpx rgba(0,0,0,0.04); transition: transform 0.2s;}
+.sync-card:active { transform: scale(0.96); }
+.sync-card.primary { background: linear-gradient(135deg, #fff7eb, #ffe0b2); border: 2rpx solid #fbe9cf;}
+.sync-card.secondary { background: linear-gradient(135deg, #f0f7ff, #cce4ff); border: 2rpx solid #e1f0ff;}
+.s-icon { font-size: 50rpx; }
+.s-info { display: flex; flex-direction: column; }
+.s-title { font-size: 28rpx; font-weight: bold; color: #333; margin-bottom: 6rpx;}
+.s-sub { font-size: 20rpx; color: #888; }
+
+/* 书写闯关卡片 */
+.adventure-card { display: flex; align-items: center; justify-content: space-between; padding: 40rpx; margin-bottom: 50rpx; background: linear-gradient(135deg, #fff, #f9f0f0); transition: transform 0.2s; border-left: 10rpx solid #c04848;}
+.adventure-card:active { transform: scale(0.98); }
+.adv-info { flex: 1; display: flex; flex-direction: column; gap: 10rpx;}
+.adv-title { font-size: 34rpx; font-weight: bold; color: #333;}
+.adv-desc { font-size: 24rpx; color: #666; margin-bottom: 10rpx;}
+.adv-progress { display: flex; align-items: center; gap: 20rpx;}
+.progress-bar { flex: 1; height: 12rpx; background: #eee; border-radius: 6rpx; overflow: hidden;}
+.progress-bar .fill { height: 100%; background: #c04848; border-radius: 6rpx;}
+.p-text { font-size: 20rpx; color: #999; width: 120rpx; text-align: right;}
+.adv-icon { font-size: 80rpx; opacity: 0.9; margin-left: 20rpx; filter: drop-shadow(0 4rpx 10rpx rgba(0,0,0,0.1));}
+
+/* 教材同步浮层 */
+.textbook-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; flex-direction: column; justify-content: flex-end; backdrop-filter: blur(5px);}
+.textbook-content { background: #fff; height: 70vh; border-radius: 40rpx 40rpx 0 0; padding: 40rpx;}
+.tb-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2rpx solid #eee; padding-bottom: 30rpx; margin-bottom: 30rpx;}
+.tb-title { font-size: 34rpx; font-weight: bold; color: #333;}
+.tb-close { font-size: 50rpx; color: #999; padding: 0 20rpx;}
+.tb-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20rpx; overflow-y: auto; max-height: calc(100% - 100rpx);}
+.tb-item { background: #f9f9f9; height: 100rpx; display: flex; align-items: center; justify-content: center; font-size: 40rpx; font-weight: bold; color: #333; border-radius: 20rpx; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.02); transition: all 0.2s;}
+.tb-item:active { background: #c04848; color: #fff; transform: scale(0.95);}
 
 /* AI 处理中的科幻风黑色遮罩层 */
 .ai-loading-overlay {
@@ -282,12 +485,22 @@ const goToDetail = (char: string) => {
 .char-icon { font-size: 50rpx; color: #c04848; margin-right: 40rpx; }
 
 /* 历史模块横向滚动轴 */
-.history-scroll { white-space: nowrap; width: 100%; }
-.history-card { display: inline-flex; flex-direction: column; align-items: center; width: 140rpx; height: 180rpx; background: #fff; border-radius: 25rpx; margin-right: 30rpx; justify-content: center; }
-.h-char { font-size: 56rpx; }
+.section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 30rpx; }
+.section-title { font-size: 32rpx; font-weight: bold; color: #333; }
+.view-all { font-size: 24rpx; color: #c04848; font-weight: 500; }
+
+.history-scroll { white-space: nowrap; width: 100%; margin-bottom: 60rpx;}
+.history-card { display: inline-flex; flex-direction: column; align-items: center; width: 140rpx; height: 180rpx; background: #fff; border-radius: 25rpx; margin-right: 30rpx; justify-content: center; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.03); transition: transform 0.2s;}
+.history-card:active { transform: scale(0.95); }
+.h-char { font-size: 56rpx; font-weight: bold; color: #333;}
+.h-label { font-size: 22rpx; color: #999; margin-top: 15rpx;}
 
 /* 主力 CTA (Call To Action) 卡片，利用绝对定位创造大型水印叠加艺术 */
-.daily-hero-card { background: linear-gradient(135deg, #c04848, #9a2b2b); border-radius: 40rpx; padding: 50rpx; color: #fff; position: relative; overflow: hidden; }
+.daily-hero-card { background: linear-gradient(135deg, #c04848, #9a2b2b); border-radius: 40rpx; padding: 50rpx; color: #fff; position: relative; overflow: hidden; box-shadow: 0 20rpx 40rpx rgba(192, 72, 72, 0.3); transition: transform 0.2s;}
+.daily-hero-card:active { transform: scale(0.98); }
 .daily-bg-text { position: absolute; right: -40rpx; bottom: -60rpx; font-size: 300rpx; color: rgba(255,255,255,0.1); }
-.daily-btn { background: #fff; color: #c04848; padding: 15rpx 40rpx; border-radius: 30rpx; font-size: 26rpx; display: inline-block; margin-top: 20rpx; }
+.daily-tag { font-size: 22rpx; background: rgba(255,255,255,0.2); padding: 6rpx 20rpx; border-radius: 20rpx; display: inline-block; margin-bottom: 20rpx;}
+.daily-char-title { font-size: 40rpx; font-weight: bold; display: block; margin-bottom: 10rpx;}
+.daily-desc { font-size: 24rpx; opacity: 0.8; display: block; margin-bottom: 30rpx;}
+.daily-btn { background: #fff; color: #c04848; padding: 18rpx 45rpx; border-radius: 40rpx; font-size: 26rpx; font-weight: bold; display: inline-block; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.1); }
 </style>

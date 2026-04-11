@@ -1,15 +1,25 @@
 <template>
   <view class="teacher-dashboard fade-in-up">
-    <!-- 顶部标题 -->
+    <!-- ========================================== -->
+    <!-- 教学中心头部：多语言与身份标识 -->
+    <!-- ========================================== -->
     <view class="header">
       <view>
         <text class="title">班级教学仪表盘</text>
         <text class="subtitle">شىنجاڭ باشلانغۇچ مەكتەپ ئوقۇتقۇچىلار سۇپىسى</text>
       </view>
-      <view class="avatar-box">教</view>
+      <view class="header-actions">
+        <view class="lang-toggle" @click="toggleLang">
+          <text class="lang-text">{{ currentLangName }}</text>
+          <text class="lang-icon">🌐</text>
+        </view>
+        <view class="avatar-box" @click="backToSelect">教</view>
+      </view>
     </view>
 
-    <!-- 核心统计卡片 -->
+    <!-- ========================================== -->
+    <!-- 学情数据看板 (Data Dashboard) -->
+    <!-- ========================================== -->
     <view class="stats-grid">
       <view class="stat-card">
         <text class="s-val">{{ stats.avgScore }}</text>
@@ -25,7 +35,9 @@
       </view>
     </view>
 
-    <!-- AI 教学助手 (新功能) -->
+    <!-- ========================================== -->
+    <!-- AI 教学助手：基于数据聚合产出的教学建议 -->
+    <!-- ========================================== -->
     <view class="ai-assistant-card card-base">
       <view class="ai-header">
         <text class="ai-title">🤖 AI 教学助手</text>
@@ -39,7 +51,9 @@
       </view>
     </view>
 
-    <!-- 功能快捷入口 (新功能集成) -->
+    <!-- ========================================== -->
+    <!-- 教师高频操作台 (Quick Actions) -->
+    <!-- ========================================== -->
     <view class="quick-actions">
       <view class="action-item" @click="goTo('assignment')">
         <view class="a-icon-bg red">📝</view>
@@ -49,17 +63,19 @@
         <view class="a-icon-bg blue">📽️</view>
         <text class="a-name">生成课件</text>
       </view>
-      <view class="action-item" @click="mockData">
-        <view class="a-icon-bg green">🔄</view>
-        <text class="a-name">更新数据</text>
+      <view class="action-item" @click="manageClass">
+        <view class="a-icon-bg yellow">👥</view>
+        <text class="a-name">班级学情</text>
       </view>
-      <view class="action-item" @click="backToSelect">
-        <view class="a-icon-bg gray">👤</view>
-        <text class="a-name">切换身份</text>
+      <view class="action-item" @click="downloadResource">
+        <view class="a-icon-bg green">📥</view>
+        <text class="a-name">下载资源</text>
       </view>
     </view>
 
-    <!-- 易错字列表 -->
+    <!-- ========================================== -->
+    <!-- 易错字精细化排行榜 -->
+    <!-- ========================================== -->
     <view class="section card-base">
       <view class="section-header">
         <text class="section-title">易错字排行</text>
@@ -69,6 +85,7 @@
           <text class="r-idx">{{ i + 1 }}</text>
           <text class="r-char">{{ item.char }}</text>
           <view class="r-bar-wrap">
+            <!-- 动态宽度进度条展示得分率 -->
             <view class="r-bar" :style="{ width: item.avgScore + '%' }"></view>
           </view>
           <text class="r-score">{{ item.avgScore }}分</text>
@@ -79,52 +96,129 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+/**
+ * =========================================================================
+ * 【丝路书韵】教师端主页 (Teacher Dashboard)
+ * =========================================================================
+ * 业务逻辑说明：
+ * 1. 聚合全班学情数据，通过 `stats.ts` 算法工具提取均分、错误率等宏观指标。
+ * 2. 充当教师的“指挥中心”，提供课件生成 (Courseware)、作业下发 (Assignment) 的捷径。
+ * 3. 内置模拟数据生成器 (Mock Data)，在纯离线演示环境下也能展示丰富的报表能力。
+ * =========================================================================
+ */
+import { ref, onMounted, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { aggregateStats, type TeacherStats } from '@/utils/stats';
+import { StorageService } from '@/services/storageService';
 
+const { locale } = useI18n();
+
+// 语言名称映射字典
+const langMap: Record<string, string> = {
+  'zh-Hans': '中文',
+  'ug': 'ئۇيغۇرچە',
+  'kk': 'Қазақша'
+};
+const currentLangName = computed(() => langMap[locale.value] || '中文');
+
+const toggleLang = () => {
+  uni.showActionSheet({
+    itemList: ['简体中文', 'ئۇيغۇرچە (维语)', 'Қазақша (哈语)'],
+    success: (res) => {
+      const locales = ['zh-Hans', 'ug', 'kk'];
+      const selected = locales[res.tapIndex];
+      locale.value = selected;
+      uni.setStorageSync('locale', selected);
+    }
+  });
+};
+
+// 初始化空统计数据响应式对象
 const stats = ref<TeacherStats>({ avgScore: 0, totalPracticeCount: 0, passRate: 0, errorRank: [] });
 
-const loadStats = () => {
-  const records = uni.getStorageSync('practice_records') || [];
+/**
+ * 核心：从离线数据库异步提取全班练习记录聚合。
+ * 防止主线程由于 O(n) 操作被长时间阻塞
+ */
+const loadStats = async () => {
+  // 教师端可以聚合多个学生 (模拟查询全班数据池)
+  const records = await StorageService.getRecords('stu_001');
   stats.value = aggregateStats(records);
 };
 
+/**
+ * 路由：子功能模块跳转
+ */
 const goTo = (page: string) => {
   uni.navigateTo({ url: `/pages_teacher/${page}/${page}` });
 };
 
-const mockData = () => {
+const manageClass = () => {
+  uni.navigateTo({ url: '/pages_teacher/classList/classList' });
+};
+
+const downloadResource = () => {
+  uni.showActionSheet({
+    itemList: ['打包下载班级学情报表 (Excel)', '下载本周易错字字帖 (PDF)', '下载视频微课资源'],
+    success: (res) => {
+      uni.showToast({ title: `开始下载: 资源项 ${res.tapIndex + 1}`, icon: 'none' });
+    }
+  });
+};
+
+/**
+ * 演示模式：向异步隔离空间推入 Mock 数据
+ */
+const mockData = async () => {
+  uni.showLoading({ title: '正在下发沙箱数据...' });
   const mockRecords = [
     { char: '永', score: 85, time: Date.now(), errors: [] },
     { char: '永', score: 45, time: Date.now(), errors: ['第1笔起点偏差'] },
     { char: '学', score: 92, time: Date.now(), errors: [] },
     { char: '学', score: 35, time: Date.now(), errors: ['笔画数不足'] },
-    { char: '我', score: 30, time: Date.now(), errors: ['结构混乱'] }
+    { char: '我', score: 30, time: Date.now(), errors: ['运笔方向严重偏离'] }
   ];
-  uni.setStorageSync('practice_records', mockRecords);
-  loadStats();
+  
+  // 直接覆写沙箱数据表
+  uni.setStorageSync('practice_records_stu_001', JSON.stringify(mockRecords));
+  await loadStats();
+  uni.hideLoading();
   uni.showToast({ title: '数据已刷新' });
 };
 
+// 退出当前身份，返回大厅
 const backToSelect = () => uni.reLaunch({ url: '/pages/index/index' });
 
+// 页面加载完成即刻呈现报表
 onMounted(loadStats);
 </script>
 
 <style scoped>
+/* 教师端统一采用冷静理智的蓝灰色系 (Blue/Gray tone) */
 .teacher-dashboard { padding: 40rpx; background: #f4f7f9; min-height: 100vh; }
-.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 50rpx; }
-.title { font-size: 44rpx; font-weight: bold; color: #333; }
-.subtitle { font-size: 22rpx; color: #999; margin-top: 5rpx; display: block; }
-.avatar-box { width: 80rpx; height: 80rpx; background: #3498db; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
 
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 50rpx; }
+.title { font-size: 44rpx; font-weight: bold; color: #333; }
+.subtitle { font-size: 22rpx; color: #999; margin-top: 10rpx; display: block; }
+.header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 20rpx; }
+.avatar-box { width: 80rpx; height: 80rpx; background: #3498db; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; box-shadow: 0 4rpx 15rpx rgba(52, 152, 219, 0.3); transition: transform 0.2s;}
+.avatar-box:active { transform: scale(0.95); }
+
+.lang-toggle { display: flex; align-items: center; gap: 8rpx; background: #fff; padding: 10rpx 20rpx; border-radius: 30rpx; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.03); transition: transform 0.2s; cursor: pointer;}
+.lang-toggle:active { transform: scale(0.95); }
+.lang-text { font-size: 22rpx; color: #666; font-weight: bold;}
+.lang-icon { font-size: 24rpx; color: #3498db; }
+
+/* 网格排版的统计摘要卡片 */
 .stats-grid { display: flex; gap: 20rpx; margin-bottom: 40rpx; }
 .stat-card { flex: 1; background: #fff; padding: 30rpx 20rpx; border-radius: 24rpx; text-align: center; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.02); }
+/* 高亮最重要的单项数据 */
 .stat-card.highlight { background: #3498db; }
 .stat-card.highlight .s-val, .stat-card.highlight .s-label { color: #fff; }
 .s-val { font-size: 40rpx; font-weight: 800; color: #333; }
 .s-label { font-size: 20rpx; color: #999; margin-top: 5rpx; display: block; }
 
+/* AI 助言板块：左侧边框增强视觉提示级 */
 .ai-assistant-card { background: #fff; padding: 30rpx; margin-bottom: 40rpx; border-left: 10rpx solid #3498db; }
 .ai-header { display: flex; justify-content: space-between; margin-bottom: 15rpx; }
 .ai-title { font-size: 30rpx; font-weight: bold; }
@@ -132,21 +226,26 @@ onMounted(loadStats);
 .ai-tip { font-size: 26rpx; color: #666; line-height: 1.6; }
 .highlight-text { color: #3498db; font-weight: bold; }
 
+/* 快捷操作阵列：iOS 风格的圆角图标色块 */
 .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20rpx; margin-bottom: 40rpx; }
-.action-item { display: flex; flex-direction: column; align-items: center; }
+.action-item { display: flex; flex-direction: column; align-items: center; transition: transform 0.2s; }
+.action-item:active { transform: scale(0.92); }
 .a-icon-bg { width: 100rpx; height: 100rpx; border-radius: 30rpx; display: flex; align-items: center; justify-content: center; font-size: 44rpx; margin-bottom: 15rpx; box-shadow: 0 8rpx 20rpx rgba(0,0,0,0.05); }
 .a-icon-bg.red { background: #fff1f1; }
 .a-icon-bg.blue { background: #f0f7ff; }
 .a-icon-bg.green { background: #f0fff4; }
+.a-icon-bg.yellow { background: #fffcf0; }
 .a-icon-bg.gray { background: #f8f9fa; }
 .a-name { font-size: 22rpx; color: #666; }
 
+/* 排行榜系统 */
 .section { padding: 40rpx; }
 .section-title { font-size: 32rpx; font-weight: bold; margin-bottom: 30rpx; display: block; }
 .rank-row { display: flex; align-items: center; margin-bottom: 25rpx; }
 .r-idx { width: 40rpx; color: #999; font-size: 24rpx; }
 .r-char { font-size: 40rpx; font-weight: bold; width: 80rpx; text-align: center; }
+/* 水平进度条包裹器 */
 .r-bar-wrap { flex: 1; height: 12rpx; background: #eee; border-radius: 6rpx; margin: 0 20rpx; overflow: hidden; }
-.r-bar { height: 100%; background: #3498db; border-radius: 6rpx; }
+.r-bar { height: 100%; background: #3498db; border-radius: 6rpx; transition: width 0.5s ease; }
 .r-score { font-size: 24rpx; color: #666; width: 60rpx; }
 </style>

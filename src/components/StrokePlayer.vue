@@ -2,10 +2,16 @@
   <view class="stroke-player-wrapper">
     <!-- Canvas 渲染容器区 -->
     <view class="canvas-area" :style="{ width: size + 'px', height: size + 'px' }">
+      <!-- 放弃 ID Query，改用 Vue 原生 ref 进行精确的 DOM 绑定 -->
+      <!-- 终极修复：增加 :width 和 :height 物理属性，杜绝内部像素被 CSS 拉伸导致笔画椭圆 -->
       <canvas
+        type="2d"
         :id="canvasId"
+        ref="canvasRef"
         :canvas-id="canvasId"
         class="stroke-canvas card-base"
+        :width="size"
+        :height="size"
         :style="{ width: size + 'px', height: size + 'px' }"
       ></canvas>
       <!-- 数据异步加载时的友好状态提示 -->
@@ -33,14 +39,10 @@
  * =========================================================================
  * 【丝路书韵】核心组件 - 汉字笔顺播放器 (Stroke Player)
  * =========================================================================
- * 组件职责：
- * 1. 生命周期管理：桥接 Vue 组件系统与底层的 Canvas StrokeEngine。
- * 2. 调度控制：统筹汉字离线数据请求，控制帧动画的进度派发。
- * 3. 用户交互：响应学生的“重播”、“逐笔查看”请求。
- * =========================================================================
  */
-import { ref, onMounted, watch, getCurrentInstance } from 'vue';
+import { ref, onMounted, watch, getCurrentInstance, nextTick, onUnmounted } from 'vue';
 import { StrokeEngine } from '@/engine/strokeEngine';
+import { ResourceService } from '@/services/resourceService';
 
 // 定义组件的外部传参规范
 const props = defineProps({
@@ -53,6 +55,9 @@ const props = defineProps({
 const instance = getCurrentInstance();
 const canvasId = `strokeCanvas_${instance?.uid || Math.random().toString(36).substr(2, 9)}`;
 
+// 利用 Vue 原生 ref 捕获 Canvas 节点
+const canvasRef = ref<any>(null);
+
 // 状态域定义
 let engine: StrokeEngine | null = null; // 绘图引擎实例
 let charData: any = null;               // JSON 字库完整数据
@@ -64,32 +69,76 @@ const isLoading = ref(false);           // 加载态响应式标记
 
 /**
  * 引擎装载初始化
+ * 采用全端兼容的 Canvas 2D 获取方式
  */
 const initEngine = () => {
-  const query = uni.createSelectorQuery().in(instance?.proxy);
-  query
-    .select(`#${canvasId}`)
-    .fields({ node: true, size: true, context: true })
-    .exec((res) => {
-      let ctx: CanvasRenderingContext2D;
-      if (res[0] && res[0].node) {
-        ctx = res[0].node.getContext('2d');
-      } else {
-        ctx = uni.createCanvasContext(canvasId, instance?.proxy) as any;
-      }
-      engine = new StrokeEngine(ctx, props.size);
-      loadCharData(); 
-    });
+  // 延迟挂载，确保组件已渲染
+  setTimeout(() => {
+    const query = uni.createSelectorQuery().in(instance?.proxy);
+    query
+      .select(`#${canvasId}`)
+      .fields({ node: true, size: true })
+      .exec((res) => {
+        if (!res || !res[0]) {
+          console.warn('[StrokePlayer] 未找到 Canvas 节点');
+          return;
+        }
+        
+        // 核心跨端提取逻辑
+        let ctx: CanvasRenderingContext2D | null = null;
+        const node = res[0].node;
+        
+        if (node) {
+          // 新版 Canvas 2D 接口 (微信小程序 / App)
+          const dpr = uni.getSystemInfoSync().pixelRatio;
+          node.width = res[0].width * dpr;
+          node.height = res[0].height * dpr;
+          ctx = node.getContext('2d');
+          if (ctx) ctx.scale(dpr, dpr);
+        } else {
+          // H5 降级获取真实 DOM，并补齐 Retina 高清屏的物理像素放大逻辑 (真正的全端高清)
+          try {
+            const el = document.getElementById(canvasId);
+            const canvasEl = el?.tagName === 'CANVAS' ? el : el?.querySelector('canvas');
+            if (canvasEl) {
+              const realCanvas = canvasEl as HTMLCanvasElement;
+              const dpr = window.devicePixelRatio || 1;
+              // 强行将内部缓冲画布放大 dpr 倍
+              realCanvas.width = props.size * dpr;
+              realCanvas.height = props.size * dpr;
+              ctx = realCanvas.getContext('2d');
+              // 缩放绘图上下文，抵消缓冲区的放大，保证后续绘图坐标无需改动
+              if (ctx) ctx.scale(dpr, dpr);
+            }
+          } catch (e) {}
+        }
+
+        if (!ctx) {
+          // 终极保底：旧版接口
+          ctx = uni.createCanvasContext(canvasId, instance?.proxy) as any;
+        }
+
+        if (ctx) {
+          engine = new StrokeEngine(ctx, props.size);
+          engine.clear();
+          engine.drawTianGrid();
+          loadCharData(); 
+        } else {
+          console.error('[StrokePlayer] Canvas 上下文初始化彻底失败');
+        }
+      });
+  }, 200); // 延长等待时间确保跨端安全
 };
 
 /**
- * 本地字库请求器
+ * 端云一体化字库请求器
+ * 智能适配微信小程序/App/H5 的网络沙箱策略
  */
 const loadCharData = async () => {
   if (!props.char) return;
   isLoading.value = true;
   
-  // 变更会话 ID，使得任何正在运行的旧动画帧（setTimeout）发现 ID 不匹配后自行销毁
+  // 变更会话 ID，使得任何正在运行的旧动画帧自行销毁
   animationSessionId++; 
   
   if (engine) {
@@ -97,26 +146,22 @@ const loadCharData = async () => {
     engine.drawTianGrid();
   }
 
-  uni.request({
-    url: `/static/chars/${props.char}.json`,
-    success: (res: any) => {
-      if (res.data && res.data.strokes) {
-        charData = res.data;
-        // 确保 UI 渲染空置期已过
-        setTimeout(() => {
-           handleReplay();
-        }, 50);
-      }
-    },
-    fail: () => {
-      console.error('[StrokePlayer] 字库加载异常，资源可能缺失：', props.char);
-      engine?.clear();
-      engine?.drawTianGrid();
-    },
-    complete: () => {
-      isLoading.value = false;
-    },
-  });
+  try {
+    // 调用全新的中台，彻底告别 uni.request 相对路径和包体积炸弹 Bug
+    charData = await ResourceService.fetchCharData(props.char);
+    
+    // 确保 UI 渲染空置期已过
+    setTimeout(() => {
+       handleReplay();
+    }, 50);
+  } catch (err) {
+    console.error(`[StrokePlayer] 字库请求失败：${props.char}`, err);
+    charData = null;
+    engine?.clear();
+    engine?.drawTianGrid();
+  } finally {
+    isLoading.value = false;
+  }
 };
 
 /**
@@ -202,9 +247,34 @@ const handlePlayNext = () => {
 };
 
 // --- 生命周期与响应式侦听 ---
-onMounted(initEngine);
+onMounted(() => {
+  // 留给 UniApp 组建真实 DOM 树的时间间隙
+  setTimeout(initEngine, 100);
+});
+
 // 当父组件切换所查汉字时，即刻监听并更新数据面板
 watch(() => props.char, loadCharData);
+
+/**
+ * 终极性能防线：组件销毁时的强制垃圾回收 (Garbage Collection)
+ * 彻底斩断因快速路由跳转导致的“僵尸递归线程”和 Canvas 内存泄漏！
+ */
+import { onUnmounted } from 'vue';
+
+onUnmounted(() => {
+  // 1. 强行改变会话 ID，让所有正在后台等待下笔的 setTimeout 递归函数当场自尽 (return)
+  animationSessionId++;
+  
+  // 2. 剥离沉重的 V8 引擎绘图上下文，释放给系统 GC 回收，防止 WebGL Context 爆满闪退
+  if (engine) {
+    engine.clear();
+    engine = null;
+  }
+  
+  // 3. 清空巨大体积的 JSON 引用字典
+  charData = null;
+  console.log(`[StrokePlayer] 内存已安全释放: ${props.char}`);
+});
 </script>
 
 <style scoped>

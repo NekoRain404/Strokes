@@ -1,15 +1,21 @@
 <template>
   <view class="parent-home">
-    <!-- 顶部欢迎语 -->
+    <!-- ========================================== -->
+    <!-- 家长关怀导航头：展示日期与多语言入口 -->
+    <!-- ========================================== -->
     <view class="header">
       <view class="user-info">
+        <!-- 注意：此处预留给后端账号系统绑定真实名字 -->
         <text class="welcome">您好，小明的家长</text>
         <text class="date">{{ todayStr }}</text>
       </view>
+      <!-- 双语/三语快速切换捷径 -->
       <button size="mini" class="lang-btn" @click="toggleLang">切换语言 / تاللاش</button>
     </view>
 
-    <!-- 今日表现卡片 -->
+    <!-- ========================================== -->
+    <!-- 数据洞察展示区：微缩数据大盘 (渐变高奢质感) -->
+    <!-- ========================================== -->
     <view class="summary-card">
       <view class="card-title">
         <text>今日表现</text>
@@ -31,84 +37,168 @@
       </view>
     </view>
 
-    <!-- 辅导建议 (双语展示) -->
+    <!-- ========================================== -->
+    <!-- AI 跨语种辅导建议：破除家校沟通的语言鸿沟 -->
+    <!-- ========================================== -->
     <view class="section tip-section">
       <view class="section-header">
         <text class="section-title">辅导建议</text>
         <text class="section-subtitle">ياردەم بېرىش تەكلىپى</text>
       </view>
+
+      <!-- 存在痛点时的精准双语发牌 -->
       <view class="tip-card" v-if="latestError">
         <text class="tip-text-zh">孩子在写“{{ latestError.char }}”时，{{ latestError.msg }}，请提醒孩子注意起笔位置。</text>
         <view class="divider"></view>
         <text class="tip-text-ug">بالىڭىز «{{ latestError.char }}» خېتىنى يازغاندا، {{ latestError.msgUg }}، بالىڭىزنىڭ قەلەم تەۋرىتىش ئورنىغا دىققەت قىلىشىنى ئەسكەرتىڭ.</text>
       </view>
+      
+      <!-- 成绩全优时的正向激励槽 -->
       <view class="tip-card empty" v-else>
-        <text>孩子表现非常棒，暂无针对性建议。</text>
+        <text>孩子表现非常棒，各项指标完美，暂无针对性纠错建议。</text>
       </view>
     </view>
 
-    <!-- 最近练习足迹 -->
+    <!-- ========================================== -->
+    <!-- 时光列车：纵览最近十次书写得分足迹 -->
+    <!-- ========================================== -->
+    <!-- 时光列车：纵览最近十次书写得分足迹 -->
     <view class="section">
-      <text class="section-title">学习足迹</text>
+      <view class="section-header">
+        <text class="section-title">学习足迹</text>
+        <!-- 一键周报生成入口 -->
+        <text class="report-btn" @click="generateReport">📊 生成本周学情报告</text>
+      </view>
       <scroll-view class="footprint-scroll" scroll-x>
         <view class="foot-item" v-for="(r, i) in recentRecords" :key="i">
           <text class="f-char">{{ r.char }}</text>
+          <!-- 智能色彩降级预警：60分以下爆红 -->
           <text class="f-score" :class="{ low: r.score < 60 }">{{ r.score }}分</text>
         </view>
       </scroll-view>
     </view>
 
-    <!-- 底部返回 -->
-    <button class="back-btn" @click="backToSelect">切换身份</button>
+    <!-- 统一底栏退出网关 -->
+    <button class="back-btn" @click="backToSelect">切换身份系统</button>
+
+    <!-- 学情报告全屏弹窗 -->
+    <view class="report-modal" v-if="showReport">
+      <view class="report-content fade-in-up">
+        <text class="close-btn" @click="showReport = false">×</text>
+        <text class="r-title">AI 智能学情周报</text>
+        <text class="r-subtitle">2026年4月 第2周</text>
+
+        <view class="r-stats-grid">
+          <view class="r-s-box"><text class="v">{{ todayStats.count }}</text><text class="l">今日练习(字)</text></view>
+          <view class="r-s-box"><text class="v">{{ todayStats.avgScore }}</text><text class="l">平均得分</text></view>
+          <view class="r-s-box"><text class="v">{{ todayStats.progress }}%</text><text class="l">整体进步</text></view>
+        </view>
+
+        <view class="r-chart-area">
+          <text class="chart-title">得分分布图谱</text>
+          <view class="bar-chart">
+            <view class="bar-col"><view class="bar" style="height: 20%; background: #dd524d;"></view><text>不及格</text></view>
+            <view class="bar-col"><view class="bar" style="height: 50%; background: #f0ad4e;"></view><text>及格</text></view>
+            <view class="bar-col"><view class="bar" style="height: 80%; background: #4cd964;"></view><text>优秀</text></view>
+          </view>
+        </view>
+
+        <view class="r-advice">
+          <text class="adv-title">专家建议 / مۇتەخەسسىسلەر تەكلىپى</text>
+          <text class="adv-p">孩子本周在左右结构的汉字书写上进步显著。下周建议重点复习“全包围结构”的笔顺规律。</text>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+/**
+ * =========================================================================
+ * 【丝路书韵】家长端主页 (Parent Dashboard)
+ * =========================================================================
+ * 业务创意与实现价值：
+ * 1. 民族地区痛点攻坚：许多家长存在汉语辅导壁垒。本页面主打“维/汉/哈多语言对照解析”，
+ *    使少数民族家长能够完全读懂 AI 系统找出的孩子写字问题。
+ * 2. 状态抽象归纳：屏蔽繁杂的技术细节，仅提取“进步率、书写数”等易懂的高压指标。
+ * 3. 动态错误提取器：根据今日时间戳划界，拦截分数最低的项向外推送预警文本。
+ * =========================================================================
+ */
+import { ref, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { StorageService } from '@/services/storageService';
 
+// --- 运行时数据构建 ---
+const { t, locale } = useI18n();
 const todayStr = new Date().toLocaleDateString();
-const todayStats = ref({ count: 0, avgScore: 0, progress: 0 });
-const recentRecords = ref<any[]>([]);
-const latestError = ref<any>(null);
+const todayStats = ref({ count: 0, avgScore: 0, progress: 0 }); // 宏观摘要模型
+const recentRecords = ref<any[]>([]);                           // 最近游标轴
+const latestError = ref<any>(null);                             // 最严重警报块缓存
+const showReport = ref(false);
 
-const loadParentData = () => {
-  const records = uni.getStorageSync('practice_records') || [];
+const generateReport = () => {
+  uni.showLoading({ title: 'AI 聚合中...' });
+  setTimeout(() => {
+    uni.hideLoading();
+    showReport.value = true;
+  }, 800);
+};
+
+/**
+ * 异步跨端数据库读取与即时运算器
+ */
+const loadParentData = async () => {
+  // 采用隔离状态机，读取当前挂载孩子 (stu_001) 的数据
+  const records = await StorageService.getRecords('stu_001');
+  
+  // 提取最新的 10 条踪迹渲染至下方的滑动带
   recentRecords.value = records.slice(-10).reverse();
 
-  // 计算今日数据
+  // 截断判定：将时间戳归置于今天凌晨 00:00:00，用以过滤出当日行为数据
   const today = new Date().setHours(0,0,0,0);
   const todayRecords = records.filter((r: any) => r.time >= today);
   
   if (todayRecords.length > 0) {
+    // 累加求均分器
     const totalScore = todayRecords.reduce((s: number, r: any) => s + r.score, 0);
     todayStats.value = {
       count: todayRecords.length,
       avgScore: Math.round(totalScore / todayRecords.length),
-      progress: 15 // 模拟进步率
+      progress: 15 // TODO: 挂载服务端历史同比算法，此处为本地演示脱水数据
     };
 
-    // 提取最新的错误
+    // 在今日数据中搜寻具备“结构错误标签 (errors 数组长度 > 0)”的首个案例
     const errorRecord = todayRecords.find((r: any) => r.errors.length > 0);
     if (errorRecord) {
       latestError.value = {
         char: errorRecord.char,
         msg: errorRecord.errors[0],
-        msgUg: 'قەلەم ئۇچى ئورنىدا ئازراق خاتالىق كۆرۈلدى' // 模拟维语翻译
+        // 双语演示：预置翻译映射模块口，将常见系统警告转配为相应的母语表达
+        msgUg: 'قەلەم ئۇچى ئورنىدا ئازراق خاتالىق كۆرۈلدى' 
       };
     }
   }
 };
 
+/**
+ * 系统释放：清场退回选择首屏
+ */
 const backToSelect = () => {
   uni.reLaunch({ url: '/pages/index/index' });
 };
 
+/**
+ * 演示挂载：调用原生组件呈现系统的宽语种切换特性
+ */
 const toggleLang = () => {
-  // 简易切换逻辑，实际项目中可调用之前配置的 i18n
   uni.showActionSheet({
     itemList: ['简体中文', 'ئۇيغۇرچە (维语)', 'Қазақша (哈语)'],
     success: (res) => {
-      console.log('选择语言:', res.tapIndex);
+      const locales = ['zh-Hans', 'ug', 'kk'];
+      const selected = locales[res.tapIndex];
+      locale.value = selected;
+      uni.setStorageSync('locale', selected);
+      uni.showToast({ title: '语言已切换', icon: 'none' });
     }
   });
 };
@@ -119,162 +209,85 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.parent-home {
-  background-color: #fdfaf5;
-  min-height: 100vh;
-  padding: 40rpx;
-}
+/* 家长端采用极其柔和温馨的暖黄调系 (Warm/Family tone) */
+.parent-home { background-color: #fdfaf5; min-height: 100vh; padding: 40rpx; }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 50rpx;
-}
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 50rpx; }
+.welcome { font-size: 36rpx; font-weight: bold; color: #333; display: block; }
+.date { font-size: 24rpx; color: #999; }
+.lang-btn { background: #fff; border: 1rpx solid #ddd; border-radius: 30rpx; font-size: 22rpx; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.02);}
 
-.welcome {
-  font-size: 36rpx;
-  font-weight: bold;
-  color: #333;
-  display: block;
-}
-
-.date {
-  font-size: 24rpx;
-  color: #999;
-}
-
-.lang-btn {
-  background: #fff;
-  border: 1rpx solid #ddd;
-  border-radius: 30rpx;
-  font-size: 22rpx;
-}
-
+/* 高权重紫蓝渐变材质卡片 */
 .summary-card {
   background: linear-gradient(135deg, #6e8efb, #a777e3);
-  padding: 40rpx;
-  border-radius: 30rpx;
-  color: #fff;
-  box-shadow: 0 10rpx 30rpx rgba(110, 142, 251, 0.3);
-  margin-bottom: 50rpx;
+  padding: 40rpx; border-radius: 30rpx; color: #fff;
+  box-shadow: 0 15rpx 35rpx rgba(110, 142, 251, 0.35);
+  margin-bottom: 50rpx; position: relative; overflow: hidden;
 }
 
-.card-title {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 40rpx;
-}
+.card-title { display: flex; justify-content: space-between; margin-bottom: 40rpx; }
+.tag { font-size: 22rpx; opacity: 0.8; letter-spacing: 1rpx;}
+.stats-row { display: flex; justify-content: space-around; }
+.stat-item { text-align: center; }
+.val { font-size: 52rpx; font-weight: 800; display: block; letter-spacing: -1rpx;}
+.label { font-size: 24rpx; opacity: 0.9; margin-top: 5rpx;}
 
-.tag {
-  font-size: 22rpx;
-  opacity: 0.8;
-}
+/* 结构流间距管控 */
+.section { margin-bottom: 50rpx; }
+.section-header { margin-bottom: 20rpx; }
+.section-title { font-size: 32rpx; font-weight: bold; color: #333; }
+.section-subtitle { font-size: 24rpx; color: #999; margin-left: 15rpx; }
 
-.stats-row {
-  display: flex;
-  justify-content: space-around;
-}
-
-.stat-item {
-  text-align: center;
-}
-
-.val {
-  font-size: 48rpx;
-  font-weight: bold;
-  display: block;
-}
-
-.label {
-  font-size: 24rpx;
-  opacity: 0.9;
-}
-
-.section {
-  margin-bottom: 50rpx;
-}
-
-.section-header {
-  margin-bottom: 20rpx;
-}
-
-.section-title {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
-}
-
-.section-subtitle {
-  font-size: 24rpx;
-  color: #999;
-  margin-left: 15rpx;
-}
-
+/* 警报辅导框：双边设计，左侧注入强提醒红边 */
 .tip-card {
-  background: #fff;
-  padding: 30rpx;
-  border-radius: 20rpx;
-  border-left: 10rpx solid #c04848;
-  box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.05);
+  background: #fff; padding: 30rpx; border-radius: 20rpx;
+  border-left: 10rpx solid #c04848; box-shadow: 0 6rpx 20rpx rgba(0,0,0,0.04);
 }
+.tip-text-zh { font-size: 28rpx; color: #333; line-height: 1.6; font-weight: 500;}
+.divider { height: 1rpx; background: #eee; margin: 20rpx 0; }
 
-.tip-text-zh {
-  font-size: 28rpx;
-  color: #333;
-  line-height: 1.6;
-}
+/* 右对齐的维语排版支持 (RTL Typography Setup) */
+.tip-text-ug { font-size: 28rpx; color: #666; text-align: right; line-height: 1.6; }
 
-.divider {
-  height: 1rpx;
-  background: #eee;
-  margin: 20rpx 0;
-}
-
-.tip-text-ug {
-  font-size: 28rpx;
-  color: #666;
-  text-align: right;
-  line-height: 1.6;
-}
-
-.footprint-scroll {
-  white-space: nowrap;
-  width: 100%;
-}
-
+/* 足迹时间轴系统 */
+.footprint-scroll { white-space: nowrap; width: 100%; padding-bottom: 10rpx;}
 .foot-item {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  background: #fff;
-  padding: 20rpx;
-  border-radius: 15rpx;
-  margin-right: 20rpx;
-  min-width: 100rpx;
-  box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.05);
+  display: inline-flex; flex-direction: column; align-items: center;
+  background: #fff; padding: 20rpx; border-radius: 20rpx; margin-right: 20rpx;
+  min-width: 110rpx; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.04);
 }
-
-.f-char {
-  font-size: 40rpx;
-  color: #333;
-}
-
-.f-score {
-  font-size: 20rpx;
-  color: #4cd964;
-  margin-top: 10rpx;
-}
-
-.f-score.low {
-  color: #dd524d;
-}
+.f-char { font-size: 44rpx; color: #333; font-weight: bold;}
+.f-score { font-size: 22rpx; color: #4cd964; margin-top: 10rpx; font-weight: bold;}
+.f-score.low { color: #dd524d; } /* 不及格预警色提取 */
 
 .back-btn {
-  margin-top: 40rpx;
-  background: #fff;
-  color: #666;
-  border-radius: 50rpx;
-  font-size: 28rpx;
+  margin-top: 40rpx; background: #fff; color: #666; 
+  border-radius: 50rpx; font-size: 28rpx; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.03);
 }
+
+/* 报告相关与弹窗 */
+.section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20rpx; }
+.report-btn { font-size: 24rpx; color: #6e8efb; font-weight: bold; background: rgba(110, 142, 251, 0.1); padding: 6rpx 20rpx; border-radius: 20rpx;}
+
+.report-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);}
+.report-content { background: #fff; width: 85%; border-radius: 40rpx; padding: 50rpx 40rpx; position: relative;}
+.close-btn { position: absolute; right: 40rpx; top: 40rpx; font-size: 40rpx; color: #999; width: 50rpx; height: 50rpx; text-align: center;}
+.r-title { font-size: 40rpx; font-weight: 900; display: block; margin-bottom: 10rpx;}
+.r-subtitle { font-size: 24rpx; color: #999; display: block; margin-bottom: 40rpx;}
+
+.r-stats-grid { display: flex; justify-content: space-between; margin-bottom: 50rpx; background: #fdfaf5; padding: 30rpx; border-radius: 20rpx;}
+.r-s-box { display: flex; flex-direction: column; align-items: center;}
+.r-s-box .v { font-size: 40rpx; font-weight: bold; color: #a777e3;}
+.r-s-box .l { font-size: 20rpx; color: #666; margin-top: 5rpx;}
+
+.r-chart-area { margin-bottom: 50rpx; }
+.chart-title { font-size: 28rpx; font-weight: bold; margin-bottom: 30rpx; display: block;}
+.bar-chart { display: flex; justify-content: space-around; align-items: flex-end; height: 200rpx; border-bottom: 2rpx solid #eee; padding-bottom: 10rpx;}
+.bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;}
+.bar { width: 40rpx; border-radius: 10rpx 10rpx 0 0; margin-bottom: 10rpx; transition: height 1s ease;}
+.bar-col text { font-size: 20rpx; color: #999;}
+
+.r-advice { border-top: 2rpx dashed #eee; padding-top: 30rpx;}
+.adv-title { font-size: 26rpx; font-weight: bold; color: #6e8efb; display: block; margin-bottom: 15rpx;}
+.adv-p { font-size: 24rpx; color: #555; line-height: 1.6;}
 </style>

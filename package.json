@@ -55,8 +55,13 @@
     "@dcloudio/uni-mp-weixin": "3.0.0-4080420251103001",
     "@dcloudio/uni-mp-xhs": "3.0.0-4080420251103001",
     "@dcloudio/uni-quickapp-webview": "3.0.0-4080420251103001",
+    "cnchar": "^3.2.6",
+    "cnchar-explain": "^3.2.6",
+    "cnchar-idiom": "^3.2.6",
+    "cnchar-words": "^3.2.6",
     "hanzi-writer-data": "^2.0.1",
     "pinia": "^2.1.7",
+    "pinyin-pro": "^3.28.1",
     "tesseract.js": "^7.0.0",
     "vue": "^3.4.21",
     "vue-i18n": "^9.1.9"

@@ -24,10 +24,10 @@ export class StrokeEngine {
   constructor(ctx: CanvasRenderingContext2D, size: number) {
     this.ctx = ctx;
     this.size = size;
-    this.horizontalShiftRatio = 0.05;
+    this.horizontalShiftRatio = 0.15;
     this.verticalShiftRatio = 0.12;
     // 对齐 hanzi-writer 的 Positioner：固定使用 [0,-124] -> [1024,900] 视口。
-    const padding = 20;
+    const padding = 40;
     this.scale = (size - padding * 2) / 1024;
   }
 
@@ -87,8 +87,8 @@ export class StrokeEngine {
     // -------------------------------------------------------------
     const horizontalShift = this.size * this.horizontalShiftRatio;
     const verticalShift = this.size * this.verticalShiftRatio;
-    const xOffset = 20 - horizontalShift;
-    const yOffset = 124 * this.scale + 20 + verticalShift;
+    const xOffset = 40 - horizontalShift;
+    const yOffset = 124 * this.scale + 40 + verticalShift;
     const tx = (x: number) => xOffset + x * this.scale;
     const ty = (y: number) => this.size - (yOffset + y * this.scale);
 

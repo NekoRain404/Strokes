@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="src/static/logo.png" width="120" height="120" alt="丝路书韵 Logo" />
-  <h1>🖌️ 丝路书韵</h1>
+  <img src="src/static/logo.png" width="120" height="120" alt="Strokes Logo" />
+  <h1>🖌️ Strokes · 丝路书韵</h1>
   <p><em>新疆小学汉字书写数字化教学平台</em></p>
 
   <p>
@@ -247,7 +247,7 @@ npm run build:mp-weixin
 
 <div align="center">
 
-**🖌️ 丝路书韵** —— 用数字技术传承中华文化，让丝路书香浸润童心
+**🖌️ Strokes · 丝路书韵** —— 用数字技术传承中华文化，让丝路书香浸润童心
 
 *为新疆小学汉字教学而生* ❤️
 

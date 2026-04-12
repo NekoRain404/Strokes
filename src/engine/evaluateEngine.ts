@@ -2,186 +2,289 @@
  * =========================================================================
  * 【丝路书韵】核心引擎 - 本地智能评分引擎 (Evaluate Engine)
  * =========================================================================
- * 架构职责：
- * 1. 基于数学坐标系比对技术，实现毫秒级的全离线实时 AI 评分。
- * 2. 引入防作弊 (Anti-Cheat) 向量计算，杜绝乱画高分。
- * 3. 加入动态笔顺 (Stroke Order) 识别分析，引导正确的写字顺序。
+ * 设计目标：
+ * 1. 去掉旧版固定 1024/124 坐标补偿，避免面板位置或缩放稍有变化就整体跑偏。
+ * 2. 使用“整字包围盒归一化 + 笔画重采样”进行比对，对轻微位置误差更稳。
+ * 3. 继续保留教学上有意义的判定项：笔画数、笔顺、起收笔、轨迹、方向、长度。
  * =========================================================================
  */
 
 import type { Stroke } from './writeEngine';
 
-// 结构化测评报告产物
+type VecPoint = { x: number; y: number };
+type Bounds = {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  width: number;
+  height: number;
+};
+
 export interface EvaluateResult {
-  score: number;          // 最终综合得分 (0-100)
-  errors: string[];       // 发现的具体病理级错误
-  suggestions: string[];  // 给学生的友善指导建议
-  isPassed: boolean;      // 结业判定阈值标识
+  score: number;
+  errors: string[];
+  suggestions: string[];
+  isPassed: boolean;
 }
 
 export class EvaluateEngine {
-  private standardMedians: number[][][]; // 字典库的标准中线数据 [笔画index][点index][x, y]
-  private canvasSize: number;            // 当前界面的实际手写面板尺寸
-  private scale: number;                 // 屏幕域向标准域的转换系数
+  private standardStrokes: VecPoint[][];
+  private standardBounds: Bounds;
+  private standardDiagonal: number;
 
   constructor(standardMedians: number[][][], canvasSize: number) {
-    this.standardMedians = standardMedians;
-    this.canvasSize = canvasSize;
-    this.scale = 1024 / canvasSize;
+    void canvasSize;
+    this.standardStrokes = this.buildDisplaySpaceStandardStrokes(standardMedians);
+    this.standardBounds = this.getBounds(this.standardStrokes.flat());
+    this.standardDiagonal = Math.max(
+      1,
+      Math.hypot(this.standardBounds.width, this.standardBounds.height)
+    );
   }
 
   evaluate(userStrokes: Stroke[]): EvaluateResult {
-    let score = 100; // 满分基底
+    let score = 100;
     const errors: string[] = [];
     const suggestions: string[] = [];
 
-    // ====================================================================
-    // 维度 1. 结构学效验：检查笔画总数
-    // ====================================================================
-    const standardCount = this.standardMedians.length;
-    const userCount = userStrokes.length;
+    if (!this.standardStrokes.length) {
+      return {
+        score: 0,
+        errors: ['标准字库缺失'],
+        suggestions: ['当前字缺少可评分的标准笔画数据。'],
+        isPassed: false,
+      };
+    }
+
+    const filteredUserStrokes = userStrokes.filter((stroke) => stroke.length >= 2);
+    if (!filteredUserStrokes.length) {
+      return {
+        score: 0,
+        errors: ['未采集到有效笔迹'],
+        suggestions: ['请保持连续书写后再提交。'],
+        isPassed: false,
+      };
+    }
+
+    const normalizedUserStrokes = this.fitUserStrokesToStandardBounds(filteredUserStrokes);
+    const standardCount = this.standardStrokes.length;
+    const userCount = normalizedUserStrokes.length;
 
     if (userCount !== standardCount) {
       const diff = Math.abs(userCount - standardCount);
-      const penalty = Math.min(diff * 15, 30);
-      score -= penalty;
+      score -= Math.min(diff * 10, 25);
       errors.push(userCount > standardCount ? '笔画数过多' : '笔画数不足');
     }
 
-    // ====================================================================
-    // 维度 2. 形态学与笔顺智能校验：双重算法检测
-    // ====================================================================
     const compareCount = Math.min(userCount, standardCount);
-    for (let i = 0; i < compareCount; i++) {
-      const uStroke = userStrokes[i];
-      const sMedian = this.standardMedians[i];
+    for (let i = 0; i < compareCount; i += 1) {
+      const userStroke = normalizedUserStrokes[i];
+      const standardStroke = this.standardStrokes[i];
+      const userStart = userStroke[0];
+      const userEnd = userStroke[userStroke.length - 1];
+      const standardStart = standardStroke[0];
+      const standardEnd = standardStroke[standardStroke.length - 1];
 
-      // 将用户的坐标规范化映射到 1024 坐标系中，并作 124 的中心平衡补偿
-      const uStart = { 
-        x: uStroke[0].x * this.scale, 
-        y: 1024 - (uStroke[0].y * this.scale) + 124 
-      };
-      const uEnd = { 
-        x: uStroke[uStroke.length - 1].x * this.scale, 
-        y: 1024 - (uStroke[uStroke.length - 1].y * this.scale) + 124
-      };
-
-      // ------------------------------------------------------------------
-      // 核心修复：【笔顺倒置智能检测】(Bipartite Alignment)
-      // 如果用户当前画的起笔点，距离整个字里面别的笔画起笔点更近，说明笔顺乱了！
-      // ------------------------------------------------------------------
       let bestMatchIndex = i;
-      let minDistance = this.getDistance(uStart, { x: sMedian[0][0], y: sMedian[0][1] });
-
-      for (let j = 0; j < standardCount; j++) {
+      let minDistance = this.getDistance(userStart, standardStart);
+      for (let j = 0; j < standardCount; j += 1) {
         if (j === i) continue;
-        const otherMedian = this.standardMedians[j];
-        const otherStart = { x: otherMedian[0][0], y: otherMedian[0][1] };
-        const dist = this.getDistance(uStart, otherStart);
-        
-        // 阈值优势超过 150，认为明确写错了笔顺
-        if (dist < minDistance - 150) {
+        const otherStart = this.standardStrokes[j][0];
+        const dist = this.getDistance(userStart, otherStart);
+        if (dist < minDistance - this.standardDiagonal * 0.06) {
           bestMatchIndex = j;
           minDistance = dist;
         }
       }
 
-      // 如果判断匹配的是其他笔画，说明笔顺错了，不再进行后续的方向测算以免双重扣分
       if (bestMatchIndex !== i) {
-        score -= 15;
-        errors.push(`第 ${i + 1} 笔笔顺可能错误 (建议重看动画)`);
+        score -= 12;
+        errors.push(`第 ${i + 1} 笔笔顺可能错误`);
         continue;
       }
-      
-      const sStart = { x: sMedian[0][0], y: sMedian[0][1] };
-      const sEnd = { x: sMedian[sMedian.length - 1][0], y: sMedian[sMedian.length - 1][1] };
 
-      // 1. 计算起笔空间距离
-      const startDist = this.getDistance(uStart, sStart);
-      if (startDist > 150) {
-        score -= 8;
+      const sampleCount = Math.max(8, Math.min(24, standardStroke.length));
+      const sampledUser = this.resampleStroke(userStroke, sampleCount);
+      const sampledStandard = this.resampleStroke(standardStroke, sampleCount);
+      const distances = sampledUser.map((point, index) =>
+        this.getDistance(point, sampledStandard[index])
+      );
+      const averageDist = distances.reduce((sum, value) => sum + value, 0) / distances.length;
+      const maxDist = Math.max(...distances);
+      const startDist = this.getDistance(userStart, standardStart);
+      const endDist = this.getDistance(userEnd, standardEnd);
+
+      if (startDist > this.standardDiagonal * 0.09) {
+        score -= 6;
         errors.push(`第 ${i + 1} 笔起笔位置偏差`);
       }
 
-      // 2. 计算落笔空间距离
-      const endDist = this.getDistance(uEnd, sEnd);
-      if (endDist > 200) {
+      if (endDist > this.standardDiagonal * 0.11) {
         score -= 5;
         errors.push(`第 ${i + 1} 笔收笔位置不准`);
       }
 
-      // ====================================================================
-      // Anti-Cheat (防作弊核心补丁)：对“行笔中心点”进行空间定锚
-      // ====================================================================
-      const uMidIndex = Math.floor(uStroke.length / 2);
-      const sMidIndex = Math.floor(sMedian.length / 2);
-      
-      const uMidScaled = {
-        x: uStroke[uMidIndex].x * this.scale,
-        y: 1024 - (uStroke[uMidIndex].y * this.scale) + 124
-      };
-      const sMidPoint = {
-        x: sMedian[sMidIndex][0],
-        y: sMedian[sMidIndex][1]
-      };
-      
-      const midDist = this.getDistance(uMidScaled, sMidPoint);
-      if (midDist > 250) {
+      if (averageDist > this.standardDiagonal * 0.08 || maxDist > this.standardDiagonal * 0.18) {
         score -= 10;
-        errors.push(`第 ${i + 1} 笔行笔轨迹偏离 (没写在线上)`);
+        errors.push(`第 ${i + 1} 笔行笔轨迹偏离`);
       }
 
-      // ------------------------------------------------------------------
-      // 核心算法升级 (Anti-Cheat)：笔画走向向量的余弦相似度分析
-      // ------------------------------------------------------------------
-      const vxU = uEnd.x - uStart.x;
-      const vyU = uEnd.y - uStart.y;
-      const vxS = sEnd.x - sStart.x;
-      const vyS = sEnd.y - sStart.y;
-
+      const vxU = userEnd.x - userStart.x;
+      const vyU = userEnd.y - userStart.y;
+      const vxS = standardEnd.x - standardStart.x;
+      const vyS = standardEnd.y - standardStart.y;
       const magU = Math.sqrt(vxU * vxU + vyU * vyU);
       const magS = Math.sqrt(vxS * vxS + vyS * vyS);
-      
-      // 短点画不测算方向
       if (magU > 20 && magS > 20) {
-        const dotProduct = vxU * vxS + vyU * vyS;
-        const cosTheta = dotProduct / (magU * magS);
-        
-        // 余弦角 < 0.5 (即夹角 > 60 度)，方向严重偏离
-        if (cosTheta < 0.5) {
-          score -= 15;
-          errors.push(`第 ${i + 1} 笔运笔方向严重偏离`);
-        }
-        // < 0 (即夹角 > 90 度)，倒插笔
+        const cosTheta = (vxU * vxS + vyU * vyS) / (magU * magS);
         if (cosTheta < 0) {
-          score -= 25;
-          errors.push(`第 ${i + 1} 笔出现了倒插笔 (反向写)`);
+          score -= 18;
+          errors.push(`第 ${i + 1} 笔方向反了`);
+        } else if (cosTheta < 0.45) {
+          score -= 10;
+          errors.push(`第 ${i + 1} 笔运笔方向偏差较大`);
         }
+      }
+
+      const userLength = this.getStrokeLength(userStroke);
+      const standardLength = Math.max(1, this.getStrokeLength(standardStroke));
+      const lengthRatio = userLength / standardLength;
+      if (lengthRatio < 0.45 || lengthRatio > 1.9) {
+        score -= 6;
+        errors.push(`第 ${i + 1} 笔长短比例不稳`);
       }
     }
 
-    // ====================================================================
-    // 维度 3. 专家汇总聚合
-    // ====================================================================
-    score = Math.max(0, Math.round(score)); 
-    
+    score = Math.max(0, Math.round(score));
+
     if (score >= 85) {
-      suggestions.push('书写非常规范，结构比例绝佳，继续保持！');
+      suggestions.push('书写非常规范，继续保持。');
     } else if (score >= 60) {
-      suggestions.push('基本结构正确，但请多留意笔画的起始与交接位置。');
+      suggestions.push('整体结构基本正确，重点留意起笔、收笔和运笔方向。');
     } else {
-      suggestions.push('建议退回详情页重新观察红色笔顺动画，多加练习定能突破。');
+      suggestions.push('建议放慢速度，逐笔对照动画练习。');
     }
 
     return {
       score,
-      errors: [...new Set(errors)], // Set 去重
+      errors: [...new Set(errors)],
       suggestions,
-      isPassed: score >= 60
+      isPassed: score >= 60,
     };
   }
 
-  private getDistance(p1: { x: number; y: number }, p2: { x: number; y: number }): number {
-    return Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2));
+  private buildDisplaySpaceStandardStrokes(medians: number[][][]): VecPoint[][] {
+    if (!medians.length) return [];
+    const rawPoints = medians.flat().map((point) => ({ x: point[0], y: point[1] }));
+    const bounds = this.getBounds(rawPoints);
+    const flipY = (y: number) => bounds.minY + bounds.maxY - y;
+    return medians.map((stroke) =>
+      stroke.map((point) => ({
+        x: point[0],
+        y: flipY(point[1]),
+      }))
+    );
+  }
+
+  private getBounds(points: VecPoint[]): Bounds {
+    const xs = points.map((point) => point.x);
+    const ys = points.map((point) => point.y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    return {
+      minX,
+      minY,
+      maxX,
+      maxY,
+      width: Math.max(1, maxX - minX),
+      height: Math.max(1, maxY - minY),
+    };
+  }
+
+  private fitUserStrokesToStandardBounds(userStrokes: Stroke[]): VecPoint[][] {
+    const rawPoints = userStrokes.flat().map((point) => ({ x: point.x, y: point.y }));
+    const userBounds = this.getBounds(rawPoints);
+    const scale = Math.min(
+      this.standardBounds.width / userBounds.width,
+      this.standardBounds.height / userBounds.height
+    );
+    const scaledWidth = userBounds.width * scale;
+    const scaledHeight = userBounds.height * scale;
+    const offsetX =
+      this.standardBounds.minX +
+      (this.standardBounds.width - scaledWidth) / 2 -
+      userBounds.minX * scale;
+    const offsetY =
+      this.standardBounds.minY +
+      (this.standardBounds.height - scaledHeight) / 2 -
+      userBounds.minY * scale;
+
+    return userStrokes.map((stroke) =>
+      stroke.map((point) => ({
+        x: point.x * scale + offsetX,
+        y: point.y * scale + offsetY,
+      }))
+    );
+  }
+
+  private resampleStroke(stroke: VecPoint[], sampleCount: number): VecPoint[] {
+    if (stroke.length <= 1) {
+      return Array.from({ length: sampleCount }, () => ({ ...stroke[0] }));
+    }
+
+    const totalLength = this.getStrokeLength(stroke);
+    if (totalLength === 0) {
+      return Array.from({ length: sampleCount }, () => ({ ...stroke[0] }));
+    }
+
+    const interval = totalLength / (sampleCount - 1);
+    const sampled: VecPoint[] = [{ ...stroke[0] }];
+    let accumulated = 0;
+    let previous = stroke[0];
+    let targetDistance = interval;
+
+    for (let i = 1; i < stroke.length; i += 1) {
+      const current = stroke[i];
+      let segmentLength = this.getDistance(previous, current);
+      while (
+        segmentLength > 0 &&
+        accumulated + segmentLength >= targetDistance &&
+        sampled.length < sampleCount - 1
+      ) {
+        const ratio = (targetDistance - accumulated) / segmentLength;
+        const point = {
+          x: previous.x + (current.x - previous.x) * ratio,
+          y: previous.y + (current.y - previous.y) * ratio,
+        };
+        sampled.push(point);
+        previous = point;
+        segmentLength = this.getDistance(previous, current);
+        accumulated = targetDistance;
+        targetDistance += interval;
+      }
+      accumulated += segmentLength;
+      previous = current;
+    }
+
+    while (sampled.length < sampleCount - 1) {
+      sampled.push({ ...stroke[stroke.length - 1] });
+    }
+    sampled.push({ ...stroke[stroke.length - 1] });
+    return sampled;
+  }
+
+  private getStrokeLength(stroke: VecPoint[]): number {
+    let total = 0;
+    for (let i = 1; i < stroke.length; i += 1) {
+      total += this.getDistance(stroke[i - 1], stroke[i]);
+    }
+    return total;
+  }
+
+  private getDistance(p1: VecPoint, p2: VecPoint): number {
+    return Math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2);
   }
 }

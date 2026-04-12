@@ -190,12 +190,6 @@ const getPointerPos = (e: any) => {
     if (typeof e.detail?.x === 'number' && typeof e.detail?.y === 'number') {
       return clampToCanvas(e.detail.x, e.detail.y);
     }
-    if (typeof e.x === 'number' && typeof e.y === 'number') {
-      return clampToCanvas(e.x, e.y);
-    }
-    if (typeof e.layerX === 'number' && typeof e.layerY === 'number') {
-      return clampToCanvas(e.layerX, e.layerY);
-    }
     if (typeof e.offsetX === 'number' && typeof e.offsetY === 'number') {
       return clampToCanvas(e.offsetX, e.offsetY);
     }

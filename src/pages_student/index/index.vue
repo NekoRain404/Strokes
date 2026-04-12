@@ -375,7 +375,7 @@ const onSearch = () => {
         }
       }
       matched.sort((a, b) => a.score - b.score || a.index - b.index);
-      results.value = matched.slice(0, maxSearchResults).map((item) => item.char);
+      results.value = matched.map((item) => item.char);
     } else {
       // 【汉字引擎】：传统的中文直接匹配模式
       results.value = allChars.filter(c => c.includes(key)).slice(0, maxSearchResults);

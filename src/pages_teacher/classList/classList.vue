@@ -3,23 +3,34 @@
     <view class="header">
       <view class="back-btn" @click="goBack">‹ 返回</view>
       <text class="title">三年级二班 学情追踪</text>
-      <text class="subtitle">共 {{ studentList.length }} 名学生 · 实时数据排行</text>
+      <text class="subtitle">共 {{ studentCards.length }} 名学生 · 实时数据排行</text>
     </view>
 
-    <!-- 顶部分类 Tab -->
-    <view class="tab-bar">
-      <view class="tab active">综合成绩排行</view>
-      <view class="tab">进步最快榜</view>
-      <view class="tab">预警关注单</view>
+    <view class="member-editor card-base">
+      <view class="member-editor-head">
+        <text class="member-editor-title">班级成员管理</text>
+        <text class="member-editor-subtitle">新增成员后，作业页会直接使用这里的学生名单。</text>
+      </view>
+      <view class="member-editor-form">
+        <input class="member-input" v-model="newStudentName" placeholder="输入学生姓名，例如：阿依努尔" />
+        <button size="mini" class="member-add-btn" @click="addStudent">添加</button>
+      </view>
+      <view class="member-chip-list" v-if="classMembers.length">
+        <view class="member-chip" v-for="member in classMembers" :key="member.id">
+          <text class="member-chip-name">{{ member.name }}</text>
+          <text class="member-chip-edit" @click="renameStudent(member.id, member.name)">改名</text>
+          <text class="member-chip-del" @click="removeStudent(member.id)">删除</text>
+        </view>
+      </view>
     </view>
 
     <!-- 学生名单瀑布流 -->
     <scroll-view class="student-list" scroll-y>
-      <view class="empty-state" v-if="studentList.length === 0">
+      <view class="empty-state" v-if="studentCards.length === 0">
         <text class="empty-icon">📊</text>
-        <text class="empty-text">当前还没有可汇总的学生练习记录。</text>
+        <text class="empty-text">当前班级还没有成员，请先添加学生。</text>
       </view>
-      <view class="student-card card-base" v-for="(stu, index) in studentList" :key="stu.id">
+      <view class="student-card card-base" v-for="(stu, index) in studentCards" :key="stu.id">
         <!-- 左侧：排名与头像 -->
         <view class="s-left">
           <text class="rank" :class="{ 'top3': index < 3 }">{{ index + 1 }}</text>
@@ -32,7 +43,7 @@
           <view class="s-tags">
             <text class="tag pass" v-if="stu.avgScore >= 80">优秀</text>
             <text class="tag warn" v-if="stu.avgScore < 60">需关注</text>
-            <text class="tag normal">已练 {{ stu.count }} 字</text>
+            <text class="tag normal">已练 {{ stu.count }} 次</text>
           </view>
         </view>
 
@@ -63,35 +74,73 @@
  * =========================================================================
  */
 import { ref, onMounted } from 'vue';
+import { onShow } from '@dcloudio/uni-app';
 import { StorageService } from '@/services/storageService';
 import { buildClassStats, type StudentClassStats } from '@/utils/stats';
 
 const goBack = () => uni.navigateBack();
-
-const studentNameMap: Record<string, string> = {
-  stu_001: '张小明',
-  stu_002: '艾力夏提',
-  stu_003: '古丽米热',
-  stu_004: '迪丽达尔',
-  stu_005: '王浩宇',
-};
-
-const studentList = ref<StudentClassStats[]>([]);
+const classMembers = ref<Array<{ id: string; name: string }>>([]);
+const studentCards = ref<StudentClassStats[]>([]);
+const newStudentName = ref('');
 
 const loadClassStats = async () => {
+  classMembers.value = await StorageService.getClassMembers();
   const buckets = await StorageService.getAllStudentRecords();
+  const bucketById = new Map(buckets.map((bucket) => [bucket.id, bucket.records]));
   const derived = buildClassStats(
-    buckets.map((bucket) => ({
-      id: bucket.id,
-      name: studentNameMap[bucket.id] || bucket.id,
-      records: bucket.records,
+    classMembers.value.map((member) => ({
+      id: member.id,
+      name: member.name,
+      records: bucketById.get(member.id) || [],
     }))
   );
+  const derivedMap = new Map(derived.map((item) => [item.id, item]));
+  studentCards.value = classMembers.value.map((member) => (
+    derivedMap.get(member.id) || {
+      id: member.id,
+      name: member.name,
+      avgScore: 0,
+      count: 0,
+      trend: 0,
+    }
+  ));
+};
 
-  studentList.value = derived;
+const addStudent = async () => {
+  if (!newStudentName.value.trim()) {
+    uni.showToast({ title: '请先输入学生姓名', icon: 'none' });
+    return;
+  }
+  await StorageService.addClassMember(newStudentName.value);
+  newStudentName.value = '';
+  await loadClassStats();
+  uni.showToast({ title: '班级成员已添加', icon: 'success' });
+};
+
+const removeStudent = async (studentId: string) => {
+  await StorageService.removeClassMember(studentId);
+  await loadClassStats();
+  uni.showToast({ title: '班级成员已删除', icon: 'none' });
+};
+
+const renameStudent = async (studentId: string, currentName: string) => {
+  uni.showModal({
+    title: '修改学生姓名',
+    editable: true,
+    placeholderText: currentName,
+    content: currentName,
+    success: async (res) => {
+      const value = res.content?.trim();
+      if (!res.confirm || !value || value === currentName) return;
+      await StorageService.renameClassMember(studentId, value);
+      await loadClassStats();
+      uni.showToast({ title: '姓名已更新', icon: 'success' });
+    },
+  });
 };
 
 onMounted(loadClassStats);
+onShow(loadClassStats);
 </script>
 
 <style scoped>
@@ -101,9 +150,18 @@ onMounted(loadClassStats);
 .title { font-size: 44rpx; font-weight: bold; color: #333; display: block; margin-bottom: 10rpx;}
 .subtitle { font-size: 24rpx; color: #888; }
 
-.tab-bar { display: flex; background: #fff; border-radius: 40rpx; padding: 10rpx; margin-bottom: 30rpx; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.02);}
-.tab { flex: 1; text-align: center; font-size: 26rpx; color: #666; padding: 16rpx 0; border-radius: 30rpx; transition: all 0.3s;}
-.tab.active { background: #3498db; color: #fff; font-weight: bold; box-shadow: 0 4rpx 15rpx rgba(52, 152, 219, 0.3);}
+.member-editor { background: #fff; border-radius: 24rpx; padding: 30rpx; margin-bottom: 30rpx; }
+.member-editor-head { margin-bottom: 20rpx; }
+.member-editor-title { display: block; font-size: 30rpx; font-weight: bold; color: #333; }
+.member-editor-subtitle { display: block; margin-top: 8rpx; font-size: 22rpx; color: #888; }
+.member-editor-form { display: flex; gap: 16rpx; align-items: center; margin-bottom: 20rpx; }
+.member-input { flex: 1; height: 76rpx; background: #f7f9fc; border-radius: 18rpx; padding: 0 24rpx; font-size: 26rpx; }
+.member-add-btn { background: #3498db; color: #fff; border-radius: 18rpx; padding: 0 24rpx; }
+.member-chip-list { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.member-chip { display: inline-flex; align-items: center; gap: 12rpx; background: #f7f9fc; border-radius: 999rpx; padding: 12rpx 18rpx; }
+.member-chip-name { font-size: 24rpx; color: #333; }
+.member-chip-edit { font-size: 22rpx; color: #3498db; }
+.member-chip-del { font-size: 22rpx; color: #dd524d; }
 
 .student-list { flex: 1; overflow-y: auto; }
 .empty-state { background: #fff; border-radius: 24rpx; padding: 60rpx 30rpx; text-align: center; color: #999; }

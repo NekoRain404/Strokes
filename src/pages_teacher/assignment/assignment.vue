@@ -45,6 +45,24 @@
         <text class="label">截止日期</text>
         <text class="value">{{ deadline }} (明晚)</text>
       </view>
+      <view class="param-item column">
+        <text class="label">作业对象</text>
+        <view class="target-summary">
+          <text class="target-count">已选 {{ selectedStudentIds.length }}/{{ classMembers.length }} 人</text>
+          <text class="target-action" @click="toggleAllStudents">{{ isAllStudentsSelected ? '取消全选' : '全选全班' }}</text>
+        </view>
+        <view class="target-list">
+          <view
+            class="target-chip"
+            :class="{ active: selectedStudentIds.includes(member.id) }"
+            v-for="member in classMembers"
+            :key="member.id"
+            @click="toggleStudent(member.id)"
+          >
+            {{ member.name }}
+          </view>
+        </view>
+      </view>
     </view>
 
     <!-- ========================================== -->
@@ -80,6 +98,7 @@
         <text class="active-title">{{ assignmentOverview.activeAssignment.title }}</text>
         <text class="active-meta">字数 {{ assignmentOverview.activeAssignment.chars.length }} · 每字 {{ assignmentOverview.activeAssignment.count }} 遍 · 截止 {{ assignmentOverview.activeAssignment.deadline }}</text>
         <text class="active-meta">已完成 {{ assignmentOverview.activeCompletedStudents }}/{{ assignmentOverview.activeTargetStudents }} 人 · 完成率 {{ assignmentOverview.activeCompletionRate }}%</text>
+        <text class="active-meta">面向学生：{{ formatTargetNames(assignmentOverview.activeAssignment.targetStudentIds) }}</text>
         <view class="active-char-list">
           <view class="mini-char-chip" v-for="char in assignmentOverview.activeAssignment.chars" :key="char">{{ char }}</view>
         </view>
@@ -121,7 +140,7 @@
  *    以供后续学生端 (WritePractice) 检测并上报任务进度。
  * =========================================================================
  */
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import charIndexData from '@/data/search_index.json';
 
@@ -132,6 +151,8 @@ const results = ref<string[]>([]);       // 检索匹配命中缓冲池
 const practiceCount = ref(3);            // 默认要求书写遍数
 const assignmentTitle = ref('');
 const deadline = ref('2026-04-13');      // 目标期限
+const classMembers = ref<Array<{ id: string; name: string }>>([]);
+const selectedStudentIds = ref<string[]>([]);
 const assignmentOverview = ref({
   activeAssignment: null as Awaited<ReturnType<typeof StorageService.getTeacherAssignmentOverview>>['activeAssignment'],
   assignments: [] as Awaited<ReturnType<typeof StorageService.getTeacherAssignmentOverview>>['assignments'],
@@ -183,7 +204,38 @@ const changeCount = (val: number) => {
 import { StorageService } from '@/services/storageService';
 
 const loadAssignmentOverview = async () => {
+  classMembers.value = await StorageService.getClassMembers();
+  if (selectedStudentIds.value.length === 0) {
+    selectedStudentIds.value = classMembers.value.map((member) => member.id);
+  } else {
+    selectedStudentIds.value = selectedStudentIds.value.filter((studentId) => (
+      classMembers.value.some((member) => member.id === studentId)
+    ));
+  }
   assignmentOverview.value = await StorageService.getTeacherAssignmentOverview();
+};
+
+const isAllStudentsSelected = computed(() => (
+  classMembers.value.length > 0 && selectedStudentIds.value.length === classMembers.value.length
+));
+
+const toggleStudent = (studentId: string) => {
+  if (selectedStudentIds.value.includes(studentId)) {
+    selectedStudentIds.value = selectedStudentIds.value.filter((id) => id !== studentId);
+    return;
+  }
+  selectedStudentIds.value = [...selectedStudentIds.value, studentId];
+};
+
+const toggleAllStudents = () => {
+  selectedStudentIds.value = isAllStudentsSelected.value
+    ? []
+    : classMembers.value.map((member) => member.id);
+};
+
+const formatTargetNames = (targetStudentIds: string[]) => {
+  const nameMap = new Map(classMembers.value.map((member) => [member.id, member.name]));
+  return targetStudentIds.map((studentId) => nameMap.get(studentId) || studentId).join('、');
 };
 
 /**
@@ -191,11 +243,17 @@ const loadAssignmentOverview = async () => {
  * 封装完整配置包并抛至异步全局服务
  */
 const submitAssignment = async () => {
+  if (selectedStudentIds.value.length === 0) {
+    uni.showToast({ title: '请至少选择 1 名学生', icon: 'none' });
+    return;
+  }
+
   const assignment = {
     title: assignmentTitle.value.trim() || `今日生字巩固：${selectedChars.value.join('、')}`,
     chars: selectedChars.value,
     count: practiceCount.value,
     deadline: deadline.value,
+    targetStudentIds: selectedStudentIds.value,
     time: Date.now(),
   };
   
@@ -237,8 +295,15 @@ onShow(loadAssignmentOverview);
 /* 属性调优参数卡片 */
 .params-card { padding: 40rpx; background: #fff; margin-bottom: 40rpx; }
 .param-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30rpx; }
+.param-item.column { flex-direction: column; align-items: stretch; gap: 16rpx; }
 .label { font-size: 30rpx; color: #333; }
 .title-input { flex: 1; text-align: right; font-size: 28rpx; color: #333; }
+.target-summary { display: flex; justify-content: space-between; align-items: center; }
+.target-count { font-size: 24rpx; color: #666; }
+.target-action { font-size: 24rpx; color: #3498db; }
+.target-list { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.target-chip { padding: 12rpx 18rpx; border-radius: 999rpx; background: #f0f3f7; color: #666; font-size: 24rpx; }
+.target-chip.active { background: #3498db; color: #fff; }
 .stepper { display: flex; align-items: center; background: #f0f0f0; border-radius: 40rpx; overflow: hidden; }
 .step-btn { width: 80rpx; height: 70rpx; display: flex; align-items: center; justify-content: center; font-size: 40rpx; background: #e0e0e0; transition: background 0.2s; }
 .step-btn:active { background: #d0d0d0; }

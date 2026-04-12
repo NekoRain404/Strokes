@@ -15,6 +15,11 @@ export interface AssignmentRecord {
   status: 'active' | 'completed';
 }
 
+export interface ClassMember {
+  id: string;
+  name: string;
+}
+
 export interface StudentAssignmentView extends AssignmentRecord {
   pendingChars: string[];
   completedCount: number;
@@ -34,14 +39,80 @@ export interface StudentAssignmentView extends AssignmentRecord {
  * =========================================================================
  */
 export const StorageService = {
-  getDefaultStudentIds(): string[] {
-    return ['stu_001', 'stu_002', 'stu_003', 'stu_004', 'stu_005'];
+  getDefaultClassMembers(): ClassMember[] {
+    return [
+      { id: 'stu_001', name: '张小明' },
+      { id: 'stu_002', name: '艾力夏提' },
+      { id: 'stu_003', name: '古丽米热' },
+      { id: 'stu_004', name: '迪丽达尔' },
+      { id: 'stu_005', name: '王浩宇' },
+    ];
+  },
+
+  async getClassMembers(classId: string = 'class_001'): Promise<ClassMember[]> {
+    const storedMembers = await this.getJsonValue<ClassMember[]>('class_members', classId, []);
+    const normalized = storedMembers
+      .filter((member): member is ClassMember => !!member && typeof member.id === 'string' && typeof member.name === 'string')
+      .map((member) => ({ id: member.id.trim(), name: member.name.trim() }))
+      .filter((member) => member.id && member.name);
+
+    if (normalized.length > 0) {
+      return normalized;
+    }
+
+    const fallbackMembers = this.getDefaultClassMembers();
+    await this.setJsonValue('class_members', fallbackMembers, classId);
+    return fallbackMembers;
+  },
+
+  async saveClassMembers(members: ClassMember[], classId: string = 'class_001'): Promise<void> {
+    const sanitized = members
+      .map((member) => ({ id: member.id.trim(), name: member.name.trim() }))
+      .filter((member) => member.id && member.name);
+    await this.setJsonValue('class_members', sanitized, classId);
+  },
+
+  async addClassMember(name: string, classId: string = 'class_001'): Promise<ClassMember[]> {
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      return this.getClassMembers(classId);
+    }
+
+    const members = await this.getClassMembers(classId);
+    const nextId = `stu_${Date.now()}`;
+    const nextMembers = [...members, { id: nextId, name: trimmedName }];
+    await this.saveClassMembers(nextMembers, classId);
+    return nextMembers;
+  },
+
+  async removeClassMember(studentId: string, classId: string = 'class_001'): Promise<ClassMember[]> {
+    const members = await this.getClassMembers(classId);
+    const nextMembers = members.filter((member) => member.id !== studentId);
+    await this.saveClassMembers(nextMembers, classId);
+    return nextMembers;
+  },
+
+  async renameClassMember(studentId: string, name: string, classId: string = 'class_001'): Promise<ClassMember[]> {
+    const trimmedName = name.trim();
+    const members = await this.getClassMembers(classId);
+    const nextMembers = members.map((member) => (
+      member.id === studentId && trimmedName
+        ? { ...member, name: trimmedName }
+        : member
+    ));
+    await this.saveClassMembers(nextMembers, classId);
+    return nextMembers;
+  },
+
+  async getDefaultStudentIds(classId: string = 'class_001'): Promise<string[]> {
+    const members = await this.getClassMembers(classId);
+    return members.map((member) => member.id);
   },
 
   normalizeAssignmentRecord(raw: any, classId: string = 'class_001'): AssignmentRecord {
     const targetStudentIds = Array.isArray(raw?.targetStudentIds) && raw.targetStudentIds.length > 0
       ? raw.targetStudentIds
-      : this.getDefaultStudentIds();
+      : this.getDefaultClassMembers().map((member) => member.id);
     const createdAt = Number(raw?.createdAt || raw?.time || Date.now());
     const chars = Array.isArray(raw?.chars)
       ? raw.chars.filter((char: unknown) => typeof char === 'string' && char.trim())
@@ -186,9 +257,13 @@ export const StorageService = {
    * 异步管理作业信箱系统
    */
   async publishAssignment(assignment: any, classId: string = 'class_001'): Promise<void> {
+    const defaultStudentIds = await this.getDefaultStudentIds(classId);
     const record = this.normalizeAssignmentRecord(
       {
         ...assignment,
+        targetStudentIds: Array.isArray(assignment?.targetStudentIds) && assignment.targetStudentIds.length > 0
+          ? assignment.targetStudentIds
+          : defaultStudentIds,
         id: assignment?.id || `assignment_${Date.now()}`,
         classId,
         createdAt: assignment?.createdAt || Date.now(),
@@ -226,6 +301,7 @@ export const StorageService = {
     const assignments = await this.getAssignmentList(classId);
     const activeAssignment = assignments.find((assignment) => assignment.status === 'active');
     if (!activeAssignment) return null;
+    if (!activeAssignment.targetStudentIds.includes(studentId)) return null;
     return this.buildStudentAssignmentView(activeAssignment, studentId);
   },
 
@@ -264,6 +340,9 @@ export const StorageService = {
     if (activeIndex === -1) return null;
 
     const assignment = this.normalizeAssignmentRecord(assignments[activeIndex], classId);
+    if (!assignment.targetStudentIds.includes(studentId)) {
+      return null;
+    }
     const completedChars = new Set(assignment.completedCharsByStudent[studentId] || []);
     if (!assignment.chars.includes(char)) {
       return this.buildStudentAssignmentView(assignment, studentId);

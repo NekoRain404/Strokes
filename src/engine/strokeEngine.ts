@@ -18,12 +18,14 @@ export class StrokeEngine {
   private ctx: CanvasRenderingContext2D; // 画布渲染上下文
   private size: number;                  // 画布物理尺寸 (方形)
   private scale: number;                 // 基于 1024x1024 基准系的缩放比例
-  private visualShiftRatio: number;      // 视觉校准偏移比例
+  private horizontalShiftRatio: number;  // 横向视觉校准偏移比例
+  private verticalShiftRatio: number;    // 纵向视觉校准偏移比例
 
   constructor(ctx: CanvasRenderingContext2D, size: number) {
     this.ctx = ctx;
     this.size = size;
-    this.visualShiftRatio = 0.1;
+    this.horizontalShiftRatio = 0.15;
+    this.verticalShiftRatio = 0.1;
     // 对齐 hanzi-writer 的 Positioner：固定使用 [0,-124] -> [1024,900] 视口。
     const padding = 20;
     this.scale = (size - padding * 2) / 1024;
@@ -83,9 +85,10 @@ export class StrokeEngine {
     // 这里直接对齐 hanzi-writer 的 Positioner，不再自行估算字形包围盒。
     // 视口固定为 x:[0,1024], y:[-124,900]，再叠加统一 padding。
     // -------------------------------------------------------------
-    const visualShift = this.size * this.visualShiftRatio;
-    const xOffset = 20 - visualShift;
-    const yOffset = 124 * this.scale + 20 + visualShift;
+    const horizontalShift = this.size * this.horizontalShiftRatio;
+    const verticalShift = this.size * this.verticalShiftRatio;
+    const xOffset = 20 - horizontalShift;
+    const yOffset = 124 * this.scale + 20 + verticalShift;
     const tx = (x: number) => xOffset + x * this.scale;
     const ty = (y: number) => this.size - (yOffset + y * this.scale);
 

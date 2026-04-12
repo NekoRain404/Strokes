@@ -27,6 +27,10 @@
     <!-- 作业属性配置面板 -->
     <!-- ========================================== -->
     <view class="params-card card-base">
+      <view class="param-item">
+        <text class="label">作业标题</text>
+        <input class="title-input" v-model="assignmentTitle" placeholder="例如：第 3 课生字巩固" />
+      </view>
       <!-- 次数步进器 -->
       <view class="param-item">
         <text class="label">练习遍数</text>
@@ -66,6 +70,42 @@
         下发给全班学生
       </button>
     </view>
+
+    <view class="board card-base">
+      <view class="board-header">
+        <text class="board-title">当前作业</text>
+        <text class="board-tag" v-if="assignmentOverview.activeAssignment">进行中</text>
+      </view>
+      <view v-if="assignmentOverview.activeAssignment" class="active-card">
+        <text class="active-title">{{ assignmentOverview.activeAssignment.title }}</text>
+        <text class="active-meta">字数 {{ assignmentOverview.activeAssignment.chars.length }} · 每字 {{ assignmentOverview.activeAssignment.count }} 遍 · 截止 {{ assignmentOverview.activeAssignment.deadline }}</text>
+        <text class="active-meta">已完成 {{ assignmentOverview.activeCompletedStudents }}/{{ assignmentOverview.activeTargetStudents }} 人 · 完成率 {{ assignmentOverview.activeCompletionRate }}%</text>
+        <view class="active-char-list">
+          <view class="mini-char-chip" v-for="char in assignmentOverview.activeAssignment.chars" :key="char">{{ char }}</view>
+        </view>
+      </view>
+      <view v-else class="empty-board">当前没有进行中的作业。</view>
+    </view>
+
+    <view class="board card-base">
+      <view class="board-header">
+        <text class="board-title">最近作业</text>
+        <text class="board-tag light">共 {{ assignmentOverview.totalCount }} 份</text>
+      </view>
+      <view v-if="assignmentOverview.assignments.length" class="history-list">
+        <view class="history-item" v-for="item in assignmentOverview.assignments.slice(0, 5)" :key="item.id">
+          <view class="history-main">
+            <text class="history-title">{{ item.title }}</text>
+            <text class="history-meta">{{ item.chars.join('、') }}</text>
+          </view>
+          <view class="history-side">
+            <text class="history-status" :class="item.status">{{ item.status === 'active' ? '进行中' : '已归档' }}</text>
+            <text class="history-progress">{{ item.completedStudentIds.length }}/{{ item.targetStudentIds.length }}</text>
+          </view>
+        </view>
+      </view>
+      <view v-else class="empty-board">还没有发布过作业。</view>
+    </view>
   </view>
 </template>
 
@@ -81,15 +121,25 @@
  *    以供后续学生端 (WritePractice) 检测并上报任务进度。
  * =========================================================================
  */
-import { ref } from 'vue';
-import charIndexData from '@/data/char_index.json';
+import { ref, onMounted } from 'vue';
+import { onShow } from '@dcloudio/uni-app';
+import charIndexData from '@/data/search_index.json';
 
 // --- 表单模型定义 ---
 const selectedChars = ref<string[]>([]); // 购物车容器
 const searchKey = ref('');               // 搜索词探针
 const results = ref<string[]>([]);       // 检索匹配命中缓冲池
 const practiceCount = ref(3);            // 默认要求书写遍数
-const deadline = ref('2026-04-11');      // 目标期限
+const assignmentTitle = ref('');
+const deadline = ref('2026-04-13');      // 目标期限
+const assignmentOverview = ref({
+  activeAssignment: null as Awaited<ReturnType<typeof StorageService.getTeacherAssignmentOverview>>['activeAssignment'],
+  assignments: [] as Awaited<ReturnType<typeof StorageService.getTeacherAssignmentOverview>>['assignments'],
+  totalCount: 0,
+  activeCompletedStudents: 0,
+  activeTargetStudents: 0,
+  activeCompletionRate: 0,
+});
 
 // 引用外部极速字典集
 const allChars: string[] = charIndexData;
@@ -132,25 +182,35 @@ const changeCount = (val: number) => {
 
 import { StorageService } from '@/services/storageService';
 
+const loadAssignmentOverview = async () => {
+  assignmentOverview.value = await StorageService.getTeacherAssignmentOverview();
+};
+
 /**
  * 发布系统流转指令
  * 封装完整配置包并抛至异步全局服务
  */
 const submitAssignment = async () => {
   const assignment = {
+    title: assignmentTitle.value.trim() || `今日生字巩固：${selectedChars.value.join('、')}`,
     chars: selectedChars.value,
     count: practiceCount.value,
     deadline: deadline.value,
-    time: Date.now()
+    time: Date.now(),
   };
   
   await StorageService.publishAssignment(assignment);
   
   uni.showToast({ title: '作业已成功下发', icon: 'success' });
-  setTimeout(() => uni.navigateBack(), 1500);
+  selectedChars.value = [];
+  assignmentTitle.value = '';
+  await loadAssignmentOverview();
 };
 
 const goBack = () => uni.navigateBack();
+
+onMounted(loadAssignmentOverview);
+onShow(loadAssignmentOverview);
 </script>
 
 <style scoped>
@@ -178,6 +238,7 @@ const goBack = () => uni.navigateBack();
 .params-card { padding: 40rpx; background: #fff; margin-bottom: 40rpx; }
 .param-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30rpx; }
 .label { font-size: 30rpx; color: #333; }
+.title-input { flex: 1; text-align: right; font-size: 28rpx; color: #333; }
 .stepper { display: flex; align-items: center; background: #f0f0f0; border-radius: 40rpx; overflow: hidden; }
 .step-btn { width: 80rpx; height: 70rpx; display: flex; align-items: center; justify-content: center; font-size: 40rpx; background: #e0e0e0; transition: background 0.2s; }
 .step-btn:active { background: #d0d0d0; }
@@ -200,4 +261,28 @@ const goBack = () => uni.navigateBack();
 .confirm-btn { border-radius: 50rpx; height: 100rpx; background: #c04848; box-shadow: 0 10rpx 30rpx rgba(192,72,72,0.3); transition: all 0.2s; }
 .confirm-btn[disabled] { background: #ccc; box-shadow: none; }
 .confirm-btn:not([disabled]):active { transform: translateY(4rpx); }
+
+.board { background: #fff; padding: 32rpx; margin-top: 30rpx; }
+.board:last-child { margin-bottom: 180rpx; }
+.board-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20rpx; }
+.board-title { font-size: 30rpx; font-weight: bold; color: #333; }
+.board-tag { font-size: 22rpx; color: #fff; background: #4a90e2; padding: 6rpx 16rpx; border-radius: 999rpx; }
+.board-tag.light { background: #eef4fb; color: #4a90e2; }
+.active-card { display: flex; flex-direction: column; gap: 16rpx; }
+.active-title { font-size: 32rpx; font-weight: bold; color: #222; }
+.active-meta { font-size: 24rpx; color: #666; line-height: 1.6; }
+.active-char-list { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.mini-char-chip { min-width: 56rpx; padding: 12rpx 16rpx; text-align: center; background: #f6f8fb; border-radius: 16rpx; font-size: 28rpx; color: #333; }
+.history-list { display: flex; flex-direction: column; gap: 16rpx; }
+.history-item { display: flex; justify-content: space-between; align-items: center; padding: 20rpx 0; border-top: 1rpx solid #f0f0f0; }
+.history-item:first-child { border-top: 0; padding-top: 0; }
+.history-main { flex: 1; display: flex; flex-direction: column; gap: 8rpx; padding-right: 20rpx; }
+.history-title { font-size: 28rpx; color: #222; font-weight: 600; }
+.history-meta { font-size: 22rpx; color: #888; }
+.history-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8rpx; }
+.history-status { font-size: 22rpx; font-weight: bold; }
+.history-status.active { color: #4a90e2; }
+.history-status.completed { color: #7f8c8d; }
+.history-progress { font-size: 22rpx; color: #666; }
+.empty-board { font-size: 24rpx; color: #999; padding: 20rpx 0; }
 </style>

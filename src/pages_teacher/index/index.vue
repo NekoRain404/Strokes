@@ -73,6 +73,30 @@
       </view>
     </view>
 
+    <view class="assignment-status-card card-base" @click="goTo('assignment')">
+      <view class="assignment-status-head">
+        <view>
+          <text class="assignment-status-title">作业闭环看板</text>
+          <text class="assignment-status-subtitle">{{ assignmentStatus.title }}</text>
+        </view>
+        <text class="assignment-status-link">查看详情 ›</text>
+      </view>
+      <view class="assignment-status-body">
+        <view class="assignment-metric">
+          <text class="assignment-metric-value">{{ assignmentStatus.total }}</text>
+          <text class="assignment-metric-label">累计作业</text>
+        </view>
+        <view class="assignment-metric">
+          <text class="assignment-metric-value">{{ assignmentStatus.completed }}/{{ assignmentStatus.target }}</text>
+          <text class="assignment-metric-label">当前完成人数</text>
+        </view>
+        <view class="assignment-metric">
+          <text class="assignment-metric-value">{{ assignmentStatus.rate }}%</text>
+          <text class="assignment-metric-label">当前完成率</text>
+        </view>
+      </view>
+    </view>
+
     <view class="offline-status-card card-base">
       <view class="offline-status-head">
         <view>
@@ -173,6 +197,13 @@ const offlineStatus = ref({
   lastPackLabel: '',
   updatedAtText: '未记录',
 });
+const assignmentStatus = ref({
+  title: '当前没有进行中的作业',
+  total: 0,
+  completed: 0,
+  target: 0,
+  rate: 0,
+});
 
 const formatTime = (timestamp?: number) => {
   if (!timestamp) return '未记录';
@@ -191,6 +222,17 @@ const refreshOfflineStatus = () => {
     lastPackTotal: meta?.total ?? 0,
     lastPackLabel: meta?.label || '',
     updatedAtText: formatTime(meta?.updatedAt),
+  };
+};
+
+const refreshAssignmentStatus = async () => {
+  const overview = await StorageService.getTeacherAssignmentOverview();
+  assignmentStatus.value = {
+    title: overview.activeAssignment?.title || '当前没有进行中的作业',
+    total: overview.totalCount,
+    completed: overview.activeCompletedStudents,
+    target: overview.activeTargetStudents,
+    rate: overview.activeCompletionRate,
   };
 };
 
@@ -293,10 +335,12 @@ const backToSelect = () => uni.reLaunch({ url: '/pages/index/index' });
 onMounted(async () => {
   await loadStats();
   refreshOfflineStatus();
+  await refreshAssignmentStatus();
 });
 
 onShow(() => {
   refreshOfflineStatus();
+  refreshAssignmentStatus();
 });
 </script>
 
@@ -386,3 +430,12 @@ onShow(() => {
 .r-bar { height: 100%; background: #3498db; border-radius: 6rpx; transition: width 0.5s ease; }
 .r-score { font-size: 24rpx; color: #666; width: 60rpx; }
 </style>
+.assignment-status-card { background: #fff; padding: 30rpx; margin-bottom: 40rpx; }
+.assignment-status-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24rpx; }
+.assignment-status-title { display: block; font-size: 30rpx; font-weight: bold; color: #333; }
+.assignment-status-subtitle { display: block; margin-top: 8rpx; font-size: 24rpx; color: #7f8c8d; }
+.assignment-status-link { font-size: 24rpx; color: #3498db; }
+.assignment-status-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20rpx; }
+.assignment-metric { background: #f7fafc; border-radius: 20rpx; padding: 24rpx 16rpx; text-align: center; }
+.assignment-metric-value { display: block; font-size: 34rpx; font-weight: 800; color: #2c3e50; }
+.assignment-metric-label { display: block; margin-top: 8rpx; font-size: 20rpx; color: #7f8c8d; }

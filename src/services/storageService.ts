@@ -1,5 +1,27 @@
 import type { PracticeRecord } from '@/utils/stats';
 
+export interface AssignmentRecord {
+  id: string;
+  title: string;
+  classId: string;
+  chars: string[];
+  count: number;
+  deadline: string;
+  createdAt: number;
+  updatedAt: number;
+  targetStudentIds: string[];
+  completedCharsByStudent: Record<string, string[]>;
+  completedStudentIds: string[];
+  status: 'active' | 'completed';
+}
+
+export interface StudentAssignmentView extends AssignmentRecord {
+  pendingChars: string[];
+  completedCount: number;
+  totalCount: number;
+  isDone: boolean;
+}
+
 /**
  * =========================================================================
  * 【丝路书韵】架构服务层 - 异步持久化存储服务 (Storage Service V2.0)
@@ -12,6 +34,102 @@ import type { PracticeRecord } from '@/utils/stats';
  * =========================================================================
  */
 export const StorageService = {
+  getDefaultStudentIds(): string[] {
+    return ['stu_001', 'stu_002', 'stu_003', 'stu_004', 'stu_005'];
+  },
+
+  normalizeAssignmentRecord(raw: any, classId: string = 'class_001'): AssignmentRecord {
+    const targetStudentIds = Array.isArray(raw?.targetStudentIds) && raw.targetStudentIds.length > 0
+      ? raw.targetStudentIds
+      : this.getDefaultStudentIds();
+    const createdAt = Number(raw?.createdAt || raw?.time || Date.now());
+    const chars = Array.isArray(raw?.chars)
+      ? raw.chars.filter((char: unknown) => typeof char === 'string' && char.trim())
+      : [];
+
+    const completedCharsByStudent = raw?.completedCharsByStudent && typeof raw.completedCharsByStudent === 'object'
+      ? Object.fromEntries(
+          Object.entries(raw.completedCharsByStudent).map(([studentId, value]) => [
+            studentId,
+            Array.isArray(value) ? value.filter((char): char is string => typeof char === 'string') : [],
+          ])
+        )
+      : {};
+
+    const completedStudentIds = Array.isArray(raw?.completedStudentIds)
+      ? raw.completedStudentIds.filter((studentId: unknown): studentId is string => typeof studentId === 'string')
+      : [];
+
+    const status: AssignmentRecord['status'] = raw?.status === 'completed' ? 'completed' : 'active';
+
+    return {
+      id: String(raw?.id || `assignment_${createdAt}`),
+      title: String(raw?.title || `生字作业 ${chars.join('、')}`),
+      classId: String(raw?.classId || classId),
+      chars,
+      count: Math.max(1, Number(raw?.count) || 1),
+      deadline: String(raw?.deadline || ''),
+      createdAt,
+      updatedAt: Number(raw?.updatedAt || createdAt),
+      targetStudentIds,
+      completedCharsByStudent,
+      completedStudentIds,
+      status,
+    };
+  },
+
+  buildStudentAssignmentView(assignment: AssignmentRecord, studentId: string): StudentAssignmentView {
+    const completedChars = assignment.completedCharsByStudent[studentId] || [];
+    const pendingChars = assignment.chars.filter((char) => !completedChars.includes(char));
+
+    return {
+      ...assignment,
+      pendingChars,
+      completedCount: completedChars.length,
+      totalCount: assignment.chars.length,
+      isDone: pendingChars.length === 0,
+    };
+  },
+
+  async getAssignmentList(classId: string = 'class_001'): Promise<AssignmentRecord[]> {
+    const fallback = await this.fetchLegacyAssignmentRecord(classId);
+    const records = await this.getJsonValue<AssignmentRecord[]>('assignment_list', classId, fallback ? [fallback] : []);
+    const normalized = records
+      .map((record) => this.normalizeAssignmentRecord(record, classId))
+      .sort((a, b) => b.createdAt - a.createdAt);
+
+    if (fallback && !normalized.some((record) => record.id === fallback.id)) {
+      normalized.unshift(fallback);
+    }
+
+    return normalized;
+  },
+
+  async saveAssignmentList(assignments: AssignmentRecord[], classId: string = 'class_001'): Promise<void> {
+    await this.setJsonValue(
+      'assignment_list',
+      assignments.map((assignment) => this.normalizeAssignmentRecord(assignment, classId)),
+      classId
+    );
+  },
+
+  async fetchLegacyAssignmentRecord(classId: string = 'class_001'): Promise<AssignmentRecord | null> {
+    return new Promise((resolve) => {
+      uni.getStorage({
+        key: `assignment_${classId}`,
+        success: (res) => {
+          try {
+            const parsed = JSON.parse(res.data);
+            resolve(this.normalizeAssignmentRecord(parsed, classId));
+          } catch {
+            resolve(null);
+          }
+        },
+        fail: () => resolve(null),
+      });
+    });
+  },
+
   /**
    * 异步安全提取练习记录
    * @param userId 全局会话的独立沙箱 ID
@@ -68,29 +186,120 @@ export const StorageService = {
    * 异步管理作业信箱系统
    */
   async publishAssignment(assignment: any, classId: string = 'class_001'): Promise<void> {
+    const record = this.normalizeAssignmentRecord(
+      {
+        ...assignment,
+        id: assignment?.id || `assignment_${Date.now()}`,
+        classId,
+        createdAt: assignment?.createdAt || Date.now(),
+        updatedAt: Date.now(),
+      },
+      classId
+    );
+
+    const assignments = await this.getAssignmentList(classId);
+    const nextAssignments = assignments.filter((item) => item.id !== record.id);
+
+    if (record.status === 'active') {
+      for (const item of nextAssignments) {
+        if (item.status === 'active') {
+          item.status = 'completed';
+          item.updatedAt = Date.now();
+        }
+      }
+    }
+
+    nextAssignments.unshift(record);
+    await this.saveAssignmentList(nextAssignments, classId);
+
     return new Promise((resolve) => {
       uni.setStorage({
         key: `assignment_${classId}`,
-        data: JSON.stringify(assignment),
-        success: () => resolve()
+        data: JSON.stringify(record),
+        success: () => resolve(),
+        fail: () => resolve(),
       });
     });
   },
 
-  async fetchAssignment(classId: string = 'class_001'): Promise<any> {
-    return new Promise((resolve) => {
-      uni.getStorage({
-        key: `assignment_${classId}`,
-        success: (res) => {
-          try {
-            resolve(JSON.parse(res.data));
-          } catch {
-            resolve(null);
-          }
-        },
-        fail: () => resolve(null)
+  async fetchAssignment(classId: string = 'class_001', studentId: string = 'stu_001'): Promise<StudentAssignmentView | null> {
+    const assignments = await this.getAssignmentList(classId);
+    const activeAssignment = assignments.find((assignment) => assignment.status === 'active');
+    if (!activeAssignment) return null;
+    return this.buildStudentAssignmentView(activeAssignment, studentId);
+  },
+
+  async getTeacherAssignmentOverview(classId: string = 'class_001'): Promise<{
+    activeAssignment: AssignmentRecord | null;
+    assignments: AssignmentRecord[];
+    totalCount: number;
+    activeCompletedStudents: number;
+    activeTargetStudents: number;
+    activeCompletionRate: number;
+  }> {
+    const assignments = await this.getAssignmentList(classId);
+    const activeAssignment = assignments.find((assignment) => assignment.status === 'active') || null;
+    const activeCompletedStudents = activeAssignment?.completedStudentIds.length || 0;
+    const activeTargetStudents = activeAssignment?.targetStudentIds.length || 0;
+
+    return {
+      activeAssignment,
+      assignments,
+      totalCount: assignments.length,
+      activeCompletedStudents,
+      activeTargetStudents,
+      activeCompletionRate: activeTargetStudents > 0
+        ? Math.round((activeCompletedStudents / activeTargetStudents) * 100)
+        : 0,
+    };
+  },
+
+  async markAssignmentCharCompleted(
+    char: string,
+    studentId: string = 'stu_001',
+    classId: string = 'class_001'
+  ): Promise<StudentAssignmentView | null> {
+    const assignments = await this.getAssignmentList(classId);
+    const activeIndex = assignments.findIndex((assignment) => assignment.status === 'active');
+    if (activeIndex === -1) return null;
+
+    const assignment = this.normalizeAssignmentRecord(assignments[activeIndex], classId);
+    const completedChars = new Set(assignment.completedCharsByStudent[studentId] || []);
+    if (!assignment.chars.includes(char)) {
+      return this.buildStudentAssignmentView(assignment, studentId);
+    }
+
+    completedChars.add(char);
+    assignment.completedCharsByStudent[studentId] = Array.from(completedChars);
+
+    const isStudentDone = assignment.chars.every((assignmentChar) => completedChars.has(assignmentChar));
+    if (isStudentDone && !assignment.completedStudentIds.includes(studentId)) {
+      assignment.completedStudentIds.push(studentId);
+    }
+
+    if (
+      assignment.targetStudentIds.length > 0 &&
+      assignment.targetStudentIds.every((targetStudentId) => assignment.completedStudentIds.includes(targetStudentId))
+    ) {
+      assignment.status = 'completed';
+    }
+
+    assignment.updatedAt = Date.now();
+    assignments[activeIndex] = assignment;
+    await this.saveAssignmentList(assignments, classId);
+
+    if (assignment.status === 'active') {
+      await new Promise((resolve) => {
+        uni.setStorage({
+          key: `assignment_${classId}`,
+          data: JSON.stringify(assignment),
+          success: () => resolve(true),
+          fail: () => resolve(true),
+        });
       });
-    });
+    }
+
+    return this.buildStudentAssignmentView(assignment, studentId);
   },
 
   async getAllStudentRecords(): Promise<Array<{ id: string; records: PracticeRecord[] }>> {

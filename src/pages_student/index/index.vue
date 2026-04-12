@@ -260,8 +260,8 @@ onShow(async () => {
   favCount.value = favs.length;
   
   // 彻底废除同步读取作业
-  const assignment = await StorageService.fetchAssignment();
-  hasAssignment.value = !!(assignment && assignment.chars && assignment.chars.length > 0);
+  const assignment = await StorageService.fetchAssignment('class_001', studentId);
+  hasAssignment.value = !!(assignment && assignment.pendingChars && assignment.pendingChars.length > 0);
 
   // 同步加载孩子的真实积分余额 (AI 语音造句等赚取的积分)
   userPoints.value = await StorageService.getNumberValue('student_points', studentId, 0);
@@ -478,9 +478,9 @@ const goToFavorites = () => {
 };
 
 const checkAssignment = async () => {
-  const assignment = await StorageService.fetchAssignment();
-  if (assignment && assignment.chars && assignment.chars.length > 0) {
-    const nextChar = assignment.chars[0]; // 自动跳转到作业列表的第一个字
+  const assignment = await StorageService.fetchAssignment('class_001', studentId);
+  if (assignment && assignment.pendingChars && assignment.pendingChars.length > 0) {
+    const nextChar = assignment.pendingChars[0];
     uni.showToast({ title: `开始今日作业：${nextChar}`, icon: 'none' });
     setTimeout(() => {
       goToDetail(nextChar);

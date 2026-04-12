@@ -181,13 +181,12 @@ const savePracticeRecord = async (result: EvaluateResult) => {
   await StorageService.appendRecord(newRecord, studentId);
 
   // 2. 作业联动打卡：如果是在写教师布置的作业，且分数达标，则将其移出待办队列
-  const assignment = await StorageService.fetchAssignment();
-  if (assignment && assignment.chars && assignment.chars.includes(currentChar.value)) {
+  const assignment = await StorageService.fetchAssignment('class_001', studentId);
+  if (assignment && assignment.pendingChars && assignment.pendingChars.includes(currentChar.value)) {
     if (result.score >= 60) {
-      assignment.chars = assignment.chars.filter((c: string) => c !== currentChar.value);
-      await StorageService.publishAssignment(assignment);
-      console.log(`[WritePractice] 达标！已将 ${currentChar.value} 从作业待办中移除`);
-      if (assignment.chars.length === 0) {
+      const updatedAssignment = await StorageService.markAssignmentCharCompleted(currentChar.value, studentId, 'class_001');
+      console.log(`[WritePractice] 达标！已将 ${currentChar.value} 标记为作业完成`);
+      if (updatedAssignment && updatedAssignment.pendingChars.length === 0) {
         setTimeout(() => uni.showToast({ title: '🎊 恭喜！今日作业全部完成！', icon: 'none', duration: 3000 }), 1500);
       }
     }

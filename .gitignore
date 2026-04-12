@@ -24,14 +24,17 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+src/config/baidu.local.json
 
 # editor and OS files
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
+.qwen/
 *.swp
 *.swo
+*.orig
 
 # uni-app / HBuilderX local files
 .hbuilderx/
@@ -40,3 +43,6 @@ unpackage/
 # test artifacts
 playwright-report/
 test-results/
+
+# local script caches
+scripts/cache/

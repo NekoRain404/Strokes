@@ -7,9 +7,12 @@
 import Tesseract from 'tesseract.js';
 // #endif
 import { baiduOcrConfig, isBaiduOcrConfigured } from '@/config/baiduOcr';
+import { baiduSpeechConfig, isBaiduSpeechConfigured } from '@/config/baiduSpeech';
 
-let baiduAccessToken = '';
-let baiduAccessTokenExpiresAt = 0;
+let baiduOcrAccessToken = '';
+let baiduOcrAccessTokenExpiresAt = 0;
+let baiduSpeechAccessToken = '';
+let baiduSpeechAccessTokenExpiresAt = 0;
 let innerAudioPlayer: any = null;
 let h5AudioPlayer: HTMLAudioElement | null = null;
 let h5AudioObjectUrl = '';
@@ -31,6 +34,14 @@ const getBaiduTokenEndpoint = (): string => {
   return baiduOcrConfig.tokenEndpoint;
 };
 
+const getBaiduSpeechTokenEndpoint = (): string => {
+  // #ifdef H5
+  return '/__baidu_ocr_token';
+  // #endif
+
+  return baiduSpeechConfig.tokenEndpoint;
+};
+
 const getBaiduOcrEndpoint = (mode: OCRMode): string => {
   const endpoint = mode === 'handwriting' ? baiduOcrConfig.handwritingEndpoint : baiduOcrConfig.generalEndpoint;
 
@@ -47,7 +58,7 @@ const getBaiduTtsEndpoint = (): string => {
   return '/__baidu_tts_api';
   // #endif
 
-  return 'https://tsn.baidu.com/text2audio';
+  return baiduSpeechConfig.ttsEndpoint;
 };
 
 const getBaiduSttEndpoint = (): string => {
@@ -55,15 +66,7 @@ const getBaiduSttEndpoint = (): string => {
   return '/__baidu_stt_api';
   // #endif
 
-  // #ifdef APP-PLUS
-  return 'https://vop.baidu.com/server_api';
-  // #endif
-
-  // #ifdef MP-WEIXIN
-  return 'https://vop.baidu.com/server_api';
-  // #endif
-
-  return 'https://vop.baidu.com/server_api';
+  return baiduSpeechConfig.sttEndpoint;
 };
 
 const serializeRequestData = (data: UniApp.RequestOptions['data'], contentType?: string): string | undefined => {
@@ -338,8 +341,8 @@ const ensureBaiduAccessToken = async (): Promise<string> => {
     throw new Error('请先在 src/config/baiduOcr.ts 中填写百度 OCR 的 API Key 和 Secret Key');
   }
 
-  if (baiduAccessToken && Date.now() < baiduAccessTokenExpiresAt) {
-    return baiduAccessToken;
+  if (baiduOcrAccessToken && Date.now() < baiduOcrAccessTokenExpiresAt) {
+    return baiduOcrAccessToken;
   }
 
   const tokenUrl = `${getBaiduTokenEndpoint()}?grant_type=client_credentials&client_id=${encodeURIComponent(baiduOcrConfig.apiKey)}&client_secret=${encodeURIComponent(baiduOcrConfig.secretKey)}`;
@@ -352,9 +355,33 @@ const ensureBaiduAccessToken = async (): Promise<string> => {
     throw new Error(tokenResponse.error_description || '百度 OCR access_token 获取失败');
   }
 
-  baiduAccessToken = tokenResponse.access_token;
-  baiduAccessTokenExpiresAt = Date.now() + Math.max((Number(tokenResponse.expires_in) || 0) - 300, 60) * 1000;
-  return baiduAccessToken;
+  baiduOcrAccessToken = tokenResponse.access_token;
+  baiduOcrAccessTokenExpiresAt = Date.now() + Math.max((Number(tokenResponse.expires_in) || 0) - 300, 60) * 1000;
+  return baiduOcrAccessToken;
+};
+
+const ensureBaiduSpeechAccessToken = async (): Promise<string> => {
+  if (!isBaiduSpeechConfigured()) {
+    throw new Error('请先在 src/config/baiduSpeech.ts 中填写百度语音的 AppID、API Key 和 Secret Key');
+  }
+
+  if (baiduSpeechAccessToken && Date.now() < baiduSpeechAccessTokenExpiresAt) {
+    return baiduSpeechAccessToken;
+  }
+
+  const tokenUrl = `${getBaiduSpeechTokenEndpoint()}?grant_type=client_credentials&client_id=${encodeURIComponent(baiduSpeechConfig.apiKey)}&client_secret=${encodeURIComponent(baiduSpeechConfig.secretKey)}`;
+  const tokenResponse = await request<{ access_token?: string; expires_in?: number; error_description?: string }>({
+    url: tokenUrl,
+    method: 'GET',
+  });
+
+  if (!tokenResponse.access_token) {
+    throw new Error(tokenResponse.error_description || '百度语音 access_token 获取失败');
+  }
+
+  baiduSpeechAccessToken = tokenResponse.access_token;
+  baiduSpeechAccessTokenExpiresAt = Date.now() + Math.max((Number(tokenResponse.expires_in) || 0) - 300, 60) * 1000;
+  return baiduSpeechAccessToken;
 };
 
 const requestBaiduOcr = async (base64Image: string, mode: OCRMode): Promise<string> => {
@@ -390,7 +417,7 @@ const requestBaiduOcr = async (base64Image: string, mode: OCRMode): Promise<stri
 };
 
 const buildBaiduTtsUrl = async (text: string): Promise<string> => {
-  const accessToken = await ensureBaiduAccessToken();
+  const accessToken = await ensureBaiduSpeechAccessToken();
   const endpoint = getBaiduTtsEndpoint();
   const params = new URLSearchParams({
     tex: text,
@@ -407,8 +434,17 @@ const buildBaiduTtsUrl = async (text: string): Promise<string> => {
   return `${endpoint}?${params.toString()}`;
 };
 
+const normalizeBaiduSpeechError = (message: string): string => {
+  const normalized = String(message || '').trim();
+  if (!normalized) return '百度语音服务调用失败';
+  if (normalized.includes('No permission to access data') || normalized.includes('err_subcode') || normalized.includes('502')) {
+    return '当前百度应用未开通语音能力，请在百度 AI 控制台为该应用开通语音合成/语音识别权限';
+  }
+  return normalized;
+};
+
 const requestBaiduStt = async (audio: AudioPayload): Promise<string> => {
-  const accessToken = await ensureBaiduAccessToken();
+  const accessToken = await ensureBaiduSpeechAccessToken();
   const response = await request<{ err_no?: number; err_msg?: string; result?: string[] }>({
     url: getBaiduSttEndpoint(),
     method: 'POST',
@@ -686,7 +722,7 @@ const playBaiduTtsOnH5 = async (text: string): Promise<void> => {
 
   if (!contentType.startsWith('audio/')) {
     const payload = await response.json().catch(() => ({}));
-    throw new Error(payload?.err_msg || payload?.error_msg || '百度 TTS 返回了非音频内容');
+    throw new Error(normalizeBaiduSpeechError(payload?.err_msg || payload?.error_msg || '百度 TTS 返回了非音频内容'));
   }
 
   const blob = await response.blob();
@@ -699,6 +735,59 @@ const playBaiduTtsOnH5 = async (text: string): Promise<void> => {
   h5AudioObjectUrl = URL.createObjectURL(blob);
   h5AudioPlayer = new Audio(h5AudioObjectUrl);
   await h5AudioPlayer.play();
+};
+
+const tryReadDownloadedFileText = async (filePath: string): Promise<string | null> => {
+  // #ifdef APP-PLUS
+  return new Promise((resolve) => {
+    plus.io.resolveLocalFileSystemURL(
+      filePath,
+      (entry: any) => {
+        entry.file(
+          (file: PlusIoFile) => {
+            const reader = new plus.io.FileReader();
+            reader.onloadend = () => resolve(String(reader.result || ''));
+            reader.onerror = () => resolve(null);
+            reader.readAsText(file, 'utf-8');
+          },
+          () => resolve(null)
+        );
+      },
+      () => resolve(null)
+    );
+  });
+  // #endif
+
+  // #ifdef MP-WEIXIN
+  return new Promise((resolve) => {
+    const fs = (globalThis as any).wx.getFileSystemManager();
+    fs.readFile({
+      filePath,
+      encoding: 'utf8',
+      success: (res: any) => resolve(String(res.data || '')),
+      fail: () => resolve(null),
+    });
+  });
+  // #endif
+
+  return null;
+};
+
+const assertDownloadedTtsFileIsAudio = async (filePath: string) => {
+  const text = await tryReadDownloadedFileText(filePath);
+  const trimmed = String(text || '').trim();
+  if (!trimmed.startsWith('{')) return;
+
+  try {
+    const payload = JSON.parse(trimmed);
+    if (payload?.err_msg || payload?.error_msg) {
+      throw new Error(normalizeBaiduSpeechError(payload.err_msg || payload.error_msg));
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+  }
 };
 
 const playBaiduTtsOnUni = async (text: string): Promise<void> => {
@@ -716,6 +805,7 @@ const playBaiduTtsOnUni = async (text: string): Promise<void> => {
       fail: (error: any) => reject(new Error(error?.errMsg || error?.message || 'TTS 下载失败')),
     });
   });
+  await assertDownloadedTtsFileIsAudio(downloadResult.tempFilePath);
 
   if (!innerAudioPlayer) {
     innerAudioPlayer = uni.createInnerAudioContext();
@@ -841,8 +931,8 @@ export const AIService = {
    */
   playTTS(text: string): void {
     if (!text) return;
-    if (!isBaiduOcrConfigured()) {
-      uni.showToast({ title: '请先配置百度云 Key', icon: 'none' });
+    if (!isBaiduSpeechConfigured()) {
+      uni.showToast({ title: '请先配置百度语音 Key', icon: 'none' });
       return;
     }
 

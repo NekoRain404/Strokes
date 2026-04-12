@@ -1,0 +1,17 @@
+{
+  "ocr": {
+    "apiKey": "YOUR_BAIDU_OCR_API_KEY",
+    "secretKey": "YOUR_BAIDU_OCR_SECRET_KEY",
+    "tokenEndpoint": "https://aip.baidubce.com/oauth/2.0/token",
+    "generalEndpoint": "https://aip.baidubce.com/rest/2.0/ocr/v1/general_basic",
+    "handwritingEndpoint": "https://aip.baidubce.com/rest/2.0/ocr/v1/handwriting"
+  },
+  "speech": {
+    "appId": "YOUR_BAIDU_SPEECH_APP_ID",
+    "apiKey": "YOUR_BAIDU_SPEECH_API_KEY",
+    "secretKey": "YOUR_BAIDU_SPEECH_SECRET_KEY",
+    "tokenEndpoint": "https://aip.baidubce.com/oauth/2.0/token",
+    "ttsEndpoint": "https://tsn.baidu.com/text2audio",
+    "sttEndpoint": "https://vop.baidu.com/server_api"
+  }
+}

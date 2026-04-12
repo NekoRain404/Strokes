@@ -83,9 +83,14 @@
             class="word-card"
             v-for="entry in displayWordEntries"
             :key="entry.word"
-            @click="onWordClick(entry.word)"
+            @click="playWordTTS(entry.word)"
           >
-            <text class="word-title">{{ entry.word }}</text>
+            <view class="word-card-top">
+              <text class="word-title">{{ entry.word }}</text>
+              <view class="word-speaker" @click.stop="playWordEntryTTS(entry)">
+                <text class="word-speaker-icon">🔊</text>
+              </view>
+            </view>
             <text class="word-pinyin" v-if="entry.pinyin">{{ entry.pinyin }}</text>
             <text class="word-meaning" v-if="entry.meaning">{{ entry.meaning }}</text>
           </view>
@@ -356,15 +361,24 @@ const playTTS = () => {
   AIService.playTTS(currentChar.value);
 };
 
+const playWordTTS = (word: string) => {
+  const normalizedWord = String(word || '').trim();
+  if (!normalizedWord) return;
+  AIService.playTTS(normalizedWord);
+};
+
+const playWordEntryTTS = (entry: { word: string; meaning?: string }) => {
+  const word = String(entry?.word || '').trim();
+  const meaning = String(entry?.meaning || '').trim();
+  if (!word) return;
+  const speechText = meaning ? `${word}。释义：${meaning}` : word;
+  AIService.playTTS(speechText);
+};
+
 const goBack = () => uni.navigateBack();
 
 const goToWrite = () => {
   uni.navigateTo({ url: `/pages_student/writePractice/writePractice?char=${currentChar.value}` });
-};
-
-const onWordClick = (word: string) => {
-  const firstChar = word[0];
-  uni.navigateTo({ url: `/pages_student/charDetail/charDetail?char=${firstChar}` });
 };
 
 // --- AI 语音造句互动逻辑 ---
@@ -524,9 +538,17 @@ onUnmounted(() => {
   transform: scale(0.92);
   box-shadow: 0 2rpx 5rpx rgba(0,0,0,0.02);
 }
+.word-card-top { display: flex; align-items: center; justify-content: center; gap: 18rpx; }
 .word-title { font-size: 34rpx; color: #333; font-weight: 700; text-align: center; }
+.word-speaker {
+  width: 54rpx; height: 54rpx; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(192, 72, 72, 0.1); flex-shrink: 0;
+}
+.word-speaker:active { transform: scale(0.92); background: rgba(192, 72, 72, 0.16); }
+.word-speaker-icon { font-size: 26rpx; color: #c04848; }
 .word-pinyin { font-size: 22rpx; color: #c04848; text-align: center; }
-.word-meaning { font-size: 22rpx; color: #7a726e; line-height: 1.6; text-align: left; }
+.word-meaning { font-size: 22rpx; color: #7a726e; line-height: 1.6; text-align: center; }
 .words-empty { background: #fff; padding: 28rpx 30rpx; border-radius: 25rpx; font-size: 24rpx; color: #8b817b; text-align: center; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.03); }
 
 /* AI 语音造句互动区 */

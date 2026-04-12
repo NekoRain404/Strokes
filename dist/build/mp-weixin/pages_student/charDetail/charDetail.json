@@ -1,6 +1,0 @@
-{
-  "navigationBarTitleText": "学字详情",
-  "usingComponents": {
-    "stroke-player": "../../components/StrokePlayer"
-  }
-}

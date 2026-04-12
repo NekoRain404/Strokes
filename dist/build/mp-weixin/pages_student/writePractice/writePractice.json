@@ -1,7 +1,0 @@
-{
-  "navigationBarTitleText": "书写练习",
-  "usingComponents": {
-    "tian-grid-canvas": "../../components/TianGridCanvas",
-    "score-panel": "../../components/ScorePanel"
-  }
-}

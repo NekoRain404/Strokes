@@ -34,6 +34,7 @@
     "build:quickapp-webview": "uni build -p quickapp-webview",
     "build:quickapp-webview-huawei": "uni build -p quickapp-webview-huawei",
     "build:quickapp-webview-union": "uni build -p quickapp-webview-union",
+    "secrets:apply": "node scripts/apply-local-secrets.js",
     "type-check": "vue-tsc --noEmit",
     "data:sync": "node scripts/sync-chars.js",
     "data:index": "node scripts/generate-index.js",

@@ -1,6 +1,0 @@
-{
-  "navigationBarTitleText": "AI PPT 课件",
-  "usingComponents": {
-    "stroke-player": "../../components/StrokePlayer"
-  }
-}

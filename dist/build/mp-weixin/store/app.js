@@ -1,1 +1,0 @@
-"use strict";const e=require("../common/vendor.js"),o=e.defineStore("app",{state:()=>({role:e.index.getStorageSync("role")||null,locale:e.index.getStorageSync("locale")||"zh-Hans"}),actions:{setRole(o){this.role=o,e.index.setStorageSync("role",o)},setLocale(o){this.locale=o,e.index.setStorageSync("locale",o)}}});exports.useAppStore=o;

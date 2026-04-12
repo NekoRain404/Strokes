@@ -50,9 +50,9 @@
             "sdkConfigs" : {
                 "speech" : {
                     "baidu" : {
-                        "appid" : "122831358",
-                        "apikey" : "B4BZ0JQQAfQsn4MLAGN7ktfN",
-                        "secretkey" : "vDLrTMmDoF90IMR2U8hTk6aARG2KBZ4Z"
+                        "appid" : "YOUR_BAIDU_SPEECH_APP_ID",
+                        "apikey" : "YOUR_BAIDU_SPEECH_API_KEY",
+                        "secretkey" : "YOUR_BAIDU_SPEECH_SECRET_KEY"
                     }
                 }
             }

@@ -27,8 +27,6 @@ export class WriteEngine {
   private minWidth = 4;
   private maxWidth = 22;
   private lastWidth = 14;
-  private minPointDistance = 1.5;
-  private interpolationStep = 3;
 
   constructor(ctx: CanvasRenderingContext2D, size: number) {
     this.ctx = ctx;
@@ -42,24 +40,10 @@ export class WriteEngine {
   }
 
   moveStroke(x: number, y: number) {
-    if (this.currentStroke.length === 0) return;
-
-    const lastPoint = this.currentStroke[this.currentStroke.length - 1];
-    const now = Date.now();
-    const distance = Math.hypot(x - lastPoint.x, y - lastPoint.y);
-    if (distance < this.minPointDistance) return;
-
-    const segments = Math.max(1, Math.ceil(distance / this.interpolationStep));
-    for (let i = 1; i <= segments; i += 1) {
-      const ratio = i / segments;
-      this.currentStroke.push({
-        x: lastPoint.x + (x - lastPoint.x) * ratio,
-        y: lastPoint.y + (y - lastPoint.y) * ratio,
-        t: lastPoint.t + (now - lastPoint.t) * ratio,
-      });
+    if (this.currentStroke.length > 0) {
+      this.currentStroke.push({ x, y, t: Date.now() });
+      this.draw(); 
     }
-
-    this.draw();
   }
 
   endStroke() {

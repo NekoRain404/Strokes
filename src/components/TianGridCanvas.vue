@@ -60,7 +60,7 @@
  *    指针，触发 V8 引擎垃圾回收 (GC)，杜绝 SPA 单页应用中极其致命的 OOM 闪退。
  * =========================================================================
  */
-import { onMounted, onUnmounted, getCurrentInstance } from 'vue';
+import { ref, onMounted, getCurrentInstance } from 'vue';
 import { WriteEngine, type Stroke } from '@/engine/writeEngine';
 
 const props = defineProps({
@@ -80,21 +80,6 @@ let engine: WriteEngine | null = null;
 let canvasRect: any = null; // 用于修正触摸坐标系统
 let isDrawing = false;      // 桌面端鼠标按压状态锁
 const visualYOffset = props.size * 0.12;
-
-const removeGlobalMouseListeners = () => {
-  // #ifdef H5
-  window.removeEventListener('mousemove', onWindowMouseMove);
-  window.removeEventListener('mouseup', onWindowMouseUp);
-  // #endif
-};
-
-const attachGlobalMouseListeners = () => {
-  // #ifdef H5
-  removeGlobalMouseListeners();
-  window.addEventListener('mousemove', onWindowMouseMove);
-  window.addEventListener('mouseup', onWindowMouseUp);
-  // #endif
-};
 
 /**
  * 环境感知：初始化底层 2D 绘图接口
@@ -234,7 +219,6 @@ const onTouchStart = (e: any) => {
 };
 const onMouseDown = (e: any) => {
   isDrawing = true;
-  attachGlobalMouseListeners();
   onTouchStart(e);
 };
 
@@ -248,9 +232,6 @@ const onTouchMove = (e: any) => {
   engine?.moveStroke(x, y);
 };
 const onMouseMove = (e: any) => {
-  // #ifdef H5
-  return;
-  // #endif
   onTouchMove(e);
 };
 
@@ -265,16 +246,6 @@ const onMouseUp = () => {
     isDrawing = false;
     onTouchEnd();
   }
-  removeGlobalMouseListeners();
-};
-
-const onWindowMouseMove = (e: MouseEvent) => {
-  if (!isDrawing) return;
-  onTouchMove(e);
-};
-
-const onWindowMouseUp = () => {
-  onMouseUp();
 };
 
 // 交互代理：直接委托底层的 Engine 去修改状态并重绘
@@ -288,14 +259,19 @@ defineExpose({
   }
 });
 
+/**
+ * 终极性能防线：彻底释放采集画布内存
+ * 学生写字极易产生庞大的密集点阵 (Thousands of Coordinates)
+ */
+import { onUnmounted } from 'vue';
+
 onUnmounted(() => {
-  removeGlobalMouseListeners();
   if (engine) {
     engine.clear();
-    engine = null;
+    engine = null; // 解除对大块内存的指针引用，触发 GC
+    console.log('[TianGridCanvas] 书写画板已安全释放');
   }
   canvasRect = null;
-  console.log('[TianGridCanvas] 书写画板已安全释放');
 });
 
 /**

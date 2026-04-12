@@ -300,15 +300,15 @@ const goBack = () => uni.navigateBack();
 .back-circle {
   width: 80rpx; height: 80rpx; background: #fff; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-size: 50rpx; color: #666; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.05);
+  font-size: 45rpx; color: #666; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.05);
   transition: opacity 0.2s;
 }
 .back-circle:active { opacity: 0.7; }
 
 /* 拼音居中排版 */
 .center-char { text-align: center; }
-.p-text { font-size: 28rpx; color: #c04848; font-weight: bold; display: block; }
-.c-text { font-size: 60rpx; color: #333; font-weight: bold; }
+.p-text { font-size: 25.2rpx; color: #c04848; font-weight: bold; display: block; }
+.c-text { font-size: 54rpx; color: #333; font-weight: bold; }
 
 .help-icon {
   width: 60rpx; height: 60rpx; border: 2rpx solid #ddd; border-radius: 50%;
@@ -332,7 +332,7 @@ const goBack = () => uni.navigateBack();
 .writing-tips {
   margin-top: 60rpx; display: flex; flex-direction: column; gap: 15rpx;
 }
-.t-item { font-size: 24rpx; color: #999; text-align: center; }
+.t-item { font-size: 21.6rpx; color: #999; text-align: center; }
 
 /* 拍照测评按钮（科幻教育风） */
 .photo-eval-btn {
@@ -341,10 +341,10 @@ const goBack = () => uni.navigateBack();
   border: 2rpx solid #ffebeb; transition: transform 0.2s; cursor: pointer;
 }
 .photo-eval-btn:active { transform: scale(0.95); background: #fdf2f2; }
-.p-icon { font-size: 50rpx; }
+.p-icon { font-size: 45rpx; }
 .p-text-col { display: flex; flex-direction: column; }
-.p-t1 { font-size: 30rpx; font-weight: bold; color: #c04848; margin-bottom: 5rpx; }
-.p-t2 { font-size: 22rpx; color: #888; }
+.p-t1 { font-size: 27rpx; font-weight: bold; color: #c04848; margin-bottom: 5rpx; }
+.p-t2 { font-size: 19.8rpx; color: #888; }
 
 /* ============================================================ */
 /* 毛玻璃特效弹出层 (Backdrop Filter) */
@@ -369,6 +369,6 @@ const goBack = () => uni.navigateBack();
 }
 
 .bottom-decor {
-  padding-bottom: 40rpx; font-size: 22rpx; color: #ddd; letter-spacing: 4rpx;
+  padding-bottom: 40rpx; font-size: 19.8rpx; color: #ddd; letter-spacing: 4rpx;
 }
 </style>

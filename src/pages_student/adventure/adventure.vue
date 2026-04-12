@@ -176,7 +176,7 @@ const goCurrentSentenceLevel = () => {
 
 .mode-title {
   display: block;
-  font-size: 30rpx;
+  font-size: 27rpx;
   color: #2f2a28;
   font-weight: 800;
 }
@@ -184,7 +184,7 @@ const goCurrentSentenceLevel = () => {
 .mode-desc {
   display: block;
   margin-top: 10rpx;
-  font-size: 24rpx;
+  font-size: 21.6rpx;
   color: #7b6e67;
   line-height: 1.6;
 }
@@ -195,14 +195,14 @@ const goCurrentSentenceLevel = () => {
   border-radius: 999rpx;
   background: #fce6df;
   color: #c04848;
-  font-size: 22rpx;
+  font-size: 19.8rpx;
   font-weight: 700;
 }
 
 .hero-title {
   display: block;
   margin-top: 20rpx;
-  font-size: 52rpx;
+  font-size: 46.8rpx;
   font-weight: 900;
   color: #2f2a28;
 }
@@ -210,7 +210,7 @@ const goCurrentSentenceLevel = () => {
 .hero-desc {
   display: block;
   margin-top: 12rpx;
-  font-size: 26rpx;
+  font-size: 23.4rpx;
   color: #7b6e67;
   line-height: 1.6;
 }
@@ -243,7 +243,7 @@ const goCurrentSentenceLevel = () => {
 .progress-text {
   display: block;
   margin-top: 12rpx;
-  font-size: 24rpx;
+  font-size: 21.6rpx;
   color: #8b7b72;
 }
 
@@ -262,14 +262,14 @@ const goCurrentSentenceLevel = () => {
 
 .summary-label {
   display: block;
-  font-size: 22rpx;
+  font-size: 19.8rpx;
   color: #9a8c84;
 }
 
 .summary-value {
   display: block;
   margin-top: 10rpx;
-  font-size: 30rpx;
+  font-size: 27rpx;
   color: #3c312d;
   font-weight: 800;
 }
@@ -281,7 +281,7 @@ const goCurrentSentenceLevel = () => {
   text-align: center;
   padding: 24rpx 0;
   border-radius: 24rpx;
-  font-size: 30rpx;
+  font-size: 27rpx;
   font-weight: 800;
 }
 
@@ -292,7 +292,7 @@ const goCurrentSentenceLevel = () => {
   text-align: center;
   padding: 20rpx 0;
   border-radius: 20rpx;
-  font-size: 26rpx;
+  font-size: 23.4rpx;
   font-weight: 800;
 }
 
@@ -303,7 +303,7 @@ const goCurrentSentenceLevel = () => {
 .section-title {
   display: block;
   margin: 34rpx 6rpx 20rpx;
-  font-size: 30rpx;
+  font-size: 27rpx;
   color: #c04848;
   font-weight: 800;
 }
@@ -338,14 +338,14 @@ const goCurrentSentenceLevel = () => {
 
 .level-index {
   display: block;
-  font-size: 22rpx;
+  font-size: 19.8rpx;
   color: #948880;
 }
 
 .level-char {
   display: block;
   margin-top: 10rpx;
-  font-size: 68rpx;
+  font-size: 61.2rpx;
   color: #3a302d;
   font-weight: 900;
   line-height: 1;
@@ -354,7 +354,7 @@ const goCurrentSentenceLevel = () => {
 .level-state {
   display: block;
   margin-top: 14rpx;
-  font-size: 24rpx;
+  font-size: 21.6rpx;
   color: #c04848;
   font-weight: 700;
 }

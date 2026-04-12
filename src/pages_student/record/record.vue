@@ -124,20 +124,20 @@ const goToDetail = (char: string) => {
   padding: 80rpx 40rpx 60rpx; border-radius: 0 0 60rpx 60rpx;
   box-shadow: 0 15rpx 40rpx rgba(192, 72, 72, 0.3); margin-bottom: 60rpx;
 }
-.back-btn { font-size: 28rpx; opacity: 0.8; margin-bottom: 30rpx; display: inline-block;}
-.page-title { font-size: 50rpx; font-weight: 900; margin-bottom: 50rpx; display: block; letter-spacing: 4rpx;}
+.back-btn { font-size: 25.2rpx; opacity: 0.8; margin-bottom: 30rpx; display: inline-block;}
+.page-title { font-size: 45rpx; font-weight: 900; margin-bottom: 50rpx; display: block; letter-spacing: 4rpx;}
 
 .stats-row { display: flex; justify-content: space-between; }
 .stat-box { display: flex; flex-direction: column; align-items: center; }
-.val { font-size: 56rpx; font-weight: bold; font-family: 'Courier New', Courier, monospace;}
-.lbl { font-size: 24rpx; opacity: 0.9; margin-top: 10rpx;}
+.val { font-size: 50.4rpx; font-weight: bold; font-family: 'Courier New', Courier, monospace;}
+.lbl { font-size: 21.6rpx; opacity: 0.9; margin-top: 10rpx;}
 
 /* 时间轴容器 */
 .timeline-container { padding: 0 40rpx; }
-.section-title { font-size: 34rpx; font-weight: bold; color: #333; margin-bottom: 40rpx; display: block;}
+.section-title { font-size: 30.6rpx; font-weight: bold; color: #333; margin-bottom: 40rpx; display: block;}
 
 .empty-state { text-align: center; margin-top: 100rpx; color: #999; display: flex; flex-direction: column; align-items: center; gap: 20rpx;}
-.e-icon { font-size: 80rpx; opacity: 0.5;}
+.e-icon { font-size: 72rpx; opacity: 0.5;}
 
 .timeline-item { display: flex; gap: 30rpx; margin-bottom: 30rpx; position: relative;}
 
@@ -159,7 +159,7 @@ const goToDetail = (char: string) => {
 .char-display { 
   width: 100rpx; height: 100rpx; border-radius: 20rpx; 
   display: flex; align-items: center; justify-content: center;
-  font-size: 50rpx; font-weight: bold;
+  font-size: 45rpx; font-weight: bold;
 }
 .char-display.great { background: rgba(76,217,100,0.1); color: #4cd964; }
 .char-display.good { background: rgba(240,173,78,0.1); color: #f0ad4e; }
@@ -167,15 +167,15 @@ const goToDetail = (char: string) => {
 
 .record-info { flex: 1; display: flex; flex-direction: column; gap: 15rpx; }
 .r-header { display: flex; justify-content: space-between; align-items: baseline;}
-.score { font-size: 36rpx; font-weight: 900; }
+.score { font-size: 32.4rpx; font-weight: 900; }
 .score.great { color: #4cd964; }
 .score.good { color: #f0ad4e; }
 .score.bad { color: #dd524d; }
 
-.time { font-size: 22rpx; color: #999; }
+.time { font-size: 19.8rpx; color: #999; }
 
 .r-errors { display: flex; flex-wrap: wrap; gap: 10rpx; }
-.err-tag { font-size: 20rpx; color: #dd524d; background: rgba(221,82,77,0.08); padding: 4rpx 12rpx; border-radius: 8rpx;}
+.err-tag { font-size: 18rpx; color: #dd524d; background: rgba(221,82,77,0.08); padding: 4rpx 12rpx; border-radius: 8rpx;}
 
-.r-perfect { font-size: 22rpx; color: #4cd964; font-weight: 500;}
+.r-perfect { font-size: 19.8rpx; color: #4cd964; font-weight: 500;}
 </style>

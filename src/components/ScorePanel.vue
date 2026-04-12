@@ -169,18 +169,18 @@ const statusText = computed(() => {
 }
 
 .score-val {
-  font-size: 80rpx;
+  font-size: 72rpx;
   font-weight: 900;
   letter-spacing: -2rpx;
 }
 .score-unit {
-  font-size: 28rpx;
+  font-size: 25.2rpx;
   margin-top: 30rpx;
   margin-left: 5rpx;
 }
 
 .status-label {
-  font-size: 32rpx;
+  font-size: 28.8rpx;
   font-weight: bold;
   color: #333;
 }
@@ -195,7 +195,7 @@ const statusText = computed(() => {
 }
 
 .card-header {
-  font-size: 24rpx;
+  font-size: 21.6rpx;
   color: #999;
   margin-bottom: 20rpx;
   letter-spacing: 2rpx;
@@ -218,7 +218,7 @@ const statusText = computed(() => {
   gap: 15rpx;
 }
 .c-tag {
-  font-size: 22rpx;
+  font-size: 19.8rpx;
   font-weight: bold;
 }
 .c-tag.green {
@@ -236,7 +236,7 @@ const statusText = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 60rpx;
+  font-size: 54rpx;
   font-weight: bold;
   color: #eee;
   position: relative;
@@ -252,7 +252,7 @@ const statusText = computed(() => {
   position: absolute;
   bottom: 5rpx;
   left: 10rpx;
-  font-size: 40rpx;
+  font-size: 36rpx;
   color: #dd524d;
 }
 
@@ -266,14 +266,14 @@ const statusText = computed(() => {
 .tag-item {
   background: rgba(221, 82, 77, 0.1);
   color: #dd524d;
-  font-size: 22rpx;
+  font-size: 19.8rpx;
   padding: 6rpx 20rpx;
   border-radius: 10rpx;
   font-weight: bold;
 }
 
 .advice-text {
-  font-size: 28rpx;
+  font-size: 25.2rpx;
   color: #666;
   line-height: 1.6;
   display: block;
@@ -289,7 +289,7 @@ const statusText = computed(() => {
   flex: 1;
   height: 100rpx;
   border-radius: 30rpx;
-  font-size: 30rpx;
+  font-size: 27rpx;
   font-weight: bold;
   display: flex;
   align-items: center;
@@ -335,10 +335,10 @@ const statusText = computed(() => {
   transform: scale(0.95);
 }
 .s-icon {
-  font-size: 32rpx;
+  font-size: 28.8rpx;
 }
 .s-text {
-  font-size: 26rpx;
+  font-size: 23.4rpx;
   color: #c8811a;
   font-weight: bold;
   letter-spacing: 1rpx;

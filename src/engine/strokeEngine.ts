@@ -25,7 +25,7 @@ export class StrokeEngine {
     this.ctx = ctx;
     this.size = size;
     this.horizontalShiftRatio = 0.15;
-    this.verticalShiftRatio = 0.12;
+    this.verticalShiftRatio = 0.15;
     // 对齐 hanzi-writer 的 Positioner：固定使用 [0,-124] -> [1024,900] 视口。
     const padding = 40;
     this.scale = (size - padding * 2) / 1024;

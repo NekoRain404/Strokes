@@ -176,7 +176,7 @@ onMounted(() => {
 
 /* 页面统一标头规范 */
 .slide-title { 
-  font-size: 36rpx; font-weight: bold; color: #c04848; 
+  font-size: 30rpx; font-weight: bold; color: #c04848; 
   border-bottom: 4rpx solid #f0f0f0; padding-bottom: 20rpx;
 }
 
@@ -188,31 +188,31 @@ onMounted(() => {
 .slide-body.final { align-items: center; justify-content: center; }
 
 /* 封面组件视觉 */
-.class-name { font-size: 54rpx; font-weight: 800; color: #333; }
+.class-name { font-size: 45rpx; font-weight: 800; color: #333; }
 .date-text { color: #999; margin: 20rpx 0; }
-.quick-stats { display: flex; gap: 40rpx; color: #666; font-size: 28.8rpx; margin-top: 30rpx; }
+.quick-stats { display: flex; gap: 40rpx; color: #666; font-size: 24rpx; margin-top: 30rpx; }
 
 /* 报错雷达网格视觉 */
 .error-rank-box { background: #fdf2f2; border-radius: 20rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20rpx; border: 2rpx solid #f9e3e3;}
-.rank-char-big { font-size: 90rpx; color: #c04848; font-weight: bold; }
-.rank-label { font-size: 21.6rpx; color: #666; margin-top: 10rpx; }
+.rank-char-big { font-size: 75rpx; color: #c04848; font-weight: bold; }
+.rank-label { font-size: 18rpx; color: #666; margin-top: 10rpx; }
 
 /* 双栏拆分布局体系 */
 .left-demo { flex: 1; background: #fff; border: 2rpx solid #eee; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 20rpx rgba(0,0,0,0.02);}
 .right-tips { flex: 1; display: flex; flex-direction: column; gap: 24rpx; justify-content: center;}
-.tip-h { font-size: 30.6rpx; font-weight: bold; color: #333; margin-bottom: 10rpx; }
-.tip-p { font-size: 25.2rpx; color: #666; line-height: 1.6; }
+.tip-h { font-size: 25.5rpx; font-weight: bold; color: #333; margin-bottom: 10rpx; }
+.tip-p { font-size: 21rpx; color: #666; line-height: 1.6; }
 
 /* 结语总结高亮板 */
 .final-card { background: #fcf8f2; padding: 60rpx; border-radius: 30rpx; border-left: 10rpx solid #c04848; box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.05);}
-.final-text { font-size: 32.4rpx; display: block; margin-bottom: 20rpx; color: #444; font-weight: bold; }
+.final-text { font-size: 27rpx; display: block; margin-bottom: 20rpx; color: #444; font-weight: bold; }
 
 /* 控制器沉底贴边设计 */
 .slide-footer { 
   position: absolute; bottom: 30rpx; left: 40rpx; right: 40rpx;
   display: flex; justify-content: space-between; align-items: center;
 }
-.page-num { font-size: 21.6rpx; color: #ccc; font-weight: bold;}
+.page-num { font-size: 18rpx; color: #ccc; font-weight: bold;}
 .controls { display: flex; gap: 20rpx; }
 .exit-btn { background: #f5f5f5; color: #d32f2f !important;}
 </style>

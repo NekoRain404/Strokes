@@ -163,7 +163,7 @@ const selectRole = (role: 'student' | 'teacher' | 'parent') => {
 .lang-chip {
   width: 70rpx; height: 70rpx; border-radius: 50%;
   background: #fff; display: flex; align-items: center; justify-content: center;
-  font-size: 21.6rpx; color: #666; box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05);
+  font-size: 18rpx; color: #666; box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05);
 }
 .lang-chip.active {
   background: #c04848; color: #fff;
@@ -174,14 +174,14 @@ const selectRole = (role: 'student' | 'teacher' | 'parent') => {
   text-align: center; margin-bottom: 80rpx;
 }
 .title {
-  font-size: 64.8rpx; font-weight: 800; color: #c04848;
+  font-size: 54rpx; font-weight: 800; color: #c04848;
   letter-spacing: 10rpx; margin-bottom: 20rpx; display: block;
 }
 .subtitle-wrap {
   display: flex; flex-direction: column; gap: 10rpx;
 }
-.subtitle-zh { font-size: 25.2rpx; color: #666; letter-spacing: 2rpx; }
-.subtitle-ug { font-size: 21.6rpx; color: #999; }
+.subtitle-zh { font-size: 21rpx; color: #666; letter-spacing: 2rpx; }
+.subtitle-ug { font-size: 18rpx; color: #999; }
 
 /* 角色选项卡瀑布流 */
 .role-grid {
@@ -202,10 +202,10 @@ const selectRole = (role: 'student' | 'teacher' | 'parent') => {
 .teacher { border-left: 15rpx solid #3498db; }
 .parent { border-left: 15rpx solid #a777e3; }
 
-.icon-wrap { font-size: 57.6rpx; margin-right: 40rpx; }
+.icon-wrap { font-size: 48rpx; margin-right: 40rpx; }
 .text-wrap { display: flex; flex-direction: column; }
 .role-name-zh {
-  font-size: 34.2rpx; font-weight: bold; color: #333; margin-bottom: 8rpx;
+  font-size: 28.5rpx; font-weight: bold; color: #333; margin-bottom: 8rpx;
 }
-.role-desc { font-size: 21.6rpx; color: #999; }
+.role-desc { font-size: 18rpx; color: #999; }
 </style>

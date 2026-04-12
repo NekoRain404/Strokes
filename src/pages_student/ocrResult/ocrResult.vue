@@ -114,23 +114,23 @@ const goBack = () => uni.navigateBack();
 .ocr-result-page { padding: 40rpx; background-color: #fcf8f2; min-height: 100vh; }
 
 .header { display: flex; align-items: center; margin-bottom: 50rpx; }
-.back-btn { font-size: 54rpx; color: #666; margin-right: 20rpx; width: 60rpx; height: 60rpx; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.05); transition: opacity 0.2s;}
+.back-btn { font-size: 45rpx; color: #666; margin-right: 20rpx; width: 60rpx; height: 60rpx; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.05); transition: opacity 0.2s;}
 .back-btn:active { opacity: 0.7;}
-.title { font-size: 36rpx; font-weight: bold; color: #333; }
+.title { font-size: 30rpx; font-weight: bold; color: #333; }
 
 /* 原始识别呈现卡片 */
 .raw-text-card { padding: 40rpx; margin-bottom: 40rpx; border-left: 10rpx solid #3498db; }
-.section-title { font-size: 28.8rpx; font-weight: bold; color: #333; display: block; margin-bottom: 20rpx; }
-.raw-text { font-size: 27rpx; color: #555; line-height: 1.8; word-break: break-all; background: #f8f9fa; padding: 20rpx; border-radius: 15rpx; }
+.section-title { font-size: 24rpx; font-weight: bold; color: #333; display: block; margin-bottom: 20rpx; }
+.raw-text { font-size: 22.5rpx; color: #555; line-height: 1.8; word-break: break-all; background: #f8f9fa; padding: 20rpx; border-radius: 15rpx; }
 
 /* 生字提取矩阵 */
 .chars-card { padding: 40rpx; border-left: 10rpx solid #c04848; }
 .title-row { display: flex; justify-content: space-between; align-items: center; }
-.sub-tip { font-size: 21.6rpx; color: #999; margin-bottom: 30rpx; display: block; }
+.sub-tip { font-size: 18rpx; color: #999; margin-bottom: 30rpx; display: block; }
 
 .chars-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25rpx; }
 .char-box { 
-  background: #fdf2f2; color: #c04848; font-size: 50.4rpx; font-weight: bold; 
+  background: #fdf2f2; color: #c04848; font-size: 42rpx; font-weight: bold; 
   height: 140rpx; display: flex; align-items: center; justify-content: center; 
   border-radius: 25rpx; box-shadow: 0 6rpx 15rpx rgba(0,0,0,0.04);
   transition: transform 0.2s, background 0.2s;
@@ -139,5 +139,5 @@ const goBack = () => uni.navigateBack();
 
 /* 空集预警态 */
 .empty-state { text-align: center; color: #999; margin-top: 100rpx; display: flex; flex-direction: column; align-items: center; gap: 20rpx;}
-.empty-icon { font-size: 72rpx; opacity: 0.8;}
+.empty-icon { font-size: 60rpx; opacity: 0.8;}
 </style>

@@ -275,12 +275,12 @@ onShow(loadAssignmentOverview);
 /* 容器架构配置 */
 .assignment-page { padding: 40rpx; background: #f8f9fa; min-height: 100vh; }
 .header { display: flex; align-items: center; margin-bottom: 40rpx; }
-.back-btn { font-size: 54rpx; color: #666; margin-right: 20rpx; }
-.title { font-size: 36rpx; font-weight: bold; }
+.back-btn { font-size: 45rpx; color: #666; margin-right: 20rpx; }
+.title { font-size: 30rpx; font-weight: bold; }
 
 /* 任务池横向胶囊流 (Chips) */
 .selected-section { margin-bottom: 40rpx; }
-.section-title { font-size: 25.2rpx; color: #999; margin-bottom: 20rpx; }
+.section-title { font-size: 21rpx; color: #999; margin-bottom: 20rpx; }
 .char-scroll { white-space: nowrap; width: 100%; height: 120rpx; }
 .char-chip { 
   display: inline-flex; align-items: center; background: #fff; padding: 20rpx 30rpx; 
@@ -289,37 +289,37 @@ onShow(loadAssignmentOverview);
 }
 .char-chip:active { transform: scale(0.9); }
 .char-chip.empty { color: #ccc; border: 2rpx dashed #ddd; background: transparent; box-shadow: none; }
-.c-text { font-size: 36rpx; font-weight: bold; margin-right: 15rpx; }
-.c-del { color: #dd524d; font-size: 28.8rpx; }
+.c-text { font-size: 30rpx; font-weight: bold; margin-right: 15rpx; }
+.c-del { color: #dd524d; font-size: 24rpx; }
 
 /* 属性调优参数卡片 */
 .params-card { padding: 40rpx; background: #fff; margin-bottom: 40rpx; }
 .param-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30rpx; }
 .param-item.column { flex-direction: column; align-items: stretch; gap: 16rpx; }
-.label { font-size: 27rpx; color: #333; }
-.title-input { flex: 1; text-align: right; font-size: 25.2rpx; color: #333; }
+.label { font-size: 22.5rpx; color: #333; }
+.title-input { flex: 1; text-align: right; font-size: 21rpx; color: #333; }
 .target-summary { display: flex; justify-content: space-between; align-items: center; }
-.target-count { font-size: 21.6rpx; color: #666; }
-.target-action { font-size: 21.6rpx; color: #3498db; }
+.target-count { font-size: 18rpx; color: #666; }
+.target-action { font-size: 18rpx; color: #3498db; }
 .target-list { display: flex; flex-wrap: wrap; gap: 12rpx; }
-.target-chip { padding: 12rpx 18rpx; border-radius: 999rpx; background: #f0f3f7; color: #666; font-size: 21.6rpx; }
+.target-chip { padding: 12rpx 18rpx; border-radius: 999rpx; background: #f0f3f7; color: #666; font-size: 18rpx; }
 .target-chip.active { background: #3498db; color: #fff; }
 .stepper { display: flex; align-items: center; background: #f0f0f0; border-radius: 40rpx; overflow: hidden; }
-.step-btn { width: 80rpx; height: 70rpx; display: flex; align-items: center; justify-content: center; font-size: 36rpx; background: #e0e0e0; transition: background 0.2s; }
+.step-btn { width: 80rpx; height: 70rpx; display: flex; align-items: center; justify-content: center; font-size: 30rpx; background: #e0e0e0; transition: background 0.2s; }
 .step-btn:active { background: #d0d0d0; }
 .step-val { width: 80rpx; text-align: center; font-weight: bold; }
 .value { color: #c04848; font-weight: bold; }
 
 /* 搜索栏位配置 */
 .search-box { background: #fff; padding: 25rpx; border-radius: 20rpx; margin-bottom: 20rpx; }
-.search-input { font-size: 25.2rpx; }
+.search-input { font-size: 21rpx; }
 
 /* 微缩版浮动命中列表，减少屏距占用 */
 .search-results-mini { background: #fff; border-radius: 20rpx; max-height: 300rpx; padding: 10rpx; box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.1); }
 .res-item { display: flex; justify-content: space-between; padding: 25rpx; border-bottom: 1rpx solid #f0f0f0; }
 .res-item:active { background: #fdfdfd; }
-.res-char { font-size: 32.4rpx; font-weight: bold; }
-.res-add { color: #3498db; font-size: 36rpx; font-weight: bold; }
+.res-char { font-size: 27rpx; font-weight: bold; }
+.res-add { color: #3498db; font-size: 30rpx; font-weight: bold; }
 
 /* 强吸底行为召唤栏 */
 .footer { position: fixed; bottom: 60rpx; left: 40rpx; right: 40rpx; }
@@ -330,24 +330,24 @@ onShow(loadAssignmentOverview);
 .board { background: #fff; padding: 32rpx; margin-top: 30rpx; }
 .board:last-child { margin-bottom: 180rpx; }
 .board-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20rpx; }
-.board-title { font-size: 27rpx; font-weight: bold; color: #333; }
-.board-tag { font-size: 19.8rpx; color: #fff; background: #4a90e2; padding: 6rpx 16rpx; border-radius: 999rpx; }
+.board-title { font-size: 22.5rpx; font-weight: bold; color: #333; }
+.board-tag { font-size: 16.5rpx; color: #fff; background: #4a90e2; padding: 6rpx 16rpx; border-radius: 999rpx; }
 .board-tag.light { background: #eef4fb; color: #4a90e2; }
 .active-card { display: flex; flex-direction: column; gap: 16rpx; }
-.active-title { font-size: 28.8rpx; font-weight: bold; color: #222; }
-.active-meta { font-size: 21.6rpx; color: #666; line-height: 1.6; }
+.active-title { font-size: 24rpx; font-weight: bold; color: #222; }
+.active-meta { font-size: 18rpx; color: #666; line-height: 1.6; }
 .active-char-list { display: flex; flex-wrap: wrap; gap: 12rpx; }
-.mini-char-chip { min-width: 56rpx; padding: 12rpx 16rpx; text-align: center; background: #f6f8fb; border-radius: 16rpx; font-size: 25.2rpx; color: #333; }
+.mini-char-chip { min-width: 56rpx; padding: 12rpx 16rpx; text-align: center; background: #f6f8fb; border-radius: 16rpx; font-size: 21rpx; color: #333; }
 .history-list { display: flex; flex-direction: column; gap: 16rpx; }
 .history-item { display: flex; justify-content: space-between; align-items: center; padding: 20rpx 0; border-top: 1rpx solid #f0f0f0; }
 .history-item:first-child { border-top: 0; padding-top: 0; }
 .history-main { flex: 1; display: flex; flex-direction: column; gap: 8rpx; padding-right: 20rpx; }
-.history-title { font-size: 25.2rpx; color: #222; font-weight: 600; }
-.history-meta { font-size: 19.8rpx; color: #888; }
+.history-title { font-size: 21rpx; color: #222; font-weight: 600; }
+.history-meta { font-size: 16.5rpx; color: #888; }
 .history-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8rpx; }
-.history-status { font-size: 19.8rpx; font-weight: bold; }
+.history-status { font-size: 16.5rpx; font-weight: bold; }
 .history-status.active { color: #4a90e2; }
 .history-status.completed { color: #7f8c8d; }
-.history-progress { font-size: 19.8rpx; color: #666; }
-.empty-board { font-size: 21.6rpx; color: #999; padding: 20rpx 0; }
+.history-progress { font-size: 16.5rpx; color: #666; }
+.empty-board { font-size: 18rpx; color: #999; padding: 20rpx 0; }
 </style>

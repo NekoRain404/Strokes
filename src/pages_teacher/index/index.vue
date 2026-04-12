@@ -349,16 +349,16 @@ onShow(() => {
 .teacher-dashboard { padding: 40rpx; background: #f4f7f9; min-height: 100vh; }
 
 .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 50rpx; }
-.title { font-size: 39.6rpx; font-weight: bold; color: #333; }
-.subtitle { font-size: 19.8rpx; color: #999; margin-top: 10rpx; display: block; }
+.title { font-size: 33rpx; font-weight: bold; color: #333; }
+.subtitle { font-size: 16.5rpx; color: #999; margin-top: 10rpx; display: block; }
 .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 20rpx; }
 .avatar-box { width: 80rpx; height: 80rpx; background: #3498db; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; box-shadow: 0 4rpx 15rpx rgba(52, 152, 219, 0.3); transition: transform 0.2s;}
 .avatar-box:active { transform: scale(0.95); }
 
 .lang-toggle { display: flex; align-items: center; gap: 8rpx; background: #fff; padding: 10rpx 20rpx; border-radius: 30rpx; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.03); transition: transform 0.2s; cursor: pointer;}
 .lang-toggle:active { transform: scale(0.95); }
-.lang-text { font-size: 19.8rpx; color: #666; font-weight: bold;}
-.lang-icon { font-size: 21.6rpx; color: #3498db; }
+.lang-text { font-size: 16.5rpx; color: #666; font-weight: bold;}
+.lang-icon { font-size: 18rpx; color: #3498db; }
 
 /* 网格排版的统计摘要卡片 */
 .stats-grid { display: flex; gap: 20rpx; margin-bottom: 40rpx; }
@@ -366,28 +366,28 @@ onShow(() => {
 /* 高亮最重要的单项数据 */
 .stat-card.highlight { background: #3498db; }
 .stat-card.highlight .s-val, .stat-card.highlight .s-label { color: #fff; }
-.s-val { font-size: 36rpx; font-weight: 800; color: #333; }
-.s-label { font-size: 18rpx; color: #999; margin-top: 5rpx; display: block; }
+.s-val { font-size: 30rpx; font-weight: 800; color: #333; }
+.s-label { font-size: 15rpx; color: #999; margin-top: 5rpx; display: block; }
 
 /* AI 助言板块：左侧边框增强视觉提示级 */
 .ai-assistant-card { background: #fff; padding: 30rpx; margin-bottom: 40rpx; border-left: 10rpx solid #3498db; }
 .ai-header { display: flex; justify-content: space-between; margin-bottom: 15rpx; }
-.ai-title { font-size: 27rpx; font-weight: bold; }
-.ai-tag { font-size: 16.2rpx; color: #3498db; background: rgba(52,152,219,0.1); padding: 2rpx 12rpx; border-radius: 10rpx; }
-.ai-tip { font-size: 23.4rpx; color: #666; line-height: 1.6; }
+.ai-title { font-size: 22.5rpx; font-weight: bold; }
+.ai-tag { font-size: 13.5rpx; color: #3498db; background: rgba(52,152,219,0.1); padding: 2rpx 12rpx; border-radius: 10rpx; }
+.ai-tip { font-size: 19.5rpx; color: #666; line-height: 1.6; }
 .highlight-text { color: #3498db; font-weight: bold; }
 
 /* 快捷操作阵列：iOS 风格的圆角图标色块 */
 .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20rpx; margin-bottom: 40rpx; }
 .action-item { display: flex; flex-direction: column; align-items: center; transition: transform 0.2s; }
 .action-item:active { transform: scale(0.92); }
-.a-icon-bg { width: 100rpx; height: 100rpx; border-radius: 30rpx; display: flex; align-items: center; justify-content: center; font-size: 39.6rpx; margin-bottom: 15rpx; box-shadow: 0 8rpx 20rpx rgba(0,0,0,0.05); }
+.a-icon-bg { width: 100rpx; height: 100rpx; border-radius: 30rpx; display: flex; align-items: center; justify-content: center; font-size: 33rpx; margin-bottom: 15rpx; box-shadow: 0 8rpx 20rpx rgba(0,0,0,0.05); }
 .a-icon-bg.red { background: #fff1f1; }
 .a-icon-bg.blue { background: #f0f7ff; }
 .a-icon-bg.green { background: #f0fff4; }
 .a-icon-bg.yellow { background: #fffcf0; }
 .a-icon-bg.gray { background: #f8f9fa; }
-.a-name { font-size: 19.8rpx; color: #666; }
+.a-name { font-size: 16.5rpx; color: #666; }
 
 .offline-status-card {
   background: linear-gradient(135deg, #ffffff 0%, #f3f8ff 100%);
@@ -396,14 +396,14 @@ onShow(() => {
   border: 2rpx solid rgba(52, 152, 219, 0.08);
 }
 .offline-status-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
-.offline-title { display: block; font-size: 27rpx; font-weight: bold; color: #22324a; }
-.offline-subtitle { display: block; margin-top: 8rpx; font-size: 19.8rpx; color: #7b8ba1; }
+.offline-title { display: block; font-size: 22.5rpx; font-weight: bold; color: #22324a; }
+.offline-subtitle { display: block; margin-top: 8rpx; font-size: 16.5rpx; color: #7b8ba1; }
 .offline-refresh {
   padding: 12rpx 24rpx;
   border-radius: 999rpx;
   background: #eaf4ff;
   color: #2d79c7;
-  font-size: 19.8rpx;
+  font-size: 16.5rpx;
   font-weight: bold;
 }
 .offline-metrics { display: flex; gap: 18rpx; margin-bottom: 20rpx; }
@@ -414,28 +414,28 @@ onShow(() => {
   padding: 24rpx 20rpx;
   box-shadow: inset 0 0 0 1rpx rgba(52, 152, 219, 0.06);
 }
-.offline-metric-value { display: block; font-size: 34.2rpx; font-weight: 800; color: #1f3b63; }
-.offline-metric-label { display: block; margin-top: 8rpx; font-size: 18rpx; color: #73859c; }
+.offline-metric-value { display: block; font-size: 28.5rpx; font-weight: 800; color: #1f3b63; }
+.offline-metric-label { display: block; margin-top: 8rpx; font-size: 15rpx; color: #73859c; }
 .offline-summary { display: flex; flex-direction: column; gap: 8rpx; }
-.offline-summary-text { font-size: 19.8rpx; color: #5f7188; }
+.offline-summary-text { font-size: 16.5rpx; color: #5f7188; }
 
 /* 排行榜系统 */
 .section { padding: 40rpx; }
-.section-title { font-size: 28.8rpx; font-weight: bold; margin-bottom: 30rpx; display: block; }
+.section-title { font-size: 24rpx; font-weight: bold; margin-bottom: 30rpx; display: block; }
 .rank-row { display: flex; align-items: center; margin-bottom: 25rpx; }
-.r-idx { width: 40rpx; color: #999; font-size: 21.6rpx; }
-.r-char { font-size: 36rpx; font-weight: bold; width: 80rpx; text-align: center; }
+.r-idx { width: 40rpx; color: #999; font-size: 18rpx; }
+.r-char { font-size: 30rpx; font-weight: bold; width: 80rpx; text-align: center; }
 /* 水平进度条包裹器 */
 .r-bar-wrap { flex: 1; height: 12rpx; background: #eee; border-radius: 6rpx; margin: 0 20rpx; overflow: hidden; }
 .r-bar { height: 100%; background: #3498db; border-radius: 6rpx; transition: width 0.5s ease; }
-.r-score { font-size: 21.6rpx; color: #666; width: 60rpx; }
+.r-score { font-size: 18rpx; color: #666; width: 60rpx; }
 </style>
 .assignment-status-card { background: #fff; padding: 30rpx; margin-bottom: 40rpx; }
 .assignment-status-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24rpx; }
-.assignment-status-title { display: block; font-size: 27rpx; font-weight: bold; color: #333; }
-.assignment-status-subtitle { display: block; margin-top: 8rpx; font-size: 21.6rpx; color: #7f8c8d; }
-.assignment-status-link { font-size: 21.6rpx; color: #3498db; }
+.assignment-status-title { display: block; font-size: 22.5rpx; font-weight: bold; color: #333; }
+.assignment-status-subtitle { display: block; margin-top: 8rpx; font-size: 18rpx; color: #7f8c8d; }
+.assignment-status-link { font-size: 18rpx; color: #3498db; }
 .assignment-status-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20rpx; }
 .assignment-metric { background: #f7fafc; border-radius: 20rpx; padding: 24rpx 16rpx; text-align: center; }
-.assignment-metric-value { display: block; font-size: 30.6rpx; font-weight: 800; color: #2c3e50; }
-.assignment-metric-label { display: block; margin-top: 8rpx; font-size: 18rpx; color: #7f8c8d; }
+.assignment-metric-value { display: block; font-size: 25.5rpx; font-weight: 800; color: #2c3e50; }
+.assignment-metric-label { display: block; margin-top: 8rpx; font-size: 15rpx; color: #7f8c8d; }

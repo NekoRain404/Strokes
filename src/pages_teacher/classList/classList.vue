@@ -146,48 +146,48 @@ onShow(loadClassStats);
 <style scoped>
 .class-list-page { padding: 40rpx; background: #f4f7f9; min-height: 100vh; display: flex; flex-direction: column;}
 .header { margin-bottom: 40rpx; }
-.back-btn { font-size: 25.2rpx; color: #666; margin-bottom: 20rpx; display: inline-block;}
-.title { font-size: 39.6rpx; font-weight: bold; color: #333; display: block; margin-bottom: 10rpx;}
-.subtitle { font-size: 21.6rpx; color: #888; }
+.back-btn { font-size: 21rpx; color: #666; margin-bottom: 20rpx; display: inline-block;}
+.title { font-size: 33rpx; font-weight: bold; color: #333; display: block; margin-bottom: 10rpx;}
+.subtitle { font-size: 18rpx; color: #888; }
 
 .member-editor { background: #fff; border-radius: 24rpx; padding: 30rpx; margin-bottom: 30rpx; }
 .member-editor-head { margin-bottom: 20rpx; }
-.member-editor-title { display: block; font-size: 27rpx; font-weight: bold; color: #333; }
-.member-editor-subtitle { display: block; margin-top: 8rpx; font-size: 19.8rpx; color: #888; }
+.member-editor-title { display: block; font-size: 22.5rpx; font-weight: bold; color: #333; }
+.member-editor-subtitle { display: block; margin-top: 8rpx; font-size: 16.5rpx; color: #888; }
 .member-editor-form { display: flex; gap: 16rpx; align-items: center; margin-bottom: 20rpx; }
-.member-input { flex: 1; height: 76rpx; background: #f7f9fc; border-radius: 18rpx; padding: 0 24rpx; font-size: 23.4rpx; }
+.member-input { flex: 1; height: 76rpx; background: #f7f9fc; border-radius: 18rpx; padding: 0 24rpx; font-size: 19.5rpx; }
 .member-add-btn { background: #3498db; color: #fff; border-radius: 18rpx; padding: 0 24rpx; }
 .member-chip-list { display: flex; flex-wrap: wrap; gap: 12rpx; }
 .member-chip { display: inline-flex; align-items: center; gap: 12rpx; background: #f7f9fc; border-radius: 999rpx; padding: 12rpx 18rpx; }
-.member-chip-name { font-size: 21.6rpx; color: #333; }
-.member-chip-edit { font-size: 19.8rpx; color: #3498db; }
-.member-chip-del { font-size: 19.8rpx; color: #dd524d; }
+.member-chip-name { font-size: 18rpx; color: #333; }
+.member-chip-edit { font-size: 16.5rpx; color: #3498db; }
+.member-chip-del { font-size: 16.5rpx; color: #dd524d; }
 
 .student-list { flex: 1; overflow-y: auto; }
 .empty-state { background: #fff; border-radius: 24rpx; padding: 60rpx 30rpx; text-align: center; color: #999; }
-.empty-icon { font-size: 64.8rpx; display: block; margin-bottom: 20rpx; }
-.empty-text { font-size: 23.4rpx; }
+.empty-icon { font-size: 54rpx; display: block; margin-bottom: 20rpx; }
+.empty-text { font-size: 19.5rpx; }
 .student-card { display: flex; align-items: center; padding: 30rpx; border-radius: 24rpx; margin-bottom: 20rpx; background: #fff; transition: transform 0.2s;}
 .student-card:active { transform: scale(0.98); }
 
 .s-left { display: flex; align-items: center; width: 120rpx;}
-.rank { font-size: 28.8rpx; color: #bbb; font-weight: 900; font-style: italic; width: 40rpx;}
-.rank.top3 { color: #f39c12; font-size: 32.4rpx;}
-.avatar { width: 70rpx; height: 70rpx; background: linear-gradient(135deg, #e0eafc, #cfdef3); color: #3498db; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 25.2rpx;}
+.rank { font-size: 24rpx; color: #bbb; font-weight: 900; font-style: italic; width: 40rpx;}
+.rank.top3 { color: #f39c12; font-size: 27rpx;}
+.avatar { width: 70rpx; height: 70rpx; background: linear-gradient(135deg, #e0eafc, #cfdef3); color: #3498db; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 21rpx;}
 
 .s-mid { flex: 1; display: flex; flex-direction: column; gap: 10rpx;}
-.s-name { font-size: 28.8rpx; font-weight: bold; color: #333;}
+.s-name { font-size: 24rpx; font-weight: bold; color: #333;}
 .s-tags { display: flex; gap: 10rpx;}
-.tag { font-size: 16.2rpx; padding: 4rpx 12rpx; border-radius: 10rpx;}
+.tag { font-size: 13.5rpx; padding: 4rpx 12rpx; border-radius: 10rpx;}
 .tag.pass { background: #e8f5e9; color: #4cd964;}
 .tag.warn { background: #ffebee; color: #dd524d;}
 .tag.normal { background: #f5f5f5; color: #888;}
 
 .s-right { display: flex; flex-direction: column; align-items: flex-end;}
-.score { font-size: 36rpx; font-weight: 900; color: #333;}
+.score { font-size: 30rpx; font-weight: 900; color: #333;}
 .score.red { color: #dd524d; }
-.unit { font-size: 18rpx; font-weight: normal; margin-left: 4rpx;}
-.trend { font-size: 19.8rpx; margin-top: 5rpx; font-weight: bold;}
+.unit { font-size: 15rpx; font-weight: normal; margin-left: 4rpx;}
+.trend { font-size: 16.5rpx; margin-top: 5rpx; font-weight: bold;}
 .trend.up { color: #4cd964; }
 .trend.down { color: #dd524d; }
 </style>

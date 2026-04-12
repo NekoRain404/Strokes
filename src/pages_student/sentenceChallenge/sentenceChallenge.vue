@@ -233,14 +233,14 @@ onUnmounted(() => {
   border-radius: 999rpx;
   background: #e8f4ff;
   color: #2b6cb0;
-  font-size: 16.5rpx;
+  font-size: 22rpx;
   font-weight: 700;
 }
 
 .hero-title {
   display: block;
   margin-top: 18rpx;
-  font-size: 36rpx;
+  font-size: 48rpx;
   font-weight: 900;
   color: #2f2a28;
 }
@@ -252,7 +252,7 @@ onUnmounted(() => {
 .result-label,
 .result-value {
   color: #766860;
-  font-size: 18rpx;
+  font-size: 24rpx;
   line-height: 1.6;
 }
 
@@ -288,7 +288,7 @@ onUnmounted(() => {
 .summary-value {
   display: block;
   margin-top: 10rpx;
-  font-size: 22.5rpx;
+  font-size: 30rpx;
   color: #2c5282;
   font-weight: 800;
 }
@@ -296,7 +296,7 @@ onUnmounted(() => {
 .task-tip {
   display: block;
   text-align: center;
-  font-size: 22.5rpx;
+  font-size: 30rpx;
   color: #3a2f2b;
   font-weight: 700;
 }
@@ -329,7 +329,7 @@ onUnmounted(() => {
 }
 
 .mic-icon {
-  font-size: 40.5rpx;
+  font-size: 54rpx;
 }
 
 .result-panel {
@@ -351,7 +351,7 @@ onUnmounted(() => {
 
 .score-badge {
   color: #2b6cb0;
-  font-size: 25.5rpx;
+  font-size: 34rpx;
   font-weight: 900;
 }
 
@@ -367,7 +367,7 @@ onUnmounted(() => {
   text-align: center;
   border-radius: 24rpx;
   padding: 22rpx 0;
-  font-size: 21rpx;
+  font-size: 28rpx;
   font-weight: 800;
 }
 

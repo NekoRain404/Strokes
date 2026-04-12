@@ -222,9 +222,9 @@ onMounted(() => {
 .parent-home { background-color: #fdfaf5; min-height: 100vh; padding: 40rpx; }
 
 .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 50rpx; }
-.welcome { font-size: 27rpx; font-weight: bold; color: #333; display: block; }
-.date { font-size: 18rpx; color: #999; }
-.lang-btn { background: #fff; border: 1rpx solid #ddd; border-radius: 30rpx; font-size: 16.5rpx; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.02);}
+.welcome { font-size: 36rpx; font-weight: bold; color: #333; display: block; }
+.date { font-size: 24rpx; color: #999; }
+.lang-btn { background: #fff; border: 1rpx solid #ddd; border-radius: 30rpx; font-size: 22rpx; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.02);}
 
 /* 高权重紫蓝渐变材质卡片 */
 .summary-card {
@@ -235,28 +235,28 @@ onMounted(() => {
 }
 
 .card-title { display: flex; justify-content: space-between; margin-bottom: 40rpx; }
-.tag { font-size: 16.5rpx; opacity: 0.8; letter-spacing: 1rpx;}
+.tag { font-size: 22rpx; opacity: 0.8; letter-spacing: 1rpx;}
 .stats-row { display: flex; justify-content: space-around; }
 .stat-item { text-align: center; }
-.val { font-size: 39rpx; font-weight: 800; display: block; letter-spacing: -1rpx;}
-.label { font-size: 18rpx; opacity: 0.9; margin-top: 5rpx;}
+.val { font-size: 52rpx; font-weight: 800; display: block; letter-spacing: -1rpx;}
+.label { font-size: 24rpx; opacity: 0.9; margin-top: 5rpx;}
 
 /* 结构流间距管控 */
 .section { margin-bottom: 50rpx; }
 .section-header { margin-bottom: 20rpx; }
-.section-title { font-size: 24rpx; font-weight: bold; color: #333; }
-.section-subtitle { font-size: 18rpx; color: #999; margin-left: 15rpx; }
+.section-title { font-size: 32rpx; font-weight: bold; color: #333; }
+.section-subtitle { font-size: 24rpx; color: #999; margin-left: 15rpx; }
 
 /* 警报辅导框：双边设计，左侧注入强提醒红边 */
 .tip-card {
   background: #fff; padding: 30rpx; border-radius: 20rpx;
   border-left: 10rpx solid #c04848; box-shadow: 0 6rpx 20rpx rgba(0,0,0,0.04);
 }
-.tip-text-zh { font-size: 21rpx; color: #333; line-height: 1.6; font-weight: 500;}
+.tip-text-zh { font-size: 28rpx; color: #333; line-height: 1.6; font-weight: 500;}
 .divider { height: 1rpx; background: #eee; margin: 20rpx 0; }
 
 /* 右对齐的维语排版支持 (RTL Typography Setup) */
-.tip-text-ug { font-size: 21rpx; color: #666; text-align: right; line-height: 1.6; }
+.tip-text-ug { font-size: 28rpx; color: #666; text-align: right; line-height: 1.6; }
 
 /* 足迹时间轴系统 */
 .footprint-scroll { white-space: nowrap; width: 100%; padding-bottom: 10rpx;}
@@ -265,38 +265,38 @@ onMounted(() => {
   background: #fff; padding: 20rpx; border-radius: 20rpx; margin-right: 20rpx;
   min-width: 110rpx; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.04);
 }
-.f-char { font-size: 33rpx; color: #333; font-weight: bold;}
-.f-score { font-size: 16.5rpx; color: #4cd964; margin-top: 10rpx; font-weight: bold;}
+.f-char { font-size: 44rpx; color: #333; font-weight: bold;}
+.f-score { font-size: 22rpx; color: #4cd964; margin-top: 10rpx; font-weight: bold;}
 .f-score.low { color: #dd524d; } /* 不及格预警色提取 */
 
 .back-btn {
   margin-top: 40rpx; background: #fff; color: #666; 
-  border-radius: 50rpx; font-size: 21rpx; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.03);
+  border-radius: 50rpx; font-size: 28rpx; box-shadow: 0 4rpx 15rpx rgba(0,0,0,0.03);
 }
 
 /* 报告相关与弹窗 */
 .section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20rpx; }
-.report-btn { font-size: 18rpx; color: #6e8efb; font-weight: bold; background: rgba(110, 142, 251, 0.1); padding: 6rpx 20rpx; border-radius: 20rpx;}
+.report-btn { font-size: 24rpx; color: #6e8efb; font-weight: bold; background: rgba(110, 142, 251, 0.1); padding: 6rpx 20rpx; border-radius: 20rpx;}
 
 .report-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);}
 .report-content { background: #fff; width: 85%; border-radius: 40rpx; padding: 50rpx 40rpx; position: relative;}
-.close-btn { position: absolute; right: 40rpx; top: 40rpx; font-size: 30rpx; color: #999; width: 50rpx; height: 50rpx; text-align: center;}
-.r-title { font-size: 30rpx; font-weight: 900; display: block; margin-bottom: 10rpx;}
-.r-subtitle { font-size: 18rpx; color: #999; display: block; margin-bottom: 40rpx;}
+.close-btn { position: absolute; right: 40rpx; top: 40rpx; font-size: 40rpx; color: #999; width: 50rpx; height: 50rpx; text-align: center;}
+.r-title { font-size: 40rpx; font-weight: 900; display: block; margin-bottom: 10rpx;}
+.r-subtitle { font-size: 24rpx; color: #999; display: block; margin-bottom: 40rpx;}
 
 .r-stats-grid { display: flex; justify-content: space-between; margin-bottom: 50rpx; background: #fdfaf5; padding: 30rpx; border-radius: 20rpx;}
 .r-s-box { display: flex; flex-direction: column; align-items: center;}
-.r-s-box .v { font-size: 30rpx; font-weight: bold; color: #a777e3;}
-.r-s-box .l { font-size: 15rpx; color: #666; margin-top: 5rpx;}
+.r-s-box .v { font-size: 40rpx; font-weight: bold; color: #a777e3;}
+.r-s-box .l { font-size: 20rpx; color: #666; margin-top: 5rpx;}
 
 .r-chart-area { margin-bottom: 50rpx; }
-.chart-title { font-size: 21rpx; font-weight: bold; margin-bottom: 30rpx; display: block;}
+.chart-title { font-size: 28rpx; font-weight: bold; margin-bottom: 30rpx; display: block;}
 .bar-chart { display: flex; justify-content: space-around; align-items: flex-end; height: 200rpx; border-bottom: 2rpx solid #eee; padding-bottom: 10rpx;}
 .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;}
 .bar { width: 40rpx; border-radius: 10rpx 10rpx 0 0; margin-bottom: 10rpx; transition: height 1s ease;}
-.bar-col text { font-size: 15rpx; color: #999;}
+.bar-col text { font-size: 20rpx; color: #999;}
 
 .r-advice { border-top: 2rpx dashed #eee; padding-top: 30rpx;}
-.adv-title { font-size: 19.5rpx; font-weight: bold; color: #6e8efb; display: block; margin-bottom: 15rpx;}
-.adv-p { font-size: 18rpx; color: #555; line-height: 1.6;}
+.adv-title { font-size: 26rpx; font-weight: bold; color: #6e8efb; display: block; margin-bottom: 15rpx;}
+.adv-p { font-size: 24rpx; color: #555; line-height: 1.6;}
 </style>

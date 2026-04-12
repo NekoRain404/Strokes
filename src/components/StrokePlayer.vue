@@ -332,7 +332,7 @@ onUnmounted(() => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 18rpx;
+  font-size: 24rpx;
   color: #999;
 }
 .controls {
@@ -353,7 +353,7 @@ onUnmounted(() => {
   transform: scale(0.95);
 }
 .btn-icon {
-  font-size: 30rpx;
+  font-size: 40rpx;
   background: #fff;
   width: 90rpx;
   height: 90rpx;
@@ -364,7 +364,7 @@ onUnmounted(() => {
   box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.04);
 }
 .btn-txt {
-  font-size: 18rpx;
+  font-size: 24rpx;
   color: #888;
   font-weight: 500;
 }
